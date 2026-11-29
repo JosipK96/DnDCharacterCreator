@@ -1,12 +1,17 @@
 using System.Text.Json.Nodes;
 
 using CharacterCreatorApp.Domain.ValueObjects;
+using CharacterCreatorApp.Infrastructure.Persistence.Seed.Rows;
 
 using FluentAssertions;
 
 namespace CharacterCreatorApp.SeedDataGenerator.UnitTests;
 
-/// <summary>The race shapes the importer reads beyond the Player's Handbooks' (#142).</summary>
+/// <summary>
+/// The race shapes the importer reads beyond the Player's Handbooks' (#142), and whole imports of
+/// small hand-written races.json files, with no book text in them.
+/// </summary>
+[Collection(ImporterRun.Name)]
 public class RaceImporterTests
 {
     private static readonly List<string> AllSix = ["STR", "DEX", "CON", "INT", "WIS", "CHA"];
@@ -148,6 +153,219 @@ public class RaceImporterTests
             RulesEdition.Edition2024, RulesEdition.Edition2024, RulesEdition.Edition2024, RulesEdition.Edition2024,
             RulesEdition.Edition2014, RulesEdition.Edition2014);
     }
+
+    [Fact]
+    public async Task Import_ARaceWithSubraces_MovesWhatOneReplacesOntoTheOthers()
+    {
+        // Arrange - the grey dwarf's own increase and darkvision replace the dwarf's
+        const string Races = """
+            {
+                "race": [{
+                    "name": "Dwarf", "source": "PHB", "size": ["M"], "speed": 25, "ability": [{"con": 2}],
+                    "languageProficiencies": [{"common": true, "dwarvish": true}],
+                    "weaponProficiencies": [{"longsword|phb": true}],
+                    "toolProficiencies": [{"choose": {"from": ["smith's tools", "brewer's supplies"]}}],
+                    "entries": [{"name": "Age", "entries": ["Invented."]}, {"name": "Darkvision", "entries": ["Invented."]}, {"name": "Stonecunning", "entries": ["Invented."]}]
+                }],
+                "subrace": [
+                    {"name": "Hill", "source": "PHB", "raceName": "Dwarf", "raceSource": "PHB", "ability": [{"wis": 1}]},
+                    {
+                        "name": "Grey", "source": "PHB", "raceName": "Dwarf", "raceSource": "PHB", "ability": [{"str": 1}], "overwrite": {"ability": true},
+                        "entries": [{"name": "Superior Darkvision", "data": {"overwrite": "Darkvision"}, "entries": ["Invented."]}]
+                    }
+                ]
+            }
+            """;
+        using var folder = new FiveEToolsFolder().With("races.json", Races);
+
+        // Act
+        var race = (await ImportAsync(folder)).Single();
+
+        // Assert - Age is shown another way, not as a trait
+        race.Should().BeEquivalentTo(new
+        {
+            Id = "dwarf",
+            Name = "Dwarf",
+            Edition = RulesEdition.Edition2014,
+            Source = "PHB",
+            Size = "Medium",
+            Speed = 25,
+            Languages = new[] { "Common", "Dwarvish" },
+            ProficiencyIds = new[] { "longswords" },
+        });
+        race.AbilityBonuses.Should().BeEmpty();
+        race.ToolChoices.Should().ContainSingle().Which.Options.Should().Equal("brewers-supplies", "smiths-tools");
+        race.Traits.Select(t => t.Id).Should().Equal("dwarf_stonecunning");
+        race.Subraces.Select(s => (s.Id, s.Name)).Should().Equal(("hill_dwarf", "Hill Dwarf"), ("grey_dwarf", "Grey Dwarf"));
+        race.Subraces[0].AbilityBonuses.Select(b => (b.AbilityScoreId, b.Bonus)).Should().Equal(("CON", 2), ("WIS", 1));
+        race.Subraces[0].Traits.Select(t => t.Id).Should().Equal("hill_dwarf_darkvision");
+        race.Subraces[1].AbilityBonuses.Select(b => (b.AbilityScoreId, b.Bonus)).Should().Equal(("STR", 1));
+        race.Subraces[1].Traits.Select(t => t.Id).Should().Equal("grey_dwarf_superior_darkvision");
+    }
+
+    [Fact]
+    public async Task Import_ANamelessSubraceAlone_IsPartOfTheRace()
+    {
+        // Arrange - the half-elf's skills and extra language are in a subrace without a name
+        const string Races = """
+            {
+                "race": [{"name": "Half-Elf", "source": "PHB", "size": ["M"], "speed": 30, "ability": [{"cha": 2, "choose": {"from": ["str", "dex"], "count": 2}}]}],
+                "subrace": [{"source": "PHB", "raceName": "Half-Elf", "raceSource": "PHB", "skillProficiencies": [{"any": 2}], "languageProficiencies": [{"common": true, "anyStandard": 1}]}]
+            }
+            """;
+        using var folder = new FiveEToolsFolder().With("races.json", Races);
+
+        // Act
+        var race = (await ImportAsync(folder)).Single();
+
+        // Assert
+        race.Should().BeEquivalentTo(new
+        {
+            Id = "half_elf",
+            SkillChoiceCount = 2,
+            LanguageChoiceCount = 1,
+            Languages = new[] { "Common" },
+            AbilityChoiceCount = 2,
+            AbilityChoiceOptions = new[] { "STR", "DEX" },
+            AbilityChoiceMaxPerAbility = 1,
+        });
+        race.AbilityBonuses.Select(b => (b.AbilityScoreId, b.Bonus)).Should().Equal(("CHA", 2));
+        race.Subraces.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Import_ANamelessSubraceBesideANamedOne_IsTheStandardChoice()
+    {
+        // Arrange - the human's +1 to everything, which the variant human's picks replace
+        const string Races = """
+            {
+                "race": [{"name": "Human", "source": "PHB", "size": ["M"], "speed": 30}],
+                "subrace": [
+                    {"source": "PHB", "raceName": "Human", "raceSource": "PHB", "ability": [{"str": 1, "dex": 1}]},
+                    {
+                        "name": "Variant", "source": "PHB", "raceName": "Human", "raceSource": "PHB",
+                        "ability": [{"choose": {"from": ["str", "dex", "con"], "count": 2}}], "skillProficiencies": [{"any": 1}], "feats": [{"any": 1}]
+                    }
+                ]
+            }
+            """;
+        using var folder = new FiveEToolsFolder().With("races.json", Races);
+
+        // Act
+        var race = (await ImportAsync(folder)).Single();
+
+        // Assert
+        race.AbilityBonuses.Should().BeEmpty();
+        race.Subraces.Select(s => (s.Id, s.Name)).Should().Equal(("standard_human", "Standard Human"), ("variant_human", "Variant Human"));
+        race.Subraces[0].AbilityBonuses.Select(b => (b.AbilityScoreId, b.Bonus)).Should().Equal(("STR", 1), ("DEX", 1));
+        race.Subraces[1].Should().BeEquivalentTo(new { FeatChoiceCount = 1, SkillChoiceCount = 1, AbilityChoiceCount = 2 });
+    }
+
+    [Fact]
+    public async Task Import_RacesOfOtherBooks_HaveTheBookInTheirIdAndTheDmgsAreLeftOut()
+    {
+        // Arrange
+        const string Races = """
+            {"race": [
+                {"name": "Goblin", "source": "VGM", "size": ["S"], "speed": 30},
+                {"name": "Skeleton", "source": "DMG", "size": ["M"], "speed": 30},
+                {"name": "Verdan", "source": "PHB", "size": ["V"], "speed": 30}
+            ]}
+            """;
+        using var folder = new FiveEToolsFolder().With("races.json", Races);
+
+        // Act
+        var races = await ImportAsync(folder);
+
+        // Assert - 5etools' "V" is a size that varies
+        races.Select(r => (r.Id, r.Source, r.Size)).Should().Equal(("goblin_vgm", "VGM", "Small"), ("verdan", "PHB", "Small or Medium"));
+    }
+
+    [Fact]
+    public async Task Import_ASpeciesWithLineages_HasEachAsASubraceAndLosesTheTraitTheyAllReplace()
+    {
+        // Arrange
+        const string Races = """
+            {"race": [{
+                "name": "Elf", "source": "XPHB", "edition": "one", "size": ["M"], "speed": 30,
+                "skillProficiencies": [{"choose": {"from": ["insight", "perception"]}}],
+                "entries": [{"name": "Darkvision", "entries": ["Invented."]}, {"name": "Elven Lineage", "entries": ["Invented."]}],
+                "_versions": [
+                    {"name": "Elf; Drow Lineage", "source": "XPHB", "_mod": {"entries": {"mode": "replaceArr", "replace": "Elven Lineage", "items": {"name": "Drow Lineage", "entries": ["Invented."]}}}},
+                    {"name": "Elf; High Elf Lineage", "source": "XPHB", "_mod": {"entries": {"mode": "replaceArr", "replace": "Elven Lineage", "items": {"name": "High Elf Lineage", "entries": ["Invented."]}}}}
+                ]
+            }]}
+            """;
+        using var folder = new FiveEToolsFolder().With("races.json", Races);
+
+        // Act
+        var race = (await ImportAsync(folder)).Single();
+
+        // Assert
+        race.Should().BeEquivalentTo(new { Id = "elf_2024", Edition = RulesEdition.Edition2024, Source = "XPHB", SkillChoiceCount = 1, SkillChoiceOptions = new[] { "insight", "perception" } });
+        race.Traits.Select(t => t.Id).Should().Equal("elf_2024_darkvision");
+        race.Subraces.Select(s => (s.Id, s.Name, s.Source)).Should().Equal(
+            ("elf_drow_lineage_2024", "Drow Lineage", "XPHB"),
+            ("elf_high_elf_lineage_2024", "High Elf Lineage", "XPHB"));
+        race.Subraces[0].Traits.Select(t => t.Id).Should().Equal("elf_drow_lineage_2024_drow_lineage");
+    }
+
+    [Fact]
+    public async Task Import_ARacesSpeedsTypeAndSpells_AreReadFromItsData()
+    {
+        // Arrange
+        const string Races = """
+            {"race": [{
+                "name": "Testling", "source": "PHB", "size": ["M"], "speed": {"walk": 30, "fly": 30}, "creatureTypes": ["fey"],
+                "additionalSpells": [{
+                    "ability": "cha",
+                    "known": {"1": ["test spark#c"]},
+                    "innate": {"3": {"daily": {"1": ["test rebuke"]}}, "5": ["no such spell", {"choose": "level=0|class=Wizard"}]}
+                }]
+            }]}
+            """;
+        using var folder = new FiveEToolsFolder().With("races.json", Races);
+        var spellIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["test spark|PHB"] = "test_spark", ["test rebuke|PHB"] = "test_rebuke" };
+        var importer = new RaceImporter(folder.Source(), new EntryRenderer((_, _) => null), await folder.ProficienciesAsync());
+
+        // Act
+        var race = importer.Import(spellIds).Single();
+
+        // Assert - what 5etools has only as data, the generator says in its own words
+        race.Traits.Select(t => (t.Id, t.Description)).Should().Equal(
+            ("testling_speeds", "Flying speed 30 feet.\n\nSee Player's Handbook (2014)."),
+            ("testling_creature_type", "Your creature type is Fey.\n\nSee Player's Handbook (2014)."));
+        race.Speed.Should().Be(30);
+        race.Spells.Select(s => (s.SpellId, s.Level)).Should().Equal(("test_spark", 1), ("test_rebuke", 3));
+        race.SpellcastingAbility.Should().Be("CHA");
+        importer.UnresolvedSpells.Should().Equal("testling: no such spell");
+        importer.SkippedPicks.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Import_AnOriginFeatPick_IsAFeatChoiceOfThatCategory()
+    {
+        // Arrange - a 2024 human's Origin feat; a feat the race names is noted and left out
+        const string Races = """
+            {"race": [{
+                "name": "Human", "source": "XPHB", "edition": "one", "size": ["M"], "speed": 30,
+                "feats": [{"anyFromCategory": {"category": ["O"], "count": 1}, "test feat|xphb": true}]
+            }]}
+            """;
+        using var folder = new FiveEToolsFolder().With("races.json", Races);
+        var importer = new RaceImporter(folder.Source(), new EntryRenderer((_, _) => null), await folder.ProficienciesAsync());
+
+        // Act
+        var race = importer.Import(new Dictionary<string, string>()).Single();
+
+        // Assert
+        race.FeatChoiceCount.Should().Be(1);
+        race.FeatChoiceCategory.Should().Be("Origin");
+        importer.SkippedChoices.Should().Equal("human_2024: feat test feat|xphb true");
+    }
+
+    private static async Task<List<RaceSeedRow>> ImportAsync(FiveEToolsFolder folder) =>
+        new RaceImporter(folder.Source(), new EntryRenderer((_, _) => null), await folder.ProficienciesAsync()).Import(new Dictionary<string, string>());
 
     private static RaceImporter.AbilityChoiceRow AbilityChoice(string race, bool lineageRules) =>
         RaceImporter.AbilityChoice([Entry(race)], lineageRules, _ => { });

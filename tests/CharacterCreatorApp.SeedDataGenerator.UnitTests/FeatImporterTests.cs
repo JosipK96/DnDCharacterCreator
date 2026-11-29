@@ -138,12 +138,12 @@ public sealed class FeatImporterTests : IDisposable
     }
 
     [Theory]
-    [InlineData("""{"skillToolLanguageProficiencies": [{"choose": [{"from": ["anySkill", "anyTool"], "count": 3}]}]}""", FeatChoice.SkillsTools, 3)]
-    [InlineData("""{"skillProficiencies": [{"any": 1}]}""", FeatChoice.Skills, 1)]
-    public async Task Import_AnyOfAKind_IsAChoiceOfAllOfThem(string proficiencies, string type, int count)
+    [InlineData("""{"name": "Test Feat", "source": "PHB", "skillToolLanguageProficiencies": [{"choose": [{"from": ["anySkill", "anyTool"], "count": 3}]}]}""", FeatChoice.SkillsTools, 3)]
+    [InlineData("""{"name": "Test Feat", "source": "PHB", "skillProficiencies": [{"any": 1}]}""", FeatChoice.Skills, 1)]
+    public async Task Import_AnyOfAKind_IsAChoiceOfAllOfThem(string featJson, string type, int count)
     {
         // Arrange - Skilled's three skills or tools; Skill Expert's one skill
-        WithFeats($$"""{"name": "Test Feat", "source": "PHB", {{proficiencies[1..^1]}}}""");
+        WithFeats(featJson);
 
         // Act
         var feat = (await ImporterAsync()).Import(new Dictionary<string, string>(), new RaceNames()).Single();

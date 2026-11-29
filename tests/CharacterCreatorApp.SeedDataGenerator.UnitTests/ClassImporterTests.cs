@@ -146,19 +146,19 @@ public sealed class ClassImporterTests : IDisposable
         row.AsiLevels.Should().Equal(4, 8, 19);
     }
 
-    [Fact]
-    public async Task Import_OneEdition_TakesOnlyThatEditionsClasses()
+    [Theory]
+    [InlineData(RulesEdition.Edition2014, "testclass")]
+    [InlineData(RulesEdition.Edition2024, "testclass-2024")]
+    public async Task Import_OneEdition_TakesOnlyThatEditionsClasses(string edition, string expectedId)
     {
         // Arrange
         var file = File([Class("Testclass"), Class("Testclass", source: "XPHB")]);
 
         // Act
-        var import2014 = await ImportAsync(file);
-        var import2024 = await ImportAsync(file, RulesEdition.Edition2024);
+        var import = await ImportAsync(file, edition);
 
         // Assert
-        import2014.Classes.Select(c => c.Id).Should().Equal("testclass");
-        import2024.Classes.Select(c => c.Id).Should().Equal("testclass-2024");
+        import.Classes.Select(c => c.Id).Should().Equal(expectedId);
     }
 
     [Fact]

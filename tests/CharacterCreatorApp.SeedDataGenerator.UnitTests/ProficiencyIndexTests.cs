@@ -70,7 +70,6 @@ public sealed class ProficiencyIndexTests : IDisposable
 
         // Assert
         ids.Should().Equal("flute", "lute");
-        ProficiencyIndex.IsKind(key).Should().BeTrue();
     }
 
     [Fact]
@@ -84,7 +83,32 @@ public sealed class ProficiencyIndexTests : IDisposable
 
         // Assert
         ids.Should().BeNull();
-        ProficiencyIndex.IsKind("thieves' tools").Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("anyGamingSet", true)]
+    [InlineData("gaming set", true)]
+    [InlineData("thieves' tools", false)]
+    public void IsKind_IsWhetherTheNameIsAKindOfToolRatherThanOne(string name, bool expected)
+    {
+        // Act
+        var isKind = ProficiencyIndex.IsKind(name);
+
+        // Assert
+        isKind.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task Skills_AreEverySkill()
+    {
+        // Arrange
+        var proficiencies = await _folder.ProficienciesAsync();
+
+        // Act
+        var skills = proficiencies.Skills.Select(p => p.Id).Order(StringComparer.Ordinal);
+
+        // Assert
+        skills.Should().Equal(FiveEToolsFolder.SkillIds);
     }
 
     [Fact]
@@ -94,11 +118,9 @@ public sealed class ProficiencyIndexTests : IDisposable
         var proficiencies = await _folder.ProficienciesAsync();
 
         // Act
-        var skills = proficiencies.Skills.Select(p => p.Id).Order(StringComparer.Ordinal);
         var skillsAndTools = proficiencies.SkillsAndTools.Select(p => p.Id).Order(StringComparer.Ordinal);
 
         // Assert
-        skills.Should().Equal(FiveEToolsFolder.SkillIds);
         skillsAndTools.Should().Equal(FiveEToolsFolder.SkillAndToolIds);
     }
 }

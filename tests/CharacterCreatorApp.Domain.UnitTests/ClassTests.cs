@@ -539,6 +539,124 @@ public class ClassTests
     }
 
     [Theory]
+    [InlineData(3, 14, 3, false)]
+    [InlineData(4, 14, 3, true)]
+    [InlineData(3, 15, 3, true)]
+    [InlineData(3, 14, 4, true)]
+    public void ChoicesGainedAt_ACasterWhoseTableChangesOneNumber_AsksForSpells(int cantrips, int spells, int maxSpellLevel, bool asksForSpells)
+    {
+        // Arrange - a wizard reaching 6 from 5, whose 7th level changes everything
+        var wizard = Class(
+            "wizard",
+            new ClassSpellProgression { ClassId = "wizard", CharacterLevel = 5, CantripsKnown = 3, SpellsKnown = 14, MaxSpellLevel = 3 },
+            new ClassSpellProgression { ClassId = "wizard", CharacterLevel = 6, CantripsKnown = cantrips, SpellsKnown = spells, MaxSpellLevel = maxSpellLevel },
+            new ClassSpellProgression { ClassId = "wizard", CharacterLevel = 7, CantripsKnown = 4, SpellsKnown = 16, MaxSpellLevel = 4 });
+        wizard.SubclassLevel = 2;
+
+        // Act
+        var choices = wizard.ChoicesGainedAt(6, new Subclass { Id = "evocation", Name = "Evocation", ClassId = "wizard" }, NoScores);
+
+        // Assert
+        choices.Contains(DraftChoice.Spells).Should().Be(asksForSpells);
+    }
+
+    [Fact]
+    public void ChoicesGainedAt_ALevelThatGivesASpellFromAnySchool_AsksForSpells()
+    {
+        // Arrange - an Eldritch Knight's 8th level frees one spell from its two schools, its table unchanged
+        var fighter = Class(
+            "fighter",
+            new ClassSpellProgression { ClassId = "fighter", CharacterLevel = 7, CantripsKnown = 2, SpellsKnown = 5, MaxSpellLevel = 2 },
+            new ClassSpellProgression { ClassId = "fighter", CharacterLevel = 8, CantripsKnown = 2, SpellsKnown = 5, MaxSpellLevel = 2 });
+        fighter.SubclassLevel = 3;
+        var subclass = new Subclass
+        {
+            Id = "eldritch_knight", Name = "Eldritch Knight", ClassId = "fighter",
+            SpellSchools = ["Abjuration", "Evocation"], AnySchoolSpellLevels = [3, 8]
+        };
+
+        // Act
+        var choices = fighter.ChoicesGainedAt(8, subclass, NoScores);
+
+        // Assert
+        choices.Should().Equal(DraftChoice.Spells);
+    }
+
+    [Theory]
+    [InlineData(3, true)]
+    [InlineData(4, false)]
+    [InlineData(5, true)]
+    public void ChoicesGainedAt_ASubclassWhoseAlwaysPreparedSpellsGrow_AsksForSpellsOnlyAtTheirLevels(int level, bool asksForSpells)
+    {
+        // Arrange - a table that never changes, a subclass that always prepares one spell at 3 and
+        // another at 5, and adds one at 1 that the player picks like any other
+        var progression = Enumerable.Range(2, 5)
+            .Select(l => new ClassSpellProgression { ClassId = "ranger", CharacterLevel = l, SpellsKnown = 4, MaxSpellLevel = 1 })
+            .ToArray();
+        var ranger = Class("ranger", progression);
+        ranger.SubclassLevel = 1;
+        var subclass = new Subclass { Id = "gloom_stalker", Name = "Gloom Stalker", ClassId = "ranger" };
+        subclass.Spells =
+        [
+            new SpellSubclass { SpellId = "hex", SubclassId = subclass.Id, Level = 1 },
+            new SpellSubclass { SpellId = "bless", SubclassId = subclass.Id, Level = 3, IsAlwaysPrepared = true },
+            new SpellSubclass { SpellId = "aid", SubclassId = subclass.Id, Level = 5, IsAlwaysPrepared = true },
+        ];
+
+        // Act
+        var choices = ranger.ChoicesGainedAt(level, subclass, NoScores);
+
+        // Assert
+        choices.Contains(DraftChoice.Spells).Should().Be(asksForSpells);
+    }
+
+    [Fact]
+    public void ChoicesGainedAt_ASubclassAlreadyChosen_LooksOnlyAtThatSubclass()
+    {
+        // Arrange - a Champion's fighter: the Eldritch Knight's spells at 3 are not its
+        var fighter = Fighter();
+        fighter.Subclasses = [Champion(), EldritchKnight()];
+
+        // Act
+        var choices = fighter.ChoicesGainedAt(3, Champion(), NoScores);
+
+        // Assert
+        choices.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ChoicesGainedAt_OneOfTheSubclassesGivesAFightingStyle_AsksForTheImprovementsStep()
+    {
+        // Arrange - a subclass picked at 3 that brings a Fighting Style, beside one that does not
+        var champion = Champion();
+        champion.Features = [Feature("champion_fighting_style", "Additional Fighting Style", 3, champion.Id)];
+        var fighter = Fighter();
+        fighter.Subclasses = [champion, new Subclass { Id = "battle_master", Name = "Battle Master", ClassId = "fighter" }];
+
+        // Act
+        var choices = fighter.ChoicesGainedAt(3, subclass: null, NoScores);
+
+        // Assert
+        choices.Should().Equal(DraftChoice.Subclass, DraftChoice.Improvements);
+    }
+
+    [Theory]
+    [InlineData(2, 0)]
+    [InlineData(0, 1)]
+    public void SpellcastingAt_ARowWithCantripsOrASpellLevel_Casts(int cantrips, int maxSpellLevel)
+    {
+        // Arrange - either a cantrip or a spell level is enough to cast
+        var @class = Class("caster", new ClassSpellProgression { ClassId = "caster", CharacterLevel = 1, CantripsKnown = cantrips, MaxSpellLevel = maxSpellLevel });
+        @class.Spellcasting = new Spellcasting { ClassId = "caster", SpellcastingAbility = "INT" };
+
+        // Act
+        var spellcasting = @class.SpellcastingAt(1, subclass: null);
+
+        // Assert
+        spellcasting.Should().Be(new SpellcastingSource("caster", "INT"));
+    }
+
+    [Theory]
     [InlineData(1, 0)]
     [InlineData(3, 0)]
     [InlineData(4, 1)]

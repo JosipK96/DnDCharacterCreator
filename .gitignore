@@ -17,6 +17,7 @@
 **/*.trx
 **/coverage/
 **/coveragereport/
+**/StrykerOutput/
 
 ## NuGet
 **/packages/

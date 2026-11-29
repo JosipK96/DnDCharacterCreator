@@ -435,6 +435,19 @@ public class CharacterDraftEditTests
     }
 
     [Fact]
+    public void SetHitDieResults_OnAnEditWithOneResultBelowOne_Throws()
+    {
+        // Arrange - level 2's roll is fine, level 3's is not
+        var edit = CharacterDraft.StartEdit(CompletedBuild(), FakeTimeProvider);
+
+        // Act
+        var act = () => edit.SetHitDieResults(new Dictionary<int, int> { [2] = 5, [3] = 0 });
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
     public void MarkAsCompleted_ALevelUp_LeavesABuildThatIsNoLevelUp()
     {
         // Arrange - an edit of it later is a plain edit

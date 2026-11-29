@@ -81,6 +81,33 @@ pwsh scripts/Check-Coverage.ps1 -Path TestResults
 - Only the report named after an assembly's own unit test project counts toward its floor.
   Domain also appears in the Application report, and Application in the integration tests', where it is
   covered further; those numbers are for reading, not for the check.
+
+## Mutation testing
+
+Line coverage says what the tests run, not what they check. Stryker.NET changes the Domain code
+one small piece at a time (a `>=` to `>`, an `&&` to `||`) and runs the Domain unit tests against
+each change; a change no test fails on "survived", and points at a rule the tests do not pin.
+
+```powershell
+dotnet tool restore
+cd tests/CharacterCreatorApp.Domain.UnitTests; dotnet stryker
+```
+
+- It runs on demand, never in CI: about a minute and a half on a laptop. The settings are in
+  `tests/CharacterCreatorApp.Domain.UnitTests/stryker-config.json`, the tool's version in
+  `.config/dotnet-tools.json`. It runs from the test project's folder because Stryker refuses a
+  test project named in a folder that holds a solution.
+- `"test-runner": "mtp"` is required: the default VSTest runner finds the tests but never runs
+  them against a mutant on Microsoft.Testing.Platform, so every mutant "survives" and the score is 0%.
+- The report is `StrykerOutput/<date>/reports/mutation-report.html` (and `.json`), ignored by git.
+- Most survivors are not worth a test: a null-argument guard removed, an exception
+  message emptied, a `First()` that cannot fail swapped for `FirstOrDefault()`. Strings in static
+  fields (the `AbilityScore` names, the `HitPointBonuses` ids) also show as survived, which the
+  sheet tests contradict for the ids, so read those with care. Look at survivors in the rules: an
+  operator or condition changed in `Class`, `FeatPrerequisites`, `AbilityIncreaseChoice`,
+  `CharacterStatsCalculator` or `CharacterDraft`.
+- The score is a reading, not a gate (`"break": 0`). The first run, in #96, scored 72.45%.
+
 ## Running the app
 
 The API needs its two secrets (see README.md) and a PostgreSQL instance. On

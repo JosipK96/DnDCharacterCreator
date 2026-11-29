@@ -177,6 +177,47 @@ public class FeatPrerequisitesTests
     }
 
     [Fact]
+    public void FindUnmet_WithEitherOfTwoFeatures_IsMetByTheOneTheCharacterHas()
+    {
+        // Arrange - a feat open to a character with Spellcasting or Pact Magic
+        var prerequisites = new FeatPrerequisites { Features = ["Spellcasting", "Pact Magic"] };
+
+        // Act
+        var unmet = prerequisites.FindUnmet(4, "human", null, Medium, "warlock", Scores, ["Pact Magic"]);
+
+        // Assert
+        unmet.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("paladin", null)]
+    [InlineData(null, "Fighter or Paladin")]
+    public void FindUnmet_WithAClassRequirement_IsMetByAClassItNamesAndNotByNoClass(string? classId, string? expected)
+    {
+        // Arrange - Squire of Solamnia, for a paladin and for a draft that has not picked its class
+        var prerequisites = new FeatPrerequisites { ClassIds = ["fighter", "paladin"] };
+
+        // Act
+        var unmet = prerequisites.FindUnmet(4, "human", null, Medium, classId, Scores, NoFeatures);
+
+        // Assert
+        unmet.Should().Be(expected);
+    }
+
+    [Fact]
+    public void FindUnmet_WithAnAbilityTheDraftHasNoScoreFor_IsUnmet()
+    {
+        // Arrange - a draft that has not set its scores yet
+        var prerequisites = new FeatPrerequisites { AbilityMinimums = [Ability("STR", 13)] };
+
+        // Act
+        var unmet = prerequisites.FindUnmet(4, "human", null, Medium, "fighter", new Dictionary<string, int>(), NoFeatures);
+
+        // Assert
+        unmet.Should().Be("Strength 13");
+    }
+
+    [Fact]
     public void FindUnmet_WithAbilityKeysInAnySpelling_ReadsTheScore()
     {
         // Arrange - improvements spell abilities "strength", drafts "STR"

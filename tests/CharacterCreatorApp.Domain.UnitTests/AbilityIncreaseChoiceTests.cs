@@ -111,6 +111,19 @@ public class AbilityIncreaseChoiceTests
             "3 points, at most +2 to one ability");
     }
 
+    [Fact]
+    public void Describe_ATwoToEachOfTwoAbilities_NamesThemAsDifferentAbilities()
+    {
+        // Arrange - +2 to two of the six, so the count is more than one
+        var choice = new AbilityIncreaseChoice(["STR", "DEX", "CON", "INT", "WIS", "CHA"], 4, 2, MinPerAbility: 2);
+
+        // Act
+        var description = choice.Describe();
+
+        // Assert
+        description.Should().Be("+2 to 2 different abilities");
+    }
+
     // "DEX:1 WIS:1" as {"DEX": 1, "WIS": 1}; keys that differ only in case stay apart
     private static Dictionary<string, int> Increases(string text) =>
         text.Split(' ', StringSplitOptions.RemoveEmptyEntries)

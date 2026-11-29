@@ -127,6 +127,7 @@ public class CharacterStatsCalculatorTests
     [Theory]
     [InlineData("dwarf", "hill_dwarf", null, new string[0], 31)]
     [InlineData("dwarf_2024", null, null, new string[0], 31)]
+    [InlineData("dwarf_kaladesh_psk", null, null, new string[0], 31)]
     [InlineData("human", null, "draconic", new string[0], 31)]
     [InlineData("human_2024", null, "draconic-2024", new string[0], 31)]
     [InlineData("human", null, null, new[] { "tough_2014" }, 34)]

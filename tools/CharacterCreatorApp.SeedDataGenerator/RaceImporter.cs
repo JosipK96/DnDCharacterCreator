@@ -338,6 +338,9 @@ internal sealed class RaceImporter(FiveEToolsSource source, EntryRenderer render
             }))
             .ToList();
 
+        var spells = Spells(id, parts.Select(p => p["additionalSpells"]), spellIdsByKey);
+        var spellChoice = SpellChoice(parts.Select(p => p["additionalSpells"]), edition);
+
         return new RaceSeedRow
         {
             Id = id,
@@ -360,9 +363,10 @@ internal sealed class RaceImporter(FiveEToolsSource source, EntryRenderer render
             ProficiencyIds = fixedSkills.Concat(itemProficiencyIds).Distinct().ToList(),
             ToolChoices = toolChoices,
             Traits = traits,
-            Spells = Spells(id, parts.Select(p => p["additionalSpells"]), spellIdsByKey),
-            SpellChoice = SpellChoice(parts.Select(p => p["additionalSpells"]), edition),
+            Spells = spells,
+            SpellChoice = spellChoice,
             SpellcastingAbility = SpellcastingAbility(parts.Select(p => p["additionalSpells"])),
+            SpellcastingAbilityOptions = spells.Count > 0 || spellChoice != null ? SpellcastingAbilityOptions(parts.Select(p => p["additionalSpells"])) : [],
             Subraces = children,
         };
     }
@@ -397,6 +401,9 @@ internal sealed class RaceImporter(FiveEToolsSource source, EntryRenderer render
         var traits = Traits(id, traitEntries);
         AddGenerated(traits, id, sourceEntry, OtherSpeeds(ownSpeed), "Speeds");
 
+        var spells = Spells(id, parts.Select(p => p["additionalSpells"]), spellIdsByKey);
+        var spellChoice = SpellChoice(parts.Select(p => p["additionalSpells"]), edition);
+
         return new SubraceSeedRow
         {
             Id = id,
@@ -417,9 +424,10 @@ internal sealed class RaceImporter(FiveEToolsSource source, EntryRenderer render
             AbilityBonuses = parts.SelectMany(AbilityBonuses).ToList(),
             ProficiencyIds = fixedSkills.Concat(parts.SelectMany(p => ItemProficiencies(id, p, toolChoices: null))).Distinct().ToList(),
             Traits = traits,
-            Spells = Spells(id, parts.Select(p => p["additionalSpells"]), spellIdsByKey),
-            SpellChoice = SpellChoice(parts.Select(p => p["additionalSpells"]), edition),
+            Spells = spells,
+            SpellChoice = spellChoice,
             SpellcastingAbility = SpellcastingAbility(parts.Select(p => p["additionalSpells"])),
+            SpellcastingAbilityOptions = spells.Count > 0 || spellChoice != null ? SpellcastingAbilityOptions(parts.Select(p => p["additionalSpells"])) : [],
         };
     }
 
@@ -681,6 +689,11 @@ internal sealed class RaceImporter(FiveEToolsSource source, EntryRenderer render
 
     private static string? SpellcastingAbility(IEnumerable<JsonNode?> additionalSpells) =>
         AdditionalSpells.FixedAbility(OwnBlocks(additionalSpells));
+
+    // Read only beside spells the race has: a Khoravar's one cantrip is a pick the app does not ask
+    // for, and an ability with nothing to cast would still add numbers to the sheet
+    private static List<string> SpellcastingAbilityOptions(IEnumerable<JsonNode?> additionalSpells) =>
+        AdditionalSpells.AbilityPickOptions(OwnBlocks(additionalSpells));
 
     // A named block is one lineage's, which that lineage's own version carries
     private static List<JsonObject> OwnBlocks(IEnumerable<JsonNode?> additionalSpells) =>

@@ -88,6 +88,34 @@ public class BonusSpellcastingTests : IDisposable
         sources.Should().Equal(new SpellcastingSource("Tiefling", "CHA"));
     }
 
+    [Theory]
+    [InlineData("INT")]
+    [InlineData("CHA")]
+    public async Task LoadAsync_A2024TieflingLegacy_CastsItsSpellsWithTheAbilityPickedUnderTheLegacysName(string picked)
+    {
+        // Arrange
+        var legacy = InfernalLegacy();
+
+        // Act
+        var sources = await BonusSpellcasting.LoadAsync(Elf(legacy), legacy, picked, [], [], _classRepositoryMock.Object, _cts.Token);
+
+        // Assert
+        sources.Should().Equal(new SpellcastingSource("Infernal Legacy", picked));
+    }
+
+    [Fact]
+    public async Task LoadAsync_A2024TieflingLegacyWhoseAbilityWasNeverPicked_AddsNothing()
+    {
+        // Arrange - a character made before the pick was asked for
+        var legacy = InfernalLegacy();
+
+        // Act
+        var sources = await BonusSpellcasting.LoadAsync(Elf(legacy), legacy, null, [], [], _classRepositoryMock.Object, _cts.Token);
+
+        // Assert
+        sources.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task LoadAsync_ADrow_CastsItsSubracesSpellsWithTheSubracesAbility()
     {
@@ -276,6 +304,11 @@ public class BonusSpellcastingTests : IDisposable
         Size = "Medium",
         Speed = 30,
         Subraces = subrace == null ? [] : [subrace],
+    };
+
+    private static Subrace InfernalLegacy() => new()
+    {
+        Id = "infernal_legacy", Name = "Infernal Legacy", Source = "XPHB", RaceId = "elf", SpellcastingAbilityOptions = ["INT", "WIS", "CHA"],
     };
 
     private static Subrace HighElf2024() => new()

@@ -338,8 +338,71 @@ public class RaceImporterTests
         race.Speed.Should().Be(30);
         race.Spells.Select(s => (s.SpellId, s.Level)).Should().Equal(("test_spark", 1), ("test_rebuke", 3));
         race.SpellcastingAbility.Should().Be("CHA");
+        race.SpellcastingAbilityOptions.Should().BeEmpty();
         importer.UnresolvedSpells.Should().Equal("testling: no such spell");
         importer.SkippedPicks.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Import_SpellsCastWithAnAbilityToPick_KeepTheOptionsOnTheRaceOrLineageThatGivesThem()
+    {
+        // Arrange - a race with spells of its own, and one whose lineage gives them
+        const string Races = """
+            {"race": [
+                {
+                    "name": "Testling", "source": "PHB", "size": ["M"], "speed": 30,
+                    "additionalSpells": [{"ability": {"choose": ["int", "wis", "cha"]}, "known": {"1": ["test spark#c"]}}]
+                },
+                {
+                    "name": "Tiefling", "source": "XPHB", "edition": "one", "size": ["M"], "speed": 30,
+                    "additionalSpells": [{"name": "Infernal", "ability": {"choose": ["int", "wis", "cha"]}, "known": {"1": ["test spark#c"]}}],
+                    "_versions": [{
+                        "name": "Tiefling; Infernal Legacy", "source": "XPHB",
+                        "additionalSpells": [{"ability": {"choose": ["int", "wis", "cha"]}, "known": {"1": ["test spark#c"]}}]
+                    }]
+                }
+            ]}
+            """;
+        using var folder = new FiveEToolsFolder().With("races.json", Races);
+        var spellIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["test spark|PHB"] = "test_spark" };
+        var importer = new RaceImporter(folder.Source(), new EntryRenderer((_, _) => null), await folder.ProficienciesAsync());
+
+        // Act
+        var races = importer.Import(spellIds);
+
+        // Assert
+        var testling = races.Single(r => r.Id == "testling");
+        testling.SpellcastingAbility.Should().BeNull();
+        testling.SpellcastingAbilityOptions.Should().Equal("INT", "WIS", "CHA");
+
+        var tiefling = races.Single(r => r.Id == "tiefling_2024");
+        tiefling.SpellcastingAbilityOptions.Should().BeEmpty();
+        tiefling.Subraces.Should().ContainSingle().Which.SpellcastingAbilityOptions.Should().Equal("INT", "WIS", "CHA");
+    }
+
+    [Fact]
+    public async Task Import_AnAbilityToPickForASpellPickTheAppDoesNotAskFor_IsLeftOut()
+    {
+        // Arrange - a Khoravar's cantrip from any of three lists, so there is nothing to cast
+        const string Races = """
+            {"race": [{
+                "name": "Testling", "source": "PHB", "size": ["M"], "speed": 30,
+                "additionalSpells": [{
+                    "ability": {"choose": ["int", "wis", "cha"]},
+                    "known": {"1": {"_": [{"choose": "level=0|class=Cleric;Druid;Wizard"}]}}
+                }]
+            }]}
+            """;
+        using var folder = new FiveEToolsFolder().With("races.json", Races);
+        var importer = new RaceImporter(folder.Source(), new EntryRenderer((_, _) => null), await folder.ProficienciesAsync());
+
+        // Act
+        var race = importer.Import(new Dictionary<string, string>()).Single();
+
+        // Assert
+        race.Spells.Should().BeEmpty();
+        race.SpellChoice.Should().BeNull();
+        race.SpellcastingAbilityOptions.Should().BeEmpty();
     }
 
     [Fact]

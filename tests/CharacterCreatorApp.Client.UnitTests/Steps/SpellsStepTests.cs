@@ -255,6 +255,47 @@ public class SpellsStepTests : WizardStepTestBase
         cut.Find("select[aria-label='Spellcasting ability']").GetAttribute("value").Should().Be("CHA");
     }
 
+    [Fact]
+    public void Next_ForANonCasterWhoseRaceOnlyAsksForItsSpellsAbility_WaitsForTheAbilityAndSavesIt()
+    {
+        // Arrange - a 2024 tiefling without class spells: the legacy's are fixed, their ability is a pick
+        ArrangeWizard(Allowance(false, 0, 0, 0, false, [], []), [InfernalLegacyAbility()]);
+        Api.Put(DraftPath("bonus-spells"));
+        var cut = RenderStep();
+        Counts(cut).Should().Equal("0 of 1 chosen: choose 1 more");
+        cut.FindAll("[data-testid=spellbook]").Should().BeEmpty("there is no spell to list in it");
+        cut.Markup.Should().NotContain("Choose a spell list");
+        Button(cut, "Next: Review").HasAttribute("disabled").Should().BeTrue();
+
+        // Act
+        cut.Find("select[aria-label='Spellcasting ability']").Change("CHA");
+        Counts(cut).Should().Equal("1 of 1 chosen");
+        Button(cut, "Next: Review").Click();
+
+        // Assert
+        var saved = Api.BodyOf<ChooseBonusSpellsApiRequest>(SaveRoute("bonus-spells"));
+        saved.RaceSpellIds.Should().BeEmpty();
+        saved.RaceSpellAbilityId.Should().Be("CHA");
+        saved.FeatSpells.Should().BeEmpty();
+        _movedOn.Should().Be(1);
+    }
+
+    [Fact]
+    public void Render_ForARaceThatOnlyAsksForItsSpellsAbility_ShowsThePickTheDraftHolds()
+    {
+        // Arrange
+        var draft = Draft("wizard-phb");
+        draft.RaceSpellAbilityId = "WIS";
+        ArrangeWizard(Allowance(false, 0, 0, 0, false, [], []), [InfernalLegacyAbility()], draft);
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        cut.Find("select[aria-label='Spellcasting ability']").GetAttribute("value").Should().Be("WIS");
+        Button(cut, "Next: Review").HasAttribute("disabled").Should().BeFalse();
+    }
+
     // An allowance with nothing in the unticked books, as most tests here need
     private static SpellAllowanceApiResponse Allowance(
         bool castsSpells, int cantrips, int spells, int maxSpellLevel, bool spellsFollowScores, List<string> alwaysPrepared, List<SpellApiResponse> spellList) =>
@@ -262,6 +303,8 @@ public class SpellsStepTests : WizardStepTestBase
 
     private static BonusSpellChoiceApiResponse HighElfCantrip() => new(
         null, "High Elf", 1, 0, [new BonusSpellListApiResponse("wizard-phb", "Wizard", [Spell("ray-of-frost-phb", "Ray of Frost", 0)])], ["INT", "WIS", "CHA"]);
+
+    private static BonusSpellChoiceApiResponse InfernalLegacyAbility() => new(null, "Infernal Legacy", 0, 0, [], ["INT", "WIS", "CHA"]);
 
     private static CharacterDraftDetailsApiResponse Draft(string classId, string? subclassId = null) => new()
     {

@@ -40,6 +40,8 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.EntityConfigurations.Ra
             builder.Property(sr => sr.SpellcastingAbility)
                 .HasMaxLength(3);
 
+            builder.Property(sr => sr.SpellcastingAbilityOptions);
+
             builder.HasMany(sr => sr.Spells)
                 .WithOne(s => s.Subrace)
                 .HasForeignKey(s => s.SubraceId)

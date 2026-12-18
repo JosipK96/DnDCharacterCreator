@@ -55,6 +55,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -114,6 +115,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -173,6 +179,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -200,7 +211,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "aasimar_mpmm_radiant_consumption",
@@ -227,7 +239,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "aasimar_mpmm_radiant_soul",
@@ -254,7 +267,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -315,6 +329,7 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": "CHA",
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -347,7 +362,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "protector_aasimar_vgm",
@@ -379,7 +395,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "scourge_aasimar_vgm",
@@ -411,7 +428,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -474,6 +492,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -501,7 +520,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -581,6 +601,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -650,6 +675,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -694,6 +720,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -728,7 +755,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "ibis_headed_aven_psa",
@@ -760,7 +788,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -816,6 +845,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -882,6 +912,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -948,6 +979,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1014,6 +1046,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1088,6 +1121,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1162,6 +1196,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1226,6 +1261,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1281,6 +1317,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1336,6 +1373,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1377,6 +1415,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -1404,7 +1443,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "custom_lineage_tce_skill_proficiency",
@@ -1431,7 +1471,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -1495,6 +1536,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1559,6 +1605,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1594,6 +1641,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -1635,7 +1683,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "draconblood_dragonborn",
@@ -1681,7 +1730,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "ravenite_dragonborn",
@@ -1727,7 +1777,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -1767,6 +1818,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -1799,7 +1851,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_chromatic_ftd_blue",
@@ -1831,7 +1884,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_chromatic_ftd_green",
@@ -1863,7 +1917,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_chromatic_ftd_red",
@@ -1895,7 +1950,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_chromatic_ftd_white",
@@ -1927,7 +1983,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -1972,6 +2029,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -2004,7 +2062,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_gem_ftd_crystal",
@@ -2036,7 +2095,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_gem_ftd_emerald",
@@ -2068,7 +2128,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_gem_ftd_sapphire",
@@ -2100,7 +2161,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_gem_ftd_topaz",
@@ -2132,7 +2194,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -2172,6 +2235,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -2204,7 +2268,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_metallic_ftd_bronze",
@@ -2236,7 +2301,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_metallic_ftd_copper",
@@ -2268,7 +2334,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_metallic_ftd_gold",
@@ -2300,7 +2367,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_metallic_ftd_silver",
@@ -2332,7 +2400,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -2396,6 +2465,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -2451,6 +2525,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [
       {
         "Count": 1,
@@ -2516,7 +2591,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "INT"
+        "SpellcastingAbility": "INT",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "hill_dwarf",
@@ -2558,7 +2634,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_warding_dwarf",
@@ -2619,7 +2696,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "INT"
+        "SpellcastingAbility": "INT",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mountain_dwarf",
@@ -2664,7 +2742,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -2724,6 +2803,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [
       {
         "Count": 2,
@@ -2808,6 +2888,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -2860,6 +2941,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -2924,7 +3006,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "eladrin_elf",
@@ -2961,7 +3044,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "high_elf",
@@ -3020,7 +3104,8 @@
           "FirstLevelSpells": 0,
           "AbilityOptions": []
         },
-        "SpellcastingAbility": "INT"
+        "SpellcastingAbility": "INT",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_shadow_elf",
@@ -3076,7 +3161,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "pallid_elf",
@@ -3131,7 +3217,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "sea_elf",
@@ -3193,7 +3280,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "shadar_kai_elf",
@@ -3235,7 +3323,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "wood_elf",
@@ -3287,7 +3376,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -3358,6 +3448,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -3390,7 +3481,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "vahadar_elf_kaladesh_psk",
@@ -3429,7 +3521,8 @@
           "FirstLevelSpells": 0,
           "AbilityOptions": []
         },
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -3477,6 +3570,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -3529,7 +3623,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mul_daya_nation_elf_zendikar_psz",
@@ -3594,7 +3689,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "tajuru_nation_elf_zendikar_psz",
@@ -3631,7 +3727,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -3699,6 +3796,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -3766,6 +3868,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -3829,6 +3936,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -3898,6 +4010,7 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": "WIS",
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -3932,6 +4045,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -3974,7 +4088,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CON"
+        "SpellcastingAbility": "CON",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "earth_genasi_eepc",
@@ -4016,7 +4131,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CON"
+        "SpellcastingAbility": "CON",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "fire_genasi_eepc",
@@ -4067,7 +4183,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CON"
+        "SpellcastingAbility": "CON",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "water_genasi_eepc",
@@ -4128,7 +4245,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CON"
+        "SpellcastingAbility": "CON",
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -4168,6 +4286,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -4218,7 +4337,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       },
       {
         "Id": "earth_genasi_mpmm",
@@ -4259,7 +4383,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       },
       {
         "Id": "fire_genasi_mpmm",
@@ -4304,7 +4433,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       },
       {
         "Id": "water_genasi_mpmm",
@@ -4359,7 +4493,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       }
     ]
   },
@@ -4416,6 +4555,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -4449,6 +4589,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -4510,7 +4651,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "INT"
+        "SpellcastingAbility": "INT",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "githzerai_gith_mtf",
@@ -4560,7 +4702,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -4623,6 +4766,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -4685,6 +4833,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -4725,6 +4878,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -4762,7 +4916,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "deep_svirfneblin_gnome",
@@ -4799,7 +4954,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "forest_gnome",
@@ -4846,7 +5002,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "INT"
+        "SpellcastingAbility": "INT",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_scribing_gnome",
@@ -4906,7 +5063,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "INT"
+        "SpellcastingAbility": "INT",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "rock_gnome",
@@ -4950,7 +5108,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -5005,6 +5164,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5059,6 +5219,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5113,6 +5274,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5153,6 +5315,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -5185,7 +5348,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "grotag_tribe_goblin_psz",
@@ -5219,7 +5383,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "lavastep_tribe_goblin_psz",
@@ -5251,7 +5416,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "tuktuk_tribe_goblin_psz",
@@ -5285,7 +5451,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -5340,6 +5507,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5394,6 +5562,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5445,6 +5614,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5506,6 +5676,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5579,6 +5750,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5633,6 +5805,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5673,6 +5846,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -5711,7 +5885,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "aquatic_elf_descent_half_elf",
@@ -5749,7 +5924,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "drow_descent_half_elf",
@@ -5800,7 +5976,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_detection_half_elf",
@@ -5861,7 +6038,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "INT"
+        "SpellcastingAbility": "INT",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_storm_half_elf",
@@ -5917,7 +6095,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "moon_elf_or_sun_elf_descent_half_elf",
@@ -5967,7 +6146,8 @@
           "FirstLevelSpells": 0,
           "AbilityOptions": []
         },
-        "SpellcastingAbility": "INT"
+        "SpellcastingAbility": "INT",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "wood_elf_descent_half_elf",
@@ -6010,7 +6190,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -6051,6 +6232,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -6093,7 +6275,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_finding_half_orc",
@@ -6144,7 +6327,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -6195,6 +6379,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -6227,7 +6412,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "lightfoot_halfling",
@@ -6259,7 +6445,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "lotusden_halfling",
@@ -6309,7 +6496,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_healing_halfling",
@@ -6360,7 +6548,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_hospitality_halfling",
@@ -6415,7 +6604,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "stout_halfling",
@@ -6447,7 +6637,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -6504,6 +6695,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6560,6 +6752,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6628,6 +6821,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6684,6 +6882,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6738,6 +6937,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6794,6 +6994,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6822,6 +7023,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -6868,7 +7070,8 @@
         "Traits": [],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "amonkhet_human",
@@ -6907,7 +7110,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "keldon_human",
@@ -6955,7 +7159,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_handling_human",
@@ -7017,7 +7222,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_making_human",
@@ -7079,7 +7285,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "INT"
+        "SpellcastingAbility": "INT",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_passage_human",
@@ -7137,7 +7344,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "DEX"
+        "SpellcastingAbility": "DEX",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_sentinel_human",
@@ -7193,7 +7401,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "variant_human",
@@ -7232,7 +7441,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mark_of_finding_human",
@@ -7292,7 +7502,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -7321,6 +7532,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -7367,7 +7579,8 @@
         "Traits": [],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "kessig_human_innistrad_psi",
@@ -7420,7 +7633,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "nephalia_human_innistrad_psi",
@@ -7456,7 +7670,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "stensia_human_innistrad_psi",
@@ -7499,7 +7714,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -7553,6 +7769,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7606,6 +7823,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7659,6 +7877,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7717,6 +7936,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7772,6 +7992,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7821,6 +8042,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7880,6 +8102,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7932,6 +8155,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7976,6 +8200,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -8009,7 +8234,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "kobold_mpmm_defiance",
@@ -8036,7 +8262,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "kobold_mpmm_draconic_sorcery",
@@ -8074,7 +8301,12 @@
             "CHA"
           ]
         },
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       }
     ]
   },
@@ -8130,6 +8362,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8196,6 +8429,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8259,6 +8493,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8330,6 +8565,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8415,6 +8651,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8487,6 +8724,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8550,6 +8788,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8599,6 +8838,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -8646,7 +8886,8 @@
           "FirstLevelSpells": 0,
           "AbilityOptions": []
         },
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "green_merfolk_psz",
@@ -8690,7 +8931,8 @@
           "FirstLevelSpells": 0,
           "AbilityOptions": []
         },
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "cosi_creed_merfolk_psz",
@@ -8741,7 +8983,8 @@
           "FirstLevelSpells": 0,
           "AbilityOptions": []
         },
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "emeria_creed_merfolk_psz",
@@ -8788,7 +9031,8 @@
           "FirstLevelSpells": 0,
           "AbilityOptions": []
         },
-        "SpellcastingAbility": "WIS"
+        "SpellcastingAbility": "WIS",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "ula_creed_merfolk_psz",
@@ -8835,7 +9079,8 @@
           "FirstLevelSpells": 0,
           "AbilityOptions": []
         },
-        "SpellcastingAbility": "INT"
+        "SpellcastingAbility": "INT",
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -8897,6 +9142,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8958,6 +9204,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9012,6 +9259,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9072,6 +9320,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9132,6 +9381,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9198,6 +9448,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9265,6 +9516,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9319,6 +9571,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9386,6 +9639,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9447,6 +9701,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9503,6 +9758,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9567,6 +9823,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9616,6 +9873,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9688,6 +9946,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [
       {
         "Count": 1,
@@ -9766,6 +10025,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [
       {
         "Count": 1,
@@ -9853,6 +10113,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9919,6 +10180,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9958,6 +10220,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -10001,7 +10264,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "longtooth_shifter_erlw",
@@ -10044,7 +10308,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "swiftstride_shifter_erlw",
@@ -10087,7 +10352,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "wildhunt_shifter_erlw",
@@ -10130,7 +10396,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -10180,6 +10447,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -10207,7 +10475,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "shifter_mpmm_longtooth",
@@ -10234,7 +10503,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "shifter_mpmm_swiftstride",
@@ -10261,7 +10531,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "shifter_mpmm_wildhunt",
@@ -10288,7 +10559,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -10339,6 +10611,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10393,6 +10666,7 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10455,6 +10729,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10521,6 +10796,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10585,6 +10861,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10625,6 +10902,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -10674,7 +10952,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "asmodeus_tiefling",
@@ -10723,7 +11002,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "baalzebul_tiefling",
@@ -10772,7 +11052,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dispater_tiefling",
@@ -10821,7 +11102,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "fierna_tiefling",
@@ -10870,7 +11152,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "glasya_tiefling",
@@ -10919,7 +11202,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "levistus_tiefling",
@@ -10968,7 +11252,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mammon_tiefling",
@@ -11017,7 +11302,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "mephistopheles_tiefling",
@@ -11066,7 +11352,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "devils_tongue_tiefling",
@@ -11119,7 +11406,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "hellfire_tiefling",
@@ -11172,7 +11460,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "infernal_legacy_tiefling",
@@ -11225,7 +11514,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "winged_tiefling",
@@ -11270,7 +11560,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "zariel_tiefling",
@@ -11319,7 +11610,8 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": "CHA"
+        "SpellcastingAbility": "CHA",
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -11386,6 +11678,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -11452,6 +11745,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -11543,6 +11837,7 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": "CHA",
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -11620,6 +11915,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -11711,6 +12011,7 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": "CHA",
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -11760,6 +12061,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -11792,7 +12094,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "zendikar_vampire_psz",
@@ -11824,7 +12127,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -11885,6 +12189,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -11933,6 +12238,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -11999,6 +12305,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12059,6 +12366,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12126,6 +12434,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12199,6 +12512,7 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": "CHA",
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12256,6 +12570,7 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": "CHA",
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12303,6 +12618,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12351,6 +12667,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12403,6 +12720,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12440,6 +12758,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -12472,7 +12791,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_blue_2024",
@@ -12504,7 +12824,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_brass_2024",
@@ -12536,7 +12857,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_bronze_2024",
@@ -12568,7 +12890,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_copper_2024",
@@ -12600,7 +12923,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_gold_2024",
@@ -12632,7 +12956,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_green_2024",
@@ -12664,7 +12989,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_red_2024",
@@ -12696,7 +13022,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_silver_2024",
@@ -12728,7 +13055,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "dragonborn_white_2024",
@@ -12760,7 +13088,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -12808,6 +13137,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12859,6 +13189,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -12904,7 +13235,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       },
       {
         "Id": "elf_high_elf_lineage_2024",
@@ -12951,7 +13287,12 @@
             "CHA"
           ]
         },
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       },
       {
         "Id": "elf_wood_elf_lineage_2024",
@@ -12991,7 +13332,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       }
     ]
   },
@@ -13043,6 +13389,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -13090,7 +13437,12 @@
             "CHA"
           ]
         },
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       },
       {
         "Id": "elf_lfl_shadowmoor_lineage_2024",
@@ -13130,7 +13482,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       }
     ]
   },
@@ -13191,6 +13548,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -13212,7 +13574,8 @@
         "Traits": [],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "faerie_lfl_shadowmoor_2024",
@@ -13239,7 +13602,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -13295,6 +13659,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -13332,6 +13701,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -13368,7 +13738,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       },
       {
         "Id": "gnome_rock_gnome_lineage_2024",
@@ -13404,7 +13779,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       }
     ]
   },
@@ -13442,6 +13822,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -13469,7 +13850,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "goliath_fire_giant_ancestry_2024",
@@ -13496,7 +13878,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "goliath_frost_giant_ancestry_2024",
@@ -13523,7 +13906,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "goliath_hill_giant_ancestry_2024",
@@ -13550,7 +13934,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "goliath_stone_giant_ancestry_2024",
@@ -13577,7 +13962,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "goliath_storm_giant_ancestry_2024",
@@ -13604,7 +13990,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -13652,6 +14039,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -13703,6 +14091,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -13745,6 +14138,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -13797,6 +14191,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -13849,6 +14244,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -13896,6 +14292,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -13917,7 +14314,8 @@
         "Traits": [],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "kithkin_lfl_shadowmoor_2024",
@@ -13944,7 +14342,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -14000,6 +14399,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14051,6 +14451,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14093,6 +14494,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14140,6 +14542,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14195,6 +14598,11 @@
     ],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [
+      "INT",
+      "WIS",
+      "CHA"
+    ],
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14237,6 +14645,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -14264,7 +14673,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "shifter_efa_longtooth_2024",
@@ -14291,7 +14701,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "shifter_efa_swiftstride_2024",
@@ -14318,7 +14729,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       },
       {
         "Id": "shifter_efa_wildhunt_2024",
@@ -14345,7 +14757,8 @@
         ],
         "Spells": [],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": []
       }
     ]
   },
@@ -14383,6 +14796,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": [
       {
@@ -14427,7 +14841,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       },
       {
         "Id": "tiefling_chthonic_legacy_2024",
@@ -14471,7 +14890,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       },
       {
         "Id": "tiefling_infernal_legacy_2024",
@@ -14515,7 +14939,12 @@
           }
         ],
         "SpellChoice": null,
-        "SpellcastingAbility": null
+        "SpellcastingAbility": null,
+        "SpellcastingAbilityOptions": [
+          "INT",
+          "WIS",
+          "CHA"
+        ]
       }
     ]
   },
@@ -14573,6 +15002,7 @@
     "Spells": [],
     "SpellChoice": null,
     "SpellcastingAbility": null,
+    "SpellcastingAbilityOptions": [],
     "ToolChoices": [],
     "Subraces": []
   }

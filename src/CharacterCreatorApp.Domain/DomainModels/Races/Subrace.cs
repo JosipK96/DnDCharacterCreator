@@ -56,4 +56,10 @@ public class Subrace
 
     /// <summary>The ability its own spells are cast with, by canonical id: a drow's "CHA"; see Race.SpellcastingAbility.</summary>
     public string? SpellcastingAbility { get; set; }
+
+    /// <summary>
+    /// The abilities the player picks its own spells' one from, by canonical id: a 2024 tiefling
+    /// legacy's INT, WIS or CHA; see Race.SpellcastingAbilityOptions.
+    /// </summary>
+    public List<string> SpellcastingAbilityOptions { get; set; } = [];
 }

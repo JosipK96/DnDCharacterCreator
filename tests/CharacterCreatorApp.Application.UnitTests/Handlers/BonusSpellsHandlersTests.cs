@@ -132,6 +132,84 @@ public class BonusSpellsHandlersTests : IDisposable
     }
 
     [Fact]
+    public async Task ChooseBonusSpells_ForALegacyWithOnlyItsAbilityToPick_SavesIt()
+    {
+        // Arrange
+        ArrangeTieflingWithNoFeat(["INT", "WIS", "CHA"]);
+
+        // Act
+        var result = await ChooseHandler().Handle(new ChooseBonusSpellsCommand(_draftId, [], [], "CHA"), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _draft.RaceSpellAbilityId.Should().Be("CHA");
+        _draft.RaceSpellIds.Should().BeEmpty();
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(_cts.Token), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("STR")]
+    public async Task ChooseBonusSpells_ForALegacyWithoutOneOfItsAbilities_RefusesItAndSavesNothing(string? abilityId)
+    {
+        // Arrange
+        ArrangeTieflingWithNoFeat(["INT", "WIS", "CHA"]);
+
+        // Act
+        var result = await ChooseHandler().Handle(new ChooseBonusSpellsCommand(_draftId, [], [], abilityId), _cts.Token);
+
+        // Assert
+        result.Errors.Should().ContainSingle().Which.Code.Should().Be("CharacterDraft.InvalidSpellcastingAbility");
+        _draft.RaceSpellAbilityId.Should().BeNull();
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ChooseBonusSpells_WithASpellForALegacyThatPicksNone_RefusesItAndSavesNothing()
+    {
+        // Arrange
+        ArrangeTieflingWithNoFeat(["INT", "WIS", "CHA"]);
+
+        // Act
+        var result = await ChooseHandler().Handle(new ChooseBonusSpellsCommand(_draftId, ["fire_bolt"], [], "CHA"), _cts.Token);
+
+        // Assert
+        result.Errors.Should().ContainSingle().Which.Code.Should().Be("CharacterDraft.BonusSpellNotOnList");
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task GetBonusSpells_ForALegacyWithOnlyItsAbilityToPick_ListsTheAbilitiesAndNoSpells()
+    {
+        // Arrange
+        ArrangeClassNames();
+        ArrangeTieflingWithNoFeat(["INT", "WIS", "CHA"]);
+
+        // Act
+        var result = await QueryHandler().Handle(new GetBonusSpellsQuery(_draftId), _cts.Token);
+
+        // Assert
+        var choice = result.Value.Should().ContainSingle().Subject;
+        choice.FeatId.Should().BeNull();
+        (choice.Name, choice.Cantrips, choice.FirstLevelSpells).Should().Be(("Infernal Legacy", 0, 0));
+        choice.Lists.Should().BeEmpty();
+        choice.AbilityOptions.Should().Equal("INT", "WIS", "CHA");
+    }
+
+    [Fact]
+    public async Task GetBonusSpells_ForARaceWithAFixedAbility_AsksForNothing()
+    {
+        // Arrange - a 2014 tiefling casts with Charisma
+        ArrangeTieflingWithNoFeat([], fixedAbility: "CHA");
+
+        // Act
+        var result = await QueryHandler().Handle(new GetBonusSpellsQuery(_draftId), _cts.Token);
+
+        // Assert
+        result.Value.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task GetBonusSpells_ForARaceWithASpellcastingAbilityToPick_ListsTheAbilities()
     {
         // Arrange
@@ -252,6 +330,36 @@ public class BonusSpellsHandlersTests : IDisposable
             new ClassReadModel { Id = "cleric", Name = "Cleric", Edition = RulesEdition.Edition2014, HitDie = "1d8" },
             new ClassReadModel { Id = "wizard", Name = "Wizard", Edition = RulesEdition.Edition2014, HitDie = "1d6" },
         ]);
+
+    // A tiefling whose legacy gives fixed spells, with a background that has no feat
+    private void ArrangeTieflingWithNoFeat(List<string> abilityOptions, string? fixedAbility = null)
+    {
+        _draft.SetRace("tiefling", "infernal_legacy");
+        _draft.SetBackground("soldier");
+        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("tiefling", _cts.Token)).ReturnsAsync(new Race
+        {
+            Id = "tiefling",
+            Name = "Tiefling",
+            Edition = RulesEdition.Edition2014,
+            Source = "PHB",
+            Size = "Medium",
+            Subraces =
+            [
+                new Subrace
+                {
+                    Id = "infernal_legacy",
+                    Name = "Infernal Legacy",
+                    RaceId = "tiefling",
+                    Source = "PHB",
+                    SpellcastingAbility = fixedAbility,
+                    SpellcastingAbilityOptions = abilityOptions,
+                },
+            ],
+        });
+        _backgroundRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("soldier", _cts.Token)).ReturnsAsync(
+            new Background { Id = "soldier", Name = "Soldier", Edition = RulesEdition.Edition2014, Source = "PHB" });
+        _featRepositoryMock.Setup(r => r.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => !ids.Any()), _cts.Token)).ReturnsAsync([]);
+    }
 
     private static Race HighElf(List<string>? abilityOptions = null) => new()
     {

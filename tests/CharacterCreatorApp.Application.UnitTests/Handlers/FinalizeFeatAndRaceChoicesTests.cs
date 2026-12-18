@@ -314,6 +314,35 @@ public class FinalizeFeatAndRaceChoicesTests : IDisposable
         created.RaceSpellAbilityId.Should().Be("CHA");
     }
 
+    [Fact]
+    public async Task Handle_WithTheAbilityOfATieflingsFixedSpellsNotPicked_ReturnsInvalidSpellcastingAbility()
+    {
+        // Arrange - the spells are fixed, so the ability is all there is to pick
+        var draft = Draft();
+        draft.SetRace("tiefling");
+
+        // Act
+        var result = await Finalize(draft, race: TieflingPickingItsAbility());
+
+        // Assert
+        AssertRefused(result, "CharacterDraft.InvalidSpellcastingAbility");
+    }
+
+    [Fact]
+    public async Task Handle_WithTheAbilityOfATieflingsFixedSpellsPicked_KeepsItOnTheCharacter()
+    {
+        // Arrange
+        var draft = Draft();
+        draft.SetRace("tiefling");
+        draft.ChooseBonusSpells([], [], "INT");
+
+        // Act
+        var created = await FinalizeSuccessfully(draft, race: TieflingPickingItsAbility());
+
+        // Assert
+        created.RaceSpellAbilityId.Should().Be("INT");
+    }
+
     // --- A feat's spells ---
 
     [Fact]
@@ -578,6 +607,15 @@ public class FinalizeFeatAndRaceChoicesTests : IDisposable
         Size = size,
         Speed = 25,
     };
+
+    private static Race TieflingPickingItsAbility()
+    {
+        var tiefling = Dwarf();
+        tiefling.Id = "tiefling";
+        tiefling.Name = "Tiefling";
+        tiefling.SpellcastingAbilityOptions = ["INT", "WIS", "CHA"];
+        return tiefling;
+    }
 
     private static Race HighElf(List<string>? abilityOptions = null)
     {

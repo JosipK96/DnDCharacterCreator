@@ -56,10 +56,11 @@ ability points may be (2 points, at most 2 on one, real abilities) is
 `AbilityIncreaseChoice.Improvement`, which the step and finalize both check.
 
 A feat's or race's spellcasting ability, where the player picks it (the 2024 Magic Initiate's or
-2024 high elf's Intelligence, Wisdom or Charisma, `BonusSpellChoice.AbilityOptions`), is an
-ability id too: it arrives in any spelling with the spells and is kept under its canonical id in
-`FeatSpellPick.AbilityId` or `CharacterDraft.RaceSpellAbilityId`. A race's fixed one
-(`Race.SpellcastingAbility`, a tiefling's) is written canonical by the generator.
+2024 high elf's Intelligence, Wisdom or Charisma, `BonusSpellChoice.AbilityOptions`, or a 2024
+tiefling legacy's, `Subrace.SpellcastingAbilityOptions`), is an ability id too: it arrives in any
+spelling with the spells and is kept under its canonical id in `FeatSpellPick.AbilityId` or
+`CharacterDraft.RaceSpellAbilityId`. A race's fixed one (`Race.SpellcastingAbility`, a 2014
+tiefling's) is written canonical by the generator.
 
 ## Language ids
 

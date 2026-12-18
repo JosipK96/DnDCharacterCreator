@@ -80,10 +80,17 @@ public class Race
 
     /// <summary>
     /// The ability the race's own spells are cast with, by canonical id: a 2014 tiefling's "CHA".
-    /// Null when it gives no spells or the player picks the ability (SpellChoice.AbilityOptions).
-    /// A subrace may have its own (see SpellcastingAbilityWith).
+    /// Null when it gives no spells or the player picks the ability (SpellcastingAbilityOptions,
+    /// SpellChoice.AbilityOptions). A subrace may have its own (see SpellcastingAbilityWith).
     /// </summary>
     public string? SpellcastingAbility { get; set; }
+
+    /// <summary>
+    /// The abilities the player picks the race's own spells' one from, by canonical id, whether or
+    /// not it has a spell pick as well: a Monsters of the Multiverse githyanki's INT, WIS or CHA.
+    /// Empty when the ability is fixed or there are no spells.
+    /// </summary>
+    public List<string> SpellcastingAbilityOptions { get; set; } = [];
 
     /// <summary>The skills picked for the race and its subrace together: a variant human's one.</summary>
     public int SkillChoiceCountWith(Subrace? subrace) => SkillChoiceCount + (subrace?.SkillChoiceCount ?? 0);
@@ -131,6 +138,17 @@ public class Race
 
     /// <summary>The ability the race's and subrace's own spells are cast with: a drow's Charisma; the subrace's first.</summary>
     public string? SpellcastingAbilityWith(Subrace? subrace) => subrace?.SpellcastingAbility ?? SpellcastingAbility;
+
+    /// <summary>
+    /// The abilities the player picks one of for the race's spells, the race and subrace together:
+    /// the spell pick's own (a 2024 high elf's), else the subrace's (a 2024 tiefling legacy's),
+    /// else the race's. None where the subrace fixes the ability (a drow's Charisma).
+    /// </summary>
+    public IReadOnlyList<string> SpellcastingAbilityOptionsWith(Subrace? subrace) =>
+        SpellChoiceWith(subrace) is { AbilityOptions.Count: > 0 } choice ? choice.AbilityOptions
+            : subrace is { SpellcastingAbilityOptions.Count: > 0 } ? subrace.SpellcastingAbilityOptions
+            : subrace?.SpellcastingAbility != null ? []
+            : SpellcastingAbilityOptions;
 
     /// <summary>The walking speed, which a subrace may change: a wood elf's is 35 feet.</summary>
     public int SpeedWith(Subrace? subrace) => subrace?.Speed ?? Speed;

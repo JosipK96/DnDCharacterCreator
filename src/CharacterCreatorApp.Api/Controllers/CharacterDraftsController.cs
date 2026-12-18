@@ -326,6 +326,7 @@ namespace CharacterCreatorApp.Api.Controllers
         /// <summary>
         /// The spells the draft's race (a high elf's cantrip) and feats (Magic Initiate) let the
         /// player pick, the race's first, each with the lists it may come from; empty when none do.
+        /// A choice with no lists (a 2024 tiefling's) asks only for the spells' ability.
         /// </summary>
         [HttpGet("{draftId:guid}/bonus-spells")]
         [ProducesResponseType(typeof(List<BonusSpellChoiceApiResponse>), StatusCodes.Status200OK)]

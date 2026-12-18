@@ -46,6 +46,8 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.EntityConfigurations.Ra
             builder.Property(r => r.SpellcastingAbility)
                 .HasMaxLength(3);
 
+            builder.Property(r => r.SpellcastingAbilityOptions);
+
             builder.Property(r => r.ToolChoices)
                 .HasJsonConversion();
 

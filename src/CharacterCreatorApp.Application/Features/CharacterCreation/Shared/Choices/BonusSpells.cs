@@ -19,9 +19,30 @@ namespace CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Choi
 /// </summary>
 public static class BonusSpells
 {
-    /// <summary>The race's or subrace's pick, or null when neither has one.</summary>
-    public static BonusSpellSlot? RaceSlot(Race race, Subrace? subrace) =>
-        race.SpellChoiceWith(subrace) is { } choice ? new BonusSpellSlot(null, subrace?.Name ?? race.Name, choice) : null;
+    /// <summary>
+    /// The race's or subrace's pick: its spells from a class list, with the spellcasting ability
+    /// where it offers one, or, for a race whose own spells come with no spell pick (a 2024
+    /// tiefling legacy), only that ability, with no list and no spells. Null when neither asks
+    /// for anything.
+    /// </summary>
+    public static BonusSpellSlot? RaceSlot(Race race, Subrace? subrace)
+    {
+        var name = subrace?.Name ?? race.Name;
+        var abilityOptions = race.SpellcastingAbilityOptionsWith(subrace).ToList();
+
+        if (race.SpellChoiceWith(subrace) is { } choice)
+        {
+            return new BonusSpellSlot(null, name, new BonusSpellChoice
+            {
+                ClassIds = choice.ClassIds,
+                Cantrips = choice.Cantrips,
+                FirstLevelSpells = choice.FirstLevelSpells,
+                AbilityOptions = abilityOptions,
+            });
+        }
+
+        return abilityOptions.Count > 0 ? new BonusSpellSlot(null, name, new BonusSpellChoice { AbilityOptions = abilityOptions }) : null;
+    }
 
     /// <summary>
     /// One pick for each feat with a spell choice, in the character's order: the background's

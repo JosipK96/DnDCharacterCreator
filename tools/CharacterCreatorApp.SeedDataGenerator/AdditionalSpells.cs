@@ -67,7 +67,7 @@ internal static class AdditionalSpells
         }
 
         var choices = picking.Select(block => BlockChoice(block, edition)).ToList();
-        var abilityOptions = picking.Select(AbilityOptions).ToList();
+        var abilityOptions = picking.Select(BlockAbilityOptions).ToList();
 
         if (choices.Contains(null)
             || choices.Select(c => (c!.Cantrips, c.FirstLevelSpells)).Distinct().Count() > 1
@@ -102,9 +102,24 @@ internal static class AdditionalSpells
         return abilities is [{ } ability] ? ability : null;
     }
 
+    /// <summary>
+    /// The abilities a race's own spells may be cast with, by canonical id, when every block that
+    /// gives spells lets the player pick from the same ones ({"choose": ["int", "wis", "cha"]}, a
+    /// 2024 tiefling legacy's). Empty for a fixed ability, none, and where the blocks disagree.
+    /// </summary>
+    public static List<string> AbilityPickOptions(IReadOnlyList<JsonObject> blocks)
+    {
+        var options = blocks
+            .Where(block => SpellKinds.Any(kind => block[kind] != null))
+            .Select(BlockAbilityOptions)
+            .ToList();
+
+        return options.Count > 0 && options.TrueForAll(o => o.Count > 0 && o.SequenceEqual(options[0])) ? options[0] : [];
+    }
+
     // The spellcasting ability a block lets the player pick, {"choose": ["int", "wis", "cha"]} (the
     // 2024 Magic Initiate's), by canonical id; none for a fixed one ("con") or "inherit"
-    private static List<string> AbilityOptions(JsonObject block) =>
+    private static List<string> BlockAbilityOptions(JsonObject block) =>
         block["ability"] is JsonObject { } ability && ability["choose"] is JsonArray options
             ? options.Select(option => AbilityScore.Normalize(option!.GetValue<string>())).ToList()
             : [];

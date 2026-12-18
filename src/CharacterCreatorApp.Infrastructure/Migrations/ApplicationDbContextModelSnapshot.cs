@@ -810,6 +810,10 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)");
 
+                    b.PrimitiveCollection<List<string>>("SpellcastingAbilityOptions")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.Property<string>("ToolChoices")
                         .IsRequired()
                         .HasColumnType("jsonb");
@@ -986,6 +990,10 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                     b.Property<string>("SpellcastingAbility")
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)");
+
+                    b.PrimitiveCollection<List<string>>("SpellcastingAbilityOptions")
+                        .IsRequired()
+                        .HasColumnType("text[]");
 
                     b.HasKey("Id");
 

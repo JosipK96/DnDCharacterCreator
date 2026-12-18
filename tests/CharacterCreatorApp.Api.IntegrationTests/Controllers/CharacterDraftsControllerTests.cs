@@ -1343,6 +1343,8 @@ public class CharacterDraftsControllerTests : IAsyncLifetime
         });
         // Not Athletics: the soldier gives it already
         await PutStepAsync(draftId, "proficiencies", new ChooseProficienciesApiRequest(["acrobatics", "survival"]));
+        // The lineage's spells are fixed; the ability they are cast with is a pick
+        await PutStepAsync(draftId, "bonus-spells", new ChooseBonusSpellsApiRequest { RaceSpellAbilityId = "WIS" });
 
         // Act
         var finalizeResponse = await _client.PostAsJsonAsync("/api/characters", new CreateCharacterApiRequest(draftId), cancellationToken);
@@ -1355,6 +1357,9 @@ public class CharacterDraftsControllerTests : IAsyncLifetime
         character.Stats!.Speed.Should().Be(35);
         character.Stats.Skills.Single(s => s.SkillId == "perception").IsProficient.Should().BeTrue();
         character.Spells.Select(s => s.Id).Should().BeEquivalentTo(["druidcraft_2024", "longstrider_2024"]);
+
+        // The Wisdom picked for them: 12, so +1, with the proficiency bonus of 2
+        character.Stats.Spellcasting.Should().Equal(new SpellcastingStatApiResponse("Wood Elf Lineage", "WIS", SaveDc: 11, AttackBonus: 3));
     }
 
     [Fact]

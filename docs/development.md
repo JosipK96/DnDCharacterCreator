@@ -83,7 +83,7 @@ dotnet test --project tests/CharacterCreatorApp.Domain.UnitTests --filter-class 
 
 Each project under `tests/` runs on its own the same way. The unit test projects need nothing
 else; the integration test projects start PostgreSQL through Testcontainers, so they need a
-running Docker daemon. Which class covers which area is in [tests/CLAUDE.md](../tests/CLAUDE.md).
+running Docker daemon. Which class covers which area is in [test-map.md](test-map.md).
 
 CI (`.github/workflows/ci.yml`) runs all of them on every pull request, with the build's
 warnings treated as errors, test coverage with a floor for Domain and Application (see

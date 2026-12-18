@@ -7,6 +7,7 @@ PostgreSQL, one solution, clean architecture. Setup and how to run it: see READM
 
 Each project has its own CLAUDE.md, loaded when you read a file in it. Sessions start in `src/`,
 so the two outside it never load on their own: read them before working there.
+Start an issue from `docs/code-map.md`: find its feature's row, then read only the notes it names.
 
 - `src/CharacterCreatorApp.Domain/CLAUDE.md`: the domain model and the rules that caused bugs;
   each D&D rule at length (editions, books, races, classes, backgrounds, feats, spells,
@@ -15,7 +16,7 @@ so the two outside it never load on their own: read them before working there.
 - `src/CharacterCreatorApp.Infrastructure/CLAUDE.md`: seed data, migrations, repositories, Identity.
 - `src/CharacterCreatorApp.Api/CLAUDE.md`: controllers, configuration and secrets.
 - `src/CharacterCreatorApp.Client/CLAUDE.md`: the wizard.
-- `tests/CLAUDE.md`: test conventions and which test class covers which area (and needs Docker).
+- `tests/CLAUDE.md`: test conventions; `docs/test-map.md` says which test class covers which area (and needs Docker).
 - `tools/CharacterCreatorApp.SeedDataGenerator/CLAUDE.md`: 5etools data and the SRD-only rule.
 - `docs/conventions/` explains each convention at length; domain terms are in its `glossary.md`.
 
@@ -36,7 +37,7 @@ The rules nearly every task needs:
   `--filter-class "*.<Class>"` for one class. Tests run on Microsoft.Testing.Platform
   (`global.json`'s `test` runner, xunit.v3 4), so VSTest's `--filter "FullyQualifiedName~..."`
   and a positional project path no longer work.
-- Run only the test classes a change touches (the table in `tests/CLAUDE.md` says which), not
+- Run only the test classes a change touches (the table in `docs/test-map.md` says which), not
   whole test projects: CI runs the full suite on the PR. Run more only for a change that crosses
   layers, such as a seed data, migration or shared-type change. Build with `-v q -nologo` so
   only warnings and errors come back.

@@ -577,6 +577,32 @@ public class ImprovementsStepTests : WizardStepTestBase
     }
 
     [Fact]
+    public void Next_AfterTheExpertiseCheckOfAFeatFailed_IsDisabledUntilOneSucceeds()
+    {
+        // Arrange - Prodigy gives a pick the step could not learn of
+        ArrangeLoad(Draft(), [Feat("prodigy", "Prodigy")]);
+        Api.Unreachable("GET", $"{DraftPath("expertise-choices")}?feat=prodigy");
+        var cut = RenderStep();
+        ModeButton(cut, "Feat").Click();
+
+        // Act
+        Button(cut, "Prodigy").Click();
+
+        // Assert
+        cut.WaitForAssertion(() => cut.Find("[role=alert]").TextContent.Should().Contain("Failed to check the expertise you can pick"));
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+
+        // Act - the API is back when the player picks the feat again
+        Api.Get($"{DraftPath("expertise-choices")}?feat=prodigy", new List<ExpertiseChoiceApiResponse> { new("prodigy", "Prodigy", 1, Skills) });
+        Button(cut, "Prodigy").Click();
+        Button(cut, "Prodigy").Click();
+        cut.WaitForElement("[data-testid=expertise] select").Change("stealth");
+
+        // Assert
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeFalse();
+    }
+
+    [Fact]
     public void Next_WhenTheServerRefusesTheExpertise_ShowsItsMessageAndStays()
     {
         // Arrange

@@ -282,9 +282,9 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   that give one are taken, and kept in `CharacterDraft.ExpertisePicks`, one per class or feat by
   its id (`ExpertisePick.SourceId`). `ExpertisePicks.FindInvalidPick` refuses a pick without the
   proficiency or that has expertise already, in `ChooseExpertise` and at finalize alike; an earlier
-  step may take the skill back afterwards. Another class clears the picks, and a feat no longer
-  taken takes its own with it; another level keeps them and finalize refuses a count that no longer
-  fits. The character keeps them merged in `Character.ExpertiseIds`.
+  step may take the skill back afterwards. Another race, class, background or level in step 1 clears the
+  picks with the improvements, and a feat no longer taken takes its own with it; a level-up keeps
+  them and asks for the ones its level adds. The character keeps them merged in `Character.ExpertiseIds`.
 - A character saved before expertise was asked for has no picks: its edit and level-up mark the
   improvements step (`CharacterDraft.AskForMissingExpertise`, called by `CharacterEditStarter`),
   so a level-up that brings no pick of its own still has the step finalize needs.

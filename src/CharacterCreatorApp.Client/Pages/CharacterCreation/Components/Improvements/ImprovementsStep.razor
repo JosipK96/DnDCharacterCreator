@@ -150,6 +150,7 @@
     private List<ExpertiseSlot> expertiseSlots = [];
     private int expertiseRequest;
     private int expertiseChecks;
+    private bool isExpertiseUnknown;
 
     // The background's feat when it asks for skills or tools (a Noble's Skilled), and its picks
     private FeatApiResponse? backgroundFeat;
@@ -341,7 +342,15 @@
             busy => expertiseChecks += busy ? 1 : -1,
             "Failed to check the expertise you can pick");
 
-        if (answered && request == expertiseRequest)
+        if (request != expertiseRequest)
+        {
+            return;
+        }
+
+        // Without an answer the slots shown may miss a pick the new feat gives
+        isExpertiseUnknown = !answered;
+
+        if (answered)
         {
             expertiseSlots = ExpertiseSlot.Restore(answer, expertiseSlots.ConvertAll(slot => slot.ToPick()));
         }
@@ -353,6 +362,7 @@
         !IsLoading
         && eligibilityChecks == 0
         && expertiseChecks == 0
+        && !isExpertiseUnknown
         && expertiseSlots.TrueForAll(slot => slot.IsComplete)
         && chosenStyles.All(id => !string.IsNullOrEmpty(id))
         && backgroundFeatPicks.All(id => !string.IsNullOrEmpty(id))

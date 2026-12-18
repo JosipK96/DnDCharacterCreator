@@ -119,6 +119,33 @@ public class GetExpertiseChoicesQueryHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task Handle_WithABackgroundFeatThatGivesExpertise_AddsItsPickThoughTheStepDoesNotNameIt()
+    {
+        // Arrange - the step sends only the feats taken in it; the background gives this one
+        ArrangeDraft(level: 1);
+        _backgroundRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("criminal", _cts.Token)).ReturnsAsync(new Background
+        {
+            Id = "criminal",
+            Name = "Criminal",
+            Edition = RulesEdition.Edition2014,
+            Source = "PHB",
+            FeatId = "prodigy",
+            BackgroundProficiencies = [new BackgroundProficiency { BackgroundId = "criminal", ProficiencyId = "stealth" }],
+        });
+        _featRepositoryMock
+            .Setup(r => r.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "prodigy" })), _cts.Token))
+            .ReturnsAsync([new FeatReadModel { Id = "prodigy", Name = "Prodigy", Description = "A feat.", Edition = RulesEdition.Edition2014, Source = "XGE", ExpertiseCount = 1 }]);
+
+        // Act
+        var result = await _sut.Handle(new GetExpertiseChoicesQuery(_draftId, [], []), _cts.Token);
+
+        // Assert
+        var choice = result.Value.Should().ContainSingle().Subject;
+        (choice.SourceId, choice.Count).Should().Be(("prodigy", 1));
+        choice.Options.Select(o => o.Id).Should().Equal("perception", "stealth");
+    }
+
+    [Fact]
     public async Task Handle_WhenTheDraftIsNotTheirs_ReturnsNotFound()
     {
         // Arrange

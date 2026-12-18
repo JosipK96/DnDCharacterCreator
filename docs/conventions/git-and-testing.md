@@ -16,8 +16,8 @@
   instance.
 - Dependabot proposes NuGet and Actions updates monthly, and a fix for a package with a security
   advisory as soon as there is one; a workflow turns on auto-merge for its minor and patch
-  updates. One that comes in through another package may still need a pin by hand
-  (`Microsoft.Bcl.Cryptography`, #184). It never proposes a NuGet major update (a new .NET version is one) or
+  updates. A vulnerable package that comes in through another one may still need a pin by hand
+  (#184). Dependabot never proposes a NuGet major update (a new .NET version is one) or
   StyleCop.Analyzers, whose next version adds rules the code does not follow yet: those move by
   hand, each in its own issue (#120).
 

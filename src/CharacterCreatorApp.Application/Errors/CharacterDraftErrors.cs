@@ -221,7 +221,7 @@ public static class CharacterDraftErrors
     public static Error FeatNotForImprovement(string featName) =>
         Error.Validation(
             "CharacterDraft.FeatNotForImprovement",
-            $"{featName} comes with the class's Fighting Style feature; an improvement cannot be spent on it.");
+            $"{featName} is not a feat an improvement can be spent on: it is either the improvement itself or a class's Fighting Style option.");
 
     public static Error BonusFeatsMissing(string raceName, int required, int actual) =>
         Error.Validation("CharacterDraft.BonusFeatsMissing", $"{raceName} gives {required} feat(s) besides the improvements, listed first among the feats. Got {actual} feat(s).");

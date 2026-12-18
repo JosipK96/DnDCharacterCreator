@@ -77,6 +77,7 @@ public class GetDraftChoicesOwedQueryHandlerTests : IDisposable
         result.Value.Should().BeEquivalentTo(new
         {
             Improvements = 2,
+            ImprovementPoints = 2,
             ImprovementLevels = new List<int> { 4, 6, 8, 12, 14, 16, 19 },
             BonusFeats = 0,
             BonusFeatCategory = (string?)null,

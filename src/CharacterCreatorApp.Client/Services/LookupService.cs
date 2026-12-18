@@ -1,6 +1,7 @@
 using CharacterCreatorApp.Client.Services.Http;
 using CharacterCreatorApp.Contracts.Responses.Backgrounds;
 using CharacterCreatorApp.Contracts.Responses.Books;
+using CharacterCreatorApp.Contracts.Responses.Characters;
 using CharacterCreatorApp.Contracts.Responses.Classes;
 using CharacterCreatorApp.Contracts.Responses.Feats;
 using CharacterCreatorApp.Contracts.Responses.Languages;
@@ -91,6 +92,10 @@ public class LookupService(HttpClient http)
     /// <summary>The languages a character of this rules edition may pick.</summary>
     public Task<List<LanguageApiResponse>> GetLanguagesAsync(string edition) =>
         GetCachedAsync<List<LanguageApiResponse>>($"/api/languages/get-list{ToQueryString(new() { ["edition"] = edition })}");
+
+    /// <summary>How base ability scores may be generated: the standard array, and point buy's budget and costs.</summary>
+    public Task<AbilityScoreRulesApiResponse> GetAbilityScoreRulesAsync() =>
+        GetCachedAsync<AbilityScoreRulesApiResponse>("/api/ability-scores/rules");
 
     private async Task<T> GetCachedAsync<T>(string url)
         where T : class

@@ -171,6 +171,23 @@ public class SetAbilityScoreImprovementsCommandHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task Handle_TakingTheAbilityScoreImprovementFeat_ReturnsValidationError()
+    {
+        // Arrange - the 2024 feat is the improvement itself; taking it as a feat adds no points
+        ArrangeDraft(level: 4);
+        ArrangeFeats(Feat("improvement-xphb", name: "Ability Score Improvement", edition: RulesEdition.Edition2024));
+
+        var command = new SetAbilityScoreImprovementsCommand(_draftId, [], ["improvement-xphb"]);
+
+        // Act
+        var result = await _sut.Handle(command, _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Errors[0].Code.Should().Be("CharacterDraft.FeatNotForImprovement");
+    }
+
+    [Fact]
     public async Task Handle_TakingARepeatableFeatTwice_Succeeds()
     {
         // Arrange

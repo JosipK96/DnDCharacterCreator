@@ -15,10 +15,10 @@ public static class AbilityScoreMethod
 
     public static IReadOnlyList<string> All { get; } = [StandardArray, PointBuy, Rolled];
 
-    private static readonly int[] StandardArrayScores = [15, 14, 13, 12, 10, 8];
+    public static IReadOnlyList<int> StandardArrayScores { get; } = [15, 14, 13, 12, 10, 8];
 
     // What each score from 8 to 15 costs in point buy
-    private static readonly Dictionary<int, int> PointBuyCosts = new()
+    public static IReadOnlyDictionary<int, int> PointBuyCosts { get; } = new Dictionary<int, int>()
     {
         [8] = 0, [9] = 1, [10] = 2, [11] = 3, [12] = 4, [13] = 5, [14] = 7, [15] = 9,
     };
@@ -28,7 +28,7 @@ public static class AbilityScoreMethod
     /// <summary>True when these six scores are ones the method can produce.</summary>
     public static bool Allows(string? method, IReadOnlyCollection<int> scores)
     {
-        if (scores.Count != StandardArrayScores.Length)
+        if (scores.Count != StandardArrayScores.Count)
         {
             return false;
         }

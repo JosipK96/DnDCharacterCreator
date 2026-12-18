@@ -210,6 +210,7 @@ public class AbilityScoresStepTests : WizardStepTestBase
     private IRenderedComponent<AbilityScoresStep> RenderStep()
     {
         Api.Get(DraftPath(), _draft);
+        Api.Get("/api/ability-scores/rules", TestData.AbilityScoreRules());
 
         return Render<AbilityScoresStep>(parameters => parameters
             .Add(p => p.DraftId, DraftId)

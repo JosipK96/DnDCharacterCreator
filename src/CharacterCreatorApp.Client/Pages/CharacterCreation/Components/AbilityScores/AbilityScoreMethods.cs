@@ -12,9 +12,6 @@ public enum AbilityScoreMethod
 /// <summary>The methods by the ids the API knows: it checks the scores against the method.</summary>
 public static class AbilityScoreMethods
 {
-    /// <summary>The standard array's six scores.</summary>
-    public static IReadOnlyList<int> StandardArray { get; } = [15, 14, 13, 12, 10, 8];
-
     public static string IdOf(AbilityScoreMethod method) => method switch
     {
         AbilityScoreMethod.StandardArray => "standard-array",

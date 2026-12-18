@@ -6,6 +6,7 @@ using CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Loaders;
 using CharacterCreatorApp.Application.Persistence;
 using CharacterCreatorApp.Application.ReadModels.Characters;
 using CharacterCreatorApp.Domain.Common.Results;
+using CharacterCreatorApp.Domain.ValueObjects;
 
 namespace CharacterCreatorApp.Application.Features.CharacterCreation.GetDraftChoicesOwed;
 
@@ -58,6 +59,7 @@ public class GetDraftChoicesOwedQueryHandler(
         return new DraftChoicesOwedReadModel
         {
             Improvements = @class != null && draft.Level is { } level ? @class.ImprovementsAt(level) : 0,
+            ImprovementPoints = AbilityIncreaseChoice.Improvement.Points,
             ImprovementLevels = @class?.AsiLevels ?? [],
             BonusFeats = bonusFeats?.Count ?? 0,
             BonusFeatCategory = bonusFeats?.Category,

@@ -2,7 +2,7 @@
     <p class="mb-1">
         You have <span class="text-2xl font-display font-semibold text-plum">@pointsRemaining</span> points remaining
     </p>
-    <p class="mb-4 text-sm text-pencil">All scores start at 8. You can increase them up to 15.</p>
+    <p class="mb-4 text-sm text-pencil">All scores start at @lowest. You can increase them up to @highest.</p>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @foreach (var ability in AbilityNames.Ids)
@@ -28,7 +28,7 @@
 
     <h4 class="mb-2 mt-5 text-sm font-semibold text-pencil">Point Buy Costs</h4>
     <dl class="grid grid-cols-4 gap-x-2 gap-y-1 text-center text-sm">
-        @foreach (var kvp in pointCosts.OrderBy(x => x.Key))
+        @foreach (var kvp in Rules.PointBuyCosts.OrderBy(x => x.Key))
         {
             <div>
                 <dt class="inline text-pencil">@kvp.Key:</dt>
@@ -50,23 +50,19 @@
     [Parameter]
     public EventCallback<List<int>> ScoresChanged { get; set; }
 
-    // Every ability starts at 8, by its id ("STR")
-    private Dictionary<string, int> pointBuyScores = AbilityNames.Ids.ToDictionary(id => id, _ => 8);
+    /// <summary>The budget and costs the API sends.</summary>
+    [Parameter, EditorRequired]
+    public AbilityScoreRulesApiResponse Rules { get; set; } = default!;
 
-    private readonly Dictionary<int, int> pointCosts = new()
-    {
-        [8] = 0,
-        [9] = 1,
-        [10] = 2,
-        [11] = 3,
-        [12] = 4,
-        [13] = 5,
-        [14] = 7,
-        [15] = 9
-    };
+    private int lowest => Rules.PointBuyCosts.Keys.Min();
+    private int highest => Rules.PointBuyCosts.Keys.Max();
 
-    private const int TotalPoints = 27;
-    private int pointsRemaining => TotalPoints - GetTotalSpent();
+    // Every ability starts at the lowest score, by its id ("STR")
+    private Dictionary<string, int> pointBuyScores = [];
+
+    protected override void OnInitialized() => pointBuyScores = AbilityNames.Ids.ToDictionary(id => id, _ => lowest);
+
+    private int pointsRemaining => Rules.PointBuyBudget - GetTotalSpent();
 
     private int GetTotalSpent()
     {
@@ -75,15 +71,15 @@
 
     private int GetCostForScore(int score)
     {
-        return pointCosts.GetValueOrDefault(score, 0);
+        return Rules.PointBuyCosts.GetValueOrDefault(score, 0);
     }
 
     private bool CanIncrease(string ability)
     {
         int currentScore = pointBuyScores[ability];
 
-        // Can't go above 15
-        if (currentScore >= 15)
+        // Can't go above the highest score the costs name
+        if (currentScore >= highest)
         {
             return false;
         }
@@ -98,8 +94,8 @@
 
     private bool CanDecrease(string ability)
     {
-        // Can't go below 8
-        return pointBuyScores[ability] > 8;
+        // Can't go below the lowest score the costs name
+        return pointBuyScores[ability] > lowest;
     }
 
     private void IncreaseScore(string ability)

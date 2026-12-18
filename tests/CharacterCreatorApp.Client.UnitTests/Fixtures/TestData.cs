@@ -19,8 +19,15 @@ public static class TestData
         string name,
         FeatAbilityIncreaseApiResponse? increase = null,
         FeatChoiceApiResponse? choice = null,
-        string? category = null) =>
-        new(id, name, "2014", "PHB", category, $"{name}'s description.", [], [], increase, true, choice);
+        string? category = null,
+        bool canBeTakenForImprovement = true) =>
+        new(id, name, "2014", "PHB", category, $"{name}'s description.", [], [], increase, canBeTakenForImprovement, choice);
+
+    /// <summary>The standard array and point buy as the API sends them.</summary>
+    public static AbilityScoreRulesApiResponse AbilityScoreRules() => new(
+        [15, 14, 13, 12, 10, 8],
+        27,
+        new Dictionary<int, int> { [8] = 0, [9] = 1, [10] = 2, [11] = 3, [12] = 4, [13] = 5, [14] = 7, [15] = 9 });
 
     public static ProficiencyApiResponse Skill(string id, string name) => new(id, name, "skill");
 
@@ -61,5 +68,5 @@ public static class TestData
         List<string>? knownLanguageIds = null,
         int hitDieSize = 0,
         int hitDieFixedValue = 0) =>
-        new(improvements, improvementLevels ?? [], bonusFeats, bonusFeatCategory, backgroundFeatId, languages, knownLanguageIds ?? [], hitDieSize, hitDieFixedValue);
+        new(improvements, 2, improvementLevels ?? [], bonusFeats, bonusFeatCategory, backgroundFeatId, languages, knownLanguageIds ?? [], hitDieSize, hitDieFixedValue);
 }

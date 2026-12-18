@@ -63,7 +63,7 @@ public class GetHiddenOptionsQueryHandler(
                 // The improvements step's list (a 2014 Fighting Style is no feat an improvement
                 // buys), or a pick of one category's feats
                 return (await _featRepository.GetAllAsync(query.Edition, cancellationToken))
-                    .Where(f => FeatCategory.CanBeTakenForImprovement(f.Edition, f.Category))
+                    .Where(f => FeatCategory.CanBeTakenForImprovement(f.Edition, f.Category, f.Name))
                     .Where(f => query.Category is null || f.Category == query.Category)
                     .Select(f => f.Source)
                     .ToList();

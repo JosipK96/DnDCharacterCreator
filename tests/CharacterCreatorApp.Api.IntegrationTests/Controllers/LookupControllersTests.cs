@@ -5,6 +5,7 @@ using System.Text.Json;
 using CharacterCreatorApp.Api.IntegrationTests.Fixtures;
 using CharacterCreatorApp.Contracts.Responses.Backgrounds;
 using CharacterCreatorApp.Contracts.Responses.Books;
+using CharacterCreatorApp.Contracts.Responses.Characters;
 using CharacterCreatorApp.Contracts.Responses.Classes;
 using CharacterCreatorApp.Contracts.Responses.Feats;
 using CharacterCreatorApp.Contracts.Responses.Languages;
@@ -47,6 +48,19 @@ public class LookupControllersTests(CustomWebApplicationFactory factory)
         var items = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         items.ValueKind.Should().Be(JsonValueKind.Array);
         items.GetArrayLength().Should().BePositive();
+    }
+
+    [Fact]
+    public async Task GetAbilityScoreRules_ReturnsTheStandardArrayAndPointBuy()
+    {
+        // Act
+        var rules = await _client.GetFromJsonAsync<AbilityScoreRulesApiResponse>("/api/ability-scores/rules", TestContext.Current.CancellationToken);
+
+        // Assert
+        rules.Should().NotBeNull();
+        rules!.StandardArray.Should().Equal(15, 14, 13, 12, 10, 8);
+        rules.PointBuyBudget.Should().Be(27);
+        rules.PointBuyCosts.Should().HaveCount(8).And.ContainKey(15).WhoseValue.Should().Be(9);
     }
 
     [Theory]

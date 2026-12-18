@@ -8,14 +8,15 @@ namespace CharacterCreatorApp.Domain.UnitTests;
 public class FeatCategoryTests
 {
     [Theory]
-    [InlineData(RulesEdition.Edition2014, null, true)]
-    [InlineData(RulesEdition.Edition2014, FeatCategory.FightingStyle, false)]
-    [InlineData(RulesEdition.Edition2024, FeatCategory.FightingStyle, true)]
-    [InlineData(RulesEdition.Edition2024, "General", true)]
-    public void CanBeTakenForImprovement_KeepsOnlyThe2014FightingStylesOut(string edition, string? category, bool expected)
+    [InlineData(RulesEdition.Edition2014, null, "Alert", true)]
+    [InlineData(RulesEdition.Edition2014, FeatCategory.FightingStyle, "Archery", false)]
+    [InlineData(RulesEdition.Edition2024, FeatCategory.FightingStyle, "Archery", true)]
+    [InlineData(RulesEdition.Edition2024, "General", "Grappler", true)]
+    [InlineData(RulesEdition.Edition2024, "General", FeatCategory.AbilityScoreImprovementName, false)]
+    public void CanBeTakenForImprovement_KeepsOutThe2014FightingStylesAndTheImprovementFeat(string edition, string? category, string name, bool expected)
     {
         // Act
-        var allowed = FeatCategory.CanBeTakenForImprovement(edition, category);
+        var allowed = FeatCategory.CanBeTakenForImprovement(edition, category, name);
 
         // Assert
         allowed.Should().Be(expected);

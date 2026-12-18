@@ -287,6 +287,23 @@ public class ImprovementsStepTests : WizardStepTestBase
     }
 
     [Fact]
+    public void Render_WithAFeatTheApiSaysAnImprovementCannotBuy_LeavesItOutWhateverItIsCalled()
+    {
+        // Arrange: the API flags one feat of this name; the other of the same name it leaves alone
+        var flagged = TestData.Feat("improvement-xphb", "Ability Score Improvement", canBeTakenForImprovement: false);
+        var unflagged = TestData.Feat("improvement-phb", "Ability Score Improvement");
+        ArrangeLoad(Draft(level: 4), [flagged, unflagged, Archery]);
+        var cut = RenderStep();
+
+        // Act
+        ModeButton(cut, "Feat").Click();
+
+        // Assert: told apart by the API's flag, not by the name
+        Buttons(cut, "Ability Score Improvement").Should().HaveCount(1);
+        Buttons(cut, "Archery").Should().HaveCount(1);
+    }
+
+    [Fact]
     public void Render_ForABackgroundFeatAskingForSkills_OffersOnlySkillsTheCharacterLacksAndSendsThemFirst()
     {
         // Arrange: a background that gives History and Skilled

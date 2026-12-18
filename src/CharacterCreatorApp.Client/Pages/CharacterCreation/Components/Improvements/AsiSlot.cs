@@ -9,8 +9,8 @@ namespace CharacterCreatorApp.Client.Pages.CharacterCreation.Components.Improvem
 /// </summary>
 public sealed class AsiSlot
 {
-    /// <summary>An improvement spends two points: +2 to one ability, or +1 to two.</summary>
-    public const int Points = 2;
+    /// <summary>The points an improvement spends (+2 to one ability, or +1 to two), as the API says: GET choices-owed.</summary>
+    public required int Points { get; init; }
 
     public bool IsRaceFeat { get; init; }
 

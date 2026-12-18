@@ -61,8 +61,8 @@
                     <Message Kind="MessageKind.Info">
                         <p class="text-sm">
                             You have <strong>@asiCount</strong> Ability Score Improvement(s).
-                            Each one can either raise your ability scores by <strong>2 points</strong>
-                            (+2 to one score, or +1 to two different scores) or take a <strong>feat</strong> instead.
+                            Each one can either raise your ability scores by <strong>@improvementPoints points</strong>
+                            (all on one score, or split between different scores) or take a <strong>feat</strong> instead.
                         </p>
                     </Message>
                 }
@@ -113,12 +113,9 @@
     [Parameter] public EventCallback OnNext { get; set; }
     [Parameter] public EventCallback OnBack { get; set; }
 
-    // The 2024 rules make raising ability scores a feat of this name. The "Ability Scores" mode
-    // is that feat, and taking it from the list would add no points, so it is not listed.
-    private const string AbilityScoreImprovementFeat = "Ability Score Improvement";
-
     private List<int> asiLevels = [];
     private int asiCount;
+    private int improvementPoints;
 
     // The feats the race gives: a variant human's any one, a 2024 human's Origin one
     private int bonusFeatCount;
@@ -173,6 +170,7 @@
         var owed = await DraftService.GetChoicesOwedAsync(DraftId);
         asiLevels = owed.ImprovementLevels;
         asiCount = owed.Improvements;
+        improvementPoints = owed.ImprovementPoints;
         bonusFeatCount = owed.BonusFeats;
         bonusFeatCategory = owed.BonusFeatCategory;
         var backgroundFeatId = owed.BackgroundFeatId;
@@ -196,7 +194,7 @@
             var nonRepeatableBackgroundFeat = background?.Feat is { IsRepeatable: false } feat && feat.Id == backgroundFeatId ? feat.Id : null;
 
             feats = editionFeats
-                .Where(f => f.Name != AbilityScoreImprovementFeat && f.Id != nonRepeatableBackgroundFeat && f.CanBeTakenForImprovement)
+                .Where(f => f.Id != nonRepeatableBackgroundFeat && f.CanBeTakenForImprovement)
                 .ToList();
         }
 
@@ -211,7 +209,7 @@
             .. (draft.ToolPicks ?? []).SelectMany(pick => pick),
         ];
 
-        slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount, asiCount);
+        slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount, asiCount, improvementPoints);
         backgroundFeatPicks = DraftImprovements.RestoreProficiencyPicks(draft, backgroundFeat, slots, feats);
 
         if (slots.Count > 0)

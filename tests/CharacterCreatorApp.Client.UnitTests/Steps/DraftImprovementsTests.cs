@@ -30,7 +30,7 @@ public class DraftImprovementsTests
         };
 
         // Act
-        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 0, asiCount: 2);
+        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 0, asiCount: 2, improvementPoints: 2);
 
         // Assert
         slots.Should().HaveCount(2);
@@ -51,7 +51,7 @@ public class DraftImprovementsTests
         };
 
         // Act
-        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 1, asiCount: 1);
+        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 1, asiCount: 1, improvementPoints: 2);
 
         // Assert
         slots.Select(s => (s.IsRaceFeat, s.FeatId)).Should().Equal((true, "athlete-phb"), (false, "alert-phb"));
@@ -66,7 +66,7 @@ public class DraftImprovementsTests
         var draft = new CharacterDraftDetailsApiResponse { AbilityScoreImprovements = [new Dictionary<string, int> { ["STR"] = 2 }] };
 
         // Act
-        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 0, asiCount: 2);
+        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 0, asiCount: 2, improvementPoints: 2);
 
         // Assert
         slots.Should().HaveCount(2);
@@ -85,7 +85,7 @@ public class DraftImprovementsTests
         };
 
         // Act
-        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 1, asiCount: 1);
+        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 1, asiCount: 1, improvementPoints: 2);
 
         // Assert
         slots.Should().HaveCount(2);
@@ -104,7 +104,7 @@ public class DraftImprovementsTests
         };
 
         // Act
-        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 0, asiCount: 1);
+        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 0, asiCount: 1, improvementPoints: 2);
 
         // Assert
         slots.Single().Improvement.Should().Equal(new Dictionary<string, int> { ["STR"] = 1, ["DEX"] = 1 });
@@ -124,7 +124,7 @@ public class DraftImprovementsTests
                 new FeatProficiencyPickApiModel { FeatId = "keen-mind-phb", ProficiencyIds = ["history"] },
             ],
         };
-        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 0, asiCount: 1);
+        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 0, asiCount: 1, improvementPoints: 2);
 
         // Act
         var backgroundPicks = DraftImprovements.RestoreProficiencyPicks(draft, Skilled, slots, [Alert, KeenMind]);
@@ -143,7 +143,7 @@ public class DraftImprovementsTests
             SelectedFeatIds = ["keen-mind-phb"],
             FeatProficiencyPicks = [new FeatProficiencyPickApiModel { FeatId = "skilled-phb", ProficiencyIds = ["arcana", "stealth"] }],
         };
-        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 0, asiCount: 1);
+        var slots = DraftImprovements.RestoreSlots(draft, bonusFeatCount: 0, asiCount: 1, improvementPoints: 2);
 
         // Act
         var backgroundPicks = DraftImprovements.RestoreProficiencyPicks(draft, backgroundFeat: null, slots, [KeenMind]);
@@ -157,11 +157,11 @@ public class DraftImprovementsTests
     public void ToSave_WithARaceFeatPointsAndAFeat_SendsTheFeatsInSlotOrderAndTheBackgroundsPicksFirst()
     {
         // Arrange
-        var raceFeat = new AsiSlot { IsRaceFeat = true, TakesFeat = true, FeatId = "athlete-phb", FeatAbility = "DEX" };
-        var points = new AsiSlot();
+        var raceFeat = new AsiSlot { Points = 2, IsRaceFeat = true, TakesFeat = true, FeatId = "athlete-phb", FeatAbility = "DEX" };
+        var points = new AsiSlot { Points = 2 };
         points.Raise("WIS");
         points.Raise("WIS");
-        var feat = new AsiSlot { TakesFeat = true, FeatId = "keen-mind-phb", ProficiencyPicks = ["history"] };
+        var feat = new AsiSlot { Points = 2, TakesFeat = true, FeatId = "keen-mind-phb", ProficiencyPicks = ["history"] };
 
         // Act
         var toSave = DraftImprovements.ToSave([raceFeat, points, feat], [Athlete, KeenMind], Skilled, ["arcana", "stealth"]);
@@ -180,12 +180,12 @@ public class DraftImprovementsTests
     public void SpentPoints_WithAHalfSpentImprovementAndAFeat_SumsThePointsByAbility()
     {
         // Arrange
-        var first = new AsiSlot();
+        var first = new AsiSlot { Points = 2 };
         first.Raise("STR");
         first.Raise("DEX");
-        var second = new AsiSlot();
+        var second = new AsiSlot { Points = 2 };
         second.Raise("STR");
-        var feat = new AsiSlot { TakesFeat = true, FeatId = "alert-phb" };
+        var feat = new AsiSlot { Points = 2, TakesFeat = true, FeatId = "alert-phb" };
 
         // Act
         var spent = DraftImprovements.SpentPoints([first, second, feat]);

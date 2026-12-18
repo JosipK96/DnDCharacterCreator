@@ -18,7 +18,8 @@ public static class DraftImprovements
     /// <param name="draft">The draft as the API sent it.</param>
     /// <param name="bonusFeatCount">The feats the race gives (a variant human's), which come first.</param>
     /// <param name="asiCount">The improvements the class has given by the character's level.</param>
-    public static List<AsiSlot> RestoreSlots(CharacterDraftDetailsApiResponse draft, int bonusFeatCount, int asiCount)
+    /// <param name="improvementPoints">The points one improvement spends, as the API says.</param>
+    public static List<AsiSlot> RestoreSlots(CharacterDraftDetailsApiResponse draft, int bonusFeatCount, int asiCount, int improvementPoints)
     {
         var featIds = draft.SelectedFeatIds ?? [];
         var increases = draft.FeatAbilityIncreases ?? [];
@@ -26,17 +27,17 @@ public static class DraftImprovements
 
         for (var i = 0; i < Math.Min(bonusFeatCount, featIds.Count); i++)
         {
-            saved.Add(FeatSlot(featIds[i], increases.ElementAtOrDefault(i), isRaceFeat: true));
+            saved.Add(FeatSlot(featIds[i], increases.ElementAtOrDefault(i), isRaceFeat: true, improvementPoints));
         }
 
         foreach (var improvement in draft.AbilityScoreImprovements ?? [])
         {
-            saved.Add(PointsSlot(improvement));
+            saved.Add(PointsSlot(improvement, improvementPoints));
         }
 
         for (var i = bonusFeatCount; i < featIds.Count; i++)
         {
-            saved.Add(FeatSlot(featIds[i], increases.ElementAtOrDefault(i), isRaceFeat: false));
+            saved.Add(FeatSlot(featIds[i], increases.ElementAtOrDefault(i), isRaceFeat: false, improvementPoints));
         }
 
         // Only trust the restored slots if they still fit what this character has earned. A
@@ -45,13 +46,13 @@ public static class DraftImprovements
 
         if (saved.Count(s => s.IsRaceFeat) == bonusFeatCount && taken <= asiCount)
         {
-            return [.. saved, .. Enumerable.Range(0, asiCount - taken).Select(_ => new AsiSlot())];
+            return [.. saved, .. Enumerable.Range(0, asiCount - taken).Select(_ => new AsiSlot { Points = improvementPoints })];
         }
 
         return
         [
-            .. Enumerable.Range(0, bonusFeatCount).Select(_ => new AsiSlot { IsRaceFeat = true, TakesFeat = true }),
-            .. Enumerable.Range(0, asiCount).Select(_ => new AsiSlot()),
+            .. Enumerable.Range(0, bonusFeatCount).Select(_ => new AsiSlot { Points = improvementPoints, IsRaceFeat = true, TakesFeat = true }),
+            .. Enumerable.Range(0, asiCount).Select(_ => new AsiSlot { Points = improvementPoints }),
         ];
     }
 
@@ -138,9 +139,9 @@ public static class DraftImprovements
     }
 
     // A saved improvement's points, keyed by the canonical ids whatever spelling it was saved in
-    private static AsiSlot PointsSlot(Dictionary<string, int> improvement)
+    private static AsiSlot PointsSlot(Dictionary<string, int> improvement, int points)
     {
-        var slot = new AsiSlot();
+        var slot = new AsiSlot { Points = points };
 
         foreach (var entry in improvement)
         {
@@ -152,8 +153,9 @@ public static class DraftImprovements
     }
 
     // A saved feat and the ability it raises, the one key of what was saved ({"DEX": 1})
-    private static AsiSlot FeatSlot(string featId, Dictionary<string, int>? increase, bool isRaceFeat) => new()
+    private static AsiSlot FeatSlot(string featId, Dictionary<string, int>? increase, bool isRaceFeat, int points) => new()
     {
+        Points = points,
         IsRaceFeat = isRaceFeat,
         TakesFeat = true,
         FeatId = featId,

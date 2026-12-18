@@ -34,12 +34,14 @@
   earlier improvements beside a new one.
 - A step takes the counts and options the domain model owns from the API and works none out
   (#85): the improvements, languages and hit points steps from `GET choices-owed`
-  (`DraftChoicesOwedApiResponse`: the improvements by the draft's level, the race's bonus feats,
+  (`DraftChoicesOwedApiResponse`: the improvements by the draft's level and the points one spends, the race's bonus feats,
   the background's feat, the languages to pick and those already known by id, the hit die and
   its fixed value); the spells step its counts and the spells it lists from `GET spell-allowance`;
   the race step, which picks before anything is saved, the `Picks` each race and subrace carry in
   the race list (`RacePicksApiResponse`); the background step whether a feat may be picked from
-  `BackgroundApiResponse.PickableFeatCategory`.
+  `BackgroundApiResponse.PickableFeatCategory`; the ability scores step the standard array and
+  point buy's budget and costs from `GET api/ability-scores/rules` (`AbilityScoreRulesApiResponse`);
+  and the improvements step leaves a feat out by `FeatApiResponse.CanBeTakenForImprovement`, never by its name (#165).
 - The improvements step asks the API which feats the character can take (`GET feat-eligibility`),
   again after every point it spends or takes back, and compares no score itself (#140).
 - Under each list the draft's books filter (race, class, subclass, background, feats, spells),

@@ -3,6 +3,7 @@ using AngleSharp.Dom;
 using Bunit;
 
 using CharacterCreatorApp.Client.Pages.CharacterCreation.Components.AbilityScores;
+using CharacterCreatorApp.Client.UnitTests.Fixtures;
 
 using FluentAssertions;
 
@@ -109,6 +110,7 @@ public class PointBuyComponentTests : BunitContext
 
     private IRenderedComponent<PointBuyComponent> RenderPointBuy() =>
         Render<PointBuyComponent>(parameters => parameters
+            .Add(p => p.Rules, TestData.AbilityScoreRules())
             .Add(p => p.Scores, [])
             .Add(p => p.ScoresChanged, scores => _handedBack.Add([.. scores])));
 }

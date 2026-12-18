@@ -664,6 +664,7 @@ public class CharacterDraftsControllerTests : IAsyncLifetime
         // Assert
         owed.Should().BeEquivalentTo(new DraftChoicesOwedApiResponse(
             Improvements: 0,
+            ImprovementPoints: 2,
             ImprovementLevels: [4, 8, 12, 16, 19],
             BonusFeats: 0,
             BonusFeatCategory: null,

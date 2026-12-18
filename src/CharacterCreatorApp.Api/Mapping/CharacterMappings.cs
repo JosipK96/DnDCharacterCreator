@@ -16,6 +16,7 @@ public static class CharacterMappings
 {
     public static DraftChoicesOwedApiResponse ToResponse(this DraftChoicesOwedReadModel owed) => new(
         Improvements: owed.Improvements,
+        ImprovementPoints: owed.ImprovementPoints,
         ImprovementLevels: owed.ImprovementLevels,
         BonusFeats: owed.BonusFeats,
         BonusFeatCategory: owed.BonusFeatCategory,

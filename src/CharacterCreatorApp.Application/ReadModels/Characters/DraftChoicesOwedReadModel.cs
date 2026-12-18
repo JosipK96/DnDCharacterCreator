@@ -10,6 +10,9 @@ public sealed class DraftChoicesOwedReadModel
     /// <summary>The improvements (ability points or a feat) the class has given by the draft's level: Class.ImprovementsAt.</summary>
     public int Improvements { get; init; }
 
+    /// <summary>The points one improvement spends on abilities: AbilityIncreaseChoice.Improvement.Points.</summary>
+    public int ImprovementPoints { get; init; }
+
     /// <summary>The class levels that give one: Class.AsiLevels.</summary>
     public List<int> ImprovementLevels { get; init; } = [];
 

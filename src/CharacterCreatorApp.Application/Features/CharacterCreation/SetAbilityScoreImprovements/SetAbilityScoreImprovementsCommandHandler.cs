@@ -229,7 +229,7 @@ public class SetAbilityScoreImprovementsCommandHandler(
         }
 
         // A 2014 Fighting Style comes with the class alone; no improvement buys one
-        var classOnly = featIds.Select(id => featsById[id]).FirstOrDefault(f => !FeatCategory.CanBeTakenForImprovement(f.Edition, f.Category));
+        var classOnly = featIds.Select(id => featsById[id]).FirstOrDefault(f => !FeatCategory.CanBeTakenForImprovement(f.Edition, f.Category, f.Name));
 
         if (classOnly is not null)
         {

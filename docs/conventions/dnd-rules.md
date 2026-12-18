@@ -100,7 +100,10 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
 - Base scores come with the method that made them (`AbilityScoreMethod`: the standard array,
   27-point buy with 8 to 15, or 3 to 18 rolled), and the server checks they fit it, in the
   validator and again in `DraftCompletenessChecker`. A draft from before the method was kept
-  has to pick its scores again.
+  has to pick its scores again. The wizard reads the standard array, the budget and the costs from
+  `GET api/ability-scores/rules`, and an improvement's points from `GET choices-owed`
+  (`AbilityIncreaseChoice.Improvement`). The Ability Score Improvement feat is no feat an improvement
+  buys (`FeatCategory.CanBeTakenForImprovement`).
 
 ## Class and race rules from the data
 

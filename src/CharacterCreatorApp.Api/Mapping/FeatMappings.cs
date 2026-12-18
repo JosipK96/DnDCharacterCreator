@@ -20,7 +20,7 @@ public static class FeatMappings
         GrantedProficiencyIds: feat.GrantedProficiencyIds.ToList(),
         AbilityIncrease: feat.AbilityIncrease?.ToResponse(),
         // Read from the domain rule, so the improvements step never works it out itself
-        CanBeTakenForImprovement: FeatCategory.CanBeTakenForImprovement(feat.Edition, feat.Category),
+        CanBeTakenForImprovement: FeatCategory.CanBeTakenForImprovement(feat.Edition, feat.Category, feat.Name),
         Choice: feat.Choice?.ToResponse());
 
     public static FeatChoiceApiResponse ToResponse(this FeatChoice choice) =>

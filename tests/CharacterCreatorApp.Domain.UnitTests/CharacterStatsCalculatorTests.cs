@@ -631,6 +631,101 @@ public class CharacterStatsCalculatorTests
             ["CHA"] = charisma
         };
 
+    [Theory]
+    [InlineData(2, 1)]
+    [InlineData(5, 1)]
+    [InlineData(9, 2)]
+    public void Calculate_WithJackOfAllTrades_AddsHalfTheProficiencyBonusRoundedDownToSkillsWithoutProficiencyAndInitiative(int level, int expected)
+    {
+        // Arrange - proficiency bonus 2 at level 2, 3 at level 5, 4 at level 9; every modifier is 0
+        var input = Input(level: level, scores: Flat(), proficiencies: [Skill.Arcana.Id], features: [CheckBonuses.JackOfAllTradesFeatureIds[0]]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Skills.Single(s => s.SkillId == Skill.Athletics.Id).Modifier.Should().Be(expected);
+        stats.Skills.Single(s => s.SkillId == Skill.Stealth.Id).Modifier.Should().Be(expected);
+        stats.Skills.Single(s => s.SkillId == Skill.Arcana.Id).Modifier.Should().Be(GetBonus(level), "a proficient skill gets the proficiency bonus, not half of it");
+        stats.Initiative.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Calculate_With2014RemarkableAthlete_AddsHalfTheProficiencyBonusRoundedUpToStrengthDexterityAndConstitutionSkillsAndInitiative()
+    {
+        // Arrange - level 7 has a proficiency bonus of 3, half of it rounded up is 2
+        var input = Input(level: 7, scores: Flat(), proficiencies: [Skill.Acrobatics.Id], features: [CheckBonuses.RemarkableAthleteFeatureIds[0]]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Skills.Single(s => s.SkillId == Skill.Athletics.Id).Modifier.Should().Be(2);
+        stats.Skills.Single(s => s.SkillId == Skill.Stealth.Id).Modifier.Should().Be(2);
+        stats.Skills.Single(s => s.SkillId == Skill.Acrobatics.Id).Modifier.Should().Be(3);
+        stats.Skills.Single(s => s.SkillId == Skill.Arcana.Id).Modifier.Should().Be(0, "it is an Intelligence check");
+        stats.Skills.Single(s => s.SkillId == Skill.Perception.Id).Modifier.Should().Be(0);
+        stats.Initiative.Should().Be(2);
+    }
+
+    [Fact]
+    public void Calculate_WithBothJackOfAllTradesAndRemarkableAthlete_TakesTheBetterOfThemNotTheSum()
+    {
+        // Arrange - proficiency bonus 3: Jack gives 1, Remarkable Athlete 2
+        var input = Input(level: 7, scores: Flat(), features: [.. CheckBonuses.JackOfAllTradesFeatureIds, .. CheckBonuses.RemarkableAthleteFeatureIds]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Skills.Single(s => s.SkillId == Skill.Athletics.Id).Modifier.Should().Be(2);
+        stats.Skills.Single(s => s.SkillId == Skill.Arcana.Id).Modifier.Should().Be(1);
+    }
+
+    [Fact]
+    public void Calculate_With2014Alert_AddsFiveToInitiative()
+    {
+        // Arrange
+        var input = Input(level: 5, scores: Flat(), feats: [CheckBonuses.Alert2014FeatIds[0]]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Initiative.Should().Be(5);
+        stats.Skills.Single(s => s.SkillId == Skill.Stealth.Id).Modifier.Should().Be(0, "Alert is about initiative only");
+    }
+
+    [Fact]
+    public void Calculate_With2024Alert_AddsTheProficiencyBonusToInitiative()
+    {
+        // Arrange - proficiency bonus 3 at level 5
+        var input = Input(level: 5, scores: Flat(), feats: [CheckBonuses.Alert2024FeatIds[0]]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Initiative.Should().Be(3);
+    }
+
+    [Fact]
+    public void Calculate_WithNoneOfThose_LeavesSkillsAndInitiativeAtTheirModifiers()
+    {
+        // Arrange
+        var input = Input(level: 9, scores: Flat(dexterity: 14));
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Initiative.Should().Be(2);
+        stats.Skills.Single(s => s.SkillId == Skill.Athletics.Id).Modifier.Should().Be(0);
+    }
+
+    private static int GetBonus(int level) => CharacterStatsCalculator.GetProficiencyBonus(level);
+
+    private static Dictionary<string, int> Flat(int dexterity = 10) => Scores(strength: 10, dexterity: dexterity, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10);
     private static CharacterStatsInput Input(
         int level = 1,
         string hitDie = "1d10",
@@ -642,11 +737,12 @@ public class CharacterStatsCalculatorTests
         string? subraceId = null,
         string? subclassId = null,
         string[]? feats = null,
+        string[]? features = null,
         UnarmoredArmorClass[]? unarmoredArmorClasses = null,
         SpellSlots? spellSlots = null,
         Dictionary<int, int>? hitDieResults = null,
         SpellcastingSource[]? spellcasting = null,
         AttackCantrip[]? attackCantrips = null) =>
-        new(level, scores ?? Scores(), proficiencies ?? [], hitDie, hitDieResults ?? [], savingThrows ?? [], speed, raceId, subraceId, subclassId, feats ?? [],
+        new(level, scores ?? Scores(), proficiencies ?? [], hitDie, hitDieResults ?? [], savingThrows ?? [], speed, raceId, subraceId, subclassId, feats ?? [], features ?? [],
             unarmoredArmorClasses ?? [], spellSlots ?? SpellSlots.None, spellcasting ?? [], attackCantrips ?? []);
 }

@@ -199,6 +199,13 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   results above it, and another class drops them all.
 - Hit points some choices add every level (Dwarven Toughness, a 2014 hill dwarf's and every
   2024 dwarf's; Draconic Resilience; Tough) are in `Domain/Services/HitPointBonuses`, by id.
+- What a class feature or feat adds to a check is in `Domain/Services/CheckBonuses`, by id, and the
+  calculator applies it to skills without proficiency and to initiative: Jack of All Trades (half the
+  proficiency bonus, rounded down, on every check), the 2014 Remarkable Athlete (half, rounded up, on
+  STR, DEX and CON checks; the 2024 one gives advantage, so it is not listed), Alert (+5 initiative in
+  2014, the proficiency bonus in 2024). Initiative is a Dexterity check, so the first two count there;
+  the two features don't stack, the better applies. The features come from `CharacterStatsInput.FeatureIds`
+  (the class's and subclass's up to the level), set in `For`.
   `SeedDataIntegrityTests` checks both ways: the ids exist, and no trait, feature or feat of
   those names in the data belongs to a row the list leaves out, so a new book's bonus fails the
   build until the list names it.

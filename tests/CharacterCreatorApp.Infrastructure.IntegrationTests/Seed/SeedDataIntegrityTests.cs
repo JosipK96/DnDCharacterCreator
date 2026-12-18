@@ -293,6 +293,44 @@ public partial class SeedDataIntegrityTests
     }
 
     [Fact]
+    public async Task TheIdsCheckBonusesNames_AreInTheSeedData()
+    {
+        // Arrange - the domain names these ids to add to checks and initiative; renamed data would drop the bonus
+        var features = await ReadAsync<FeatureIdRow>("ClassFeatures.json");
+        var feats = await ReadAsync<IdRow>("Feats.json");
+
+        // Act & Assert
+        features.Select(f => f.Id).Should().Contain(CheckBonuses.JackOfAllTradesFeatureIds);
+        features.Select(f => f.Id).Should().Contain(CheckBonuses.RemarkableAthleteFeatureIds);
+        feats.Select(f => f.Id).Should().Contain(CheckBonuses.Alert2014FeatIds);
+        feats.Select(f => f.Id).Should().Contain(CheckBonuses.Alert2024FeatIds);
+    }
+
+    [Fact]
+    public async Task EveryCheckBonusInTheSeedData_IsOneCheckBonusesCounts()
+    {
+        // Arrange - the other way round: CheckBonuses finds its sources by id, so a reprint of
+        // Jack of All Trades, a Remarkable Athlete or an Alert would otherwise give nothing. The
+        // 2024 Remarkable Athlete gives advantage, not a number, so it is left out on purpose
+        var features = await ReadAsync<FeatureIdRow>("ClassFeatures.json");
+        var feats = await ReadAsync<FeatEditionRow>("Feats.json");
+        const string RemarkableAthlete2024 = "champion-2024-3-remarkable-athlete";
+
+        // Act
+        var jack = features
+            .Where(f => f.Name == "Jack of All Trades" && !CheckBonuses.JackOfAllTradesFeatureIds.Contains(f.Id))
+            .Select(f => $"feature {f.Id}");
+        var athlete = features
+            .Where(f => f.Name == "Remarkable Athlete" && f.Id != RemarkableAthlete2024 && !CheckBonuses.RemarkableAthleteFeatureIds.Contains(f.Id))
+            .Select(f => $"feature {f.Id}");
+        var alert = feats
+            .Where(f => f.Name == "Alert" && !CheckBonuses.Alert2014FeatIds.Contains(f.Id) && !CheckBonuses.Alert2024FeatIds.Contains(f.Id))
+            .Select(f => $"feat {f.Id}");
+
+        // Assert
+        jack.Concat(athlete).Concat(alert).Should().BeEmpty("CheckBonuses has to list every source of a check or initiative bonus");
+    }
+    [Fact]
     public async Task FeatsInBothEditions_HaveTheirEditionInTheirIdAndOneNamePerEdition()
     {
         // Arrange - "alert_2014" and "alert_2024" are both named "Alert": the id has to agree
@@ -400,6 +438,8 @@ public partial class SeedDataIntegrityTests
     private sealed record FeatPrerequisitesRow(List<string>? ClassIds, List<string>? Features);
 
     private sealed record FeatureNameRow(string Name);
+
+    private sealed record FeatureIdRow(string Id, string Name);
 
     private sealed record FeatureOwnerRow(string Name, string? ClassId, string? SubclassId);
 

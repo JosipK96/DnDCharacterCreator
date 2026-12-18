@@ -310,7 +310,8 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "barbarian",
@@ -358,7 +359,8 @@
     "ToolChoices": [],
     "Spellcasting": null,
     "SpellProgression": [],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "bard",
@@ -723,7 +725,8 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "cleric",
@@ -1057,7 +1060,8 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "druid",
@@ -1404,7 +1408,16 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": [
+      {
+        "Level": 1,
+        "Languages": [
+          "Druidic"
+        ],
+        "ChoiceCount": 0
+      }
+    ]
   },
   {
     "Id": "fighter",
@@ -1452,7 +1465,8 @@
     "ToolChoices": [],
     "Spellcasting": null,
     "SpellProgression": [],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "monk",
@@ -1530,7 +1544,8 @@
     ],
     "Spellcasting": null,
     "SpellProgression": [],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "paladin",
@@ -1809,7 +1824,8 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "ranger",
@@ -2089,7 +2105,24 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": [
+      {
+        "Level": 1,
+        "Languages": [],
+        "ChoiceCount": 1
+      },
+      {
+        "Level": 6,
+        "Languages": [],
+        "ChoiceCount": 1
+      },
+      {
+        "Level": 14,
+        "Languages": [],
+        "ChoiceCount": 1
+      }
+    ]
   },
   {
     "Id": "rogue",
@@ -2140,7 +2173,16 @@
     "ToolChoices": [],
     "Spellcasting": null,
     "SpellProgression": [],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": [
+      {
+        "Level": 1,
+        "Languages": [
+          "Thieves' Cant"
+        ],
+        "ChoiceCount": 0
+      }
+    ]
   },
   {
     "Id": "sorcerer",
@@ -2476,7 +2518,8 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "warlock",
@@ -2682,7 +2725,8 @@
         "PactMagicSlots": 4
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "wizard",
@@ -3018,7 +3062,8 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "artificer-2024",
@@ -3331,7 +3376,8 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "barbarian-2024",
@@ -3379,7 +3425,8 @@
     "ToolChoices": [],
     "Spellcasting": null,
     "SpellProgression": [],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "bard-2024",
@@ -3749,7 +3796,8 @@
         "SpellId": "power_word_kill_2024",
         "Level": 20
       }
-    ]
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "cleric-2024",
@@ -4083,7 +4131,8 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "druid-2024",
@@ -4429,6 +4478,15 @@
         "SpellId": "find_familiar_2024",
         "Level": 2
       }
+    ],
+    "LanguageGrants": [
+      {
+        "Level": 1,
+        "Languages": [
+          "Druidic"
+        ],
+        "ChoiceCount": 0
+      }
     ]
   },
   {
@@ -4478,7 +4536,8 @@
     "ToolChoices": [],
     "Spellcasting": null,
     "SpellProgression": [],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "monk-2024",
@@ -4556,7 +4615,8 @@
     ],
     "Spellcasting": null,
     "SpellProgression": [],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "paladin-2024",
@@ -4854,7 +4914,8 @@
         "SpellId": "find_steed_2024",
         "Level": 5
       }
-    ]
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "ranger-2024",
@@ -5149,6 +5210,13 @@
         "SpellId": "hunters_mark_2024",
         "Level": 1
       }
+    ],
+    "LanguageGrants": [
+      {
+        "Level": 2,
+        "Languages": [],
+        "ChoiceCount": 2
+      }
     ]
   },
   {
@@ -5196,7 +5264,16 @@
     "ToolChoices": [],
     "Spellcasting": null,
     "SpellProgression": [],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": [
+      {
+        "Level": 1,
+        "Languages": [
+          "Thieves' Cant"
+        ],
+        "ChoiceCount": 1
+      }
+    ]
   },
   {
     "Id": "sorcerer-2024",
@@ -5528,7 +5605,8 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   },
   {
     "Id": "warlock-2024",
@@ -5739,7 +5817,8 @@
         "SpellId": "contact_other_plane_2024",
         "Level": 9
       }
-    ]
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "wizard-2024",
@@ -6072,6 +6151,7 @@
         "PactMagicSlots": 0
       }
     ],
-    "AlwaysPreparedSpells": []
+    "AlwaysPreparedSpells": [],
+    "LanguageGrants": []
   }
 ]

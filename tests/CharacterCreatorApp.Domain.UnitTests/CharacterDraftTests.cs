@@ -563,6 +563,7 @@ public class CharacterDraftTests
         // Arrange
         var draft = CreateCompleteTestDraft();
         draft.SetClassProficiencies(["athletics"]);
+        draft.SetLanguages(["giant-phb"]);
         draft.SetSpells(["fireball"]);
         draft.SetAbilityScoreImprovements([new Dictionary<string, int> { ["STR"] = 2 }]);
 
@@ -571,6 +572,7 @@ public class CharacterDraftTests
 
         // Assert
         draft.SelectedClassProficiencyIds.Should().BeEmpty();
+        draft.SelectedLanguageIds.Should().BeEmpty("a rogue's or ranger's own picks went with the class");
         draft.SelectedSpellIds.Should().BeEmpty();
         draft.AbilityScoreImprovements.Should().BeEmpty();
     }

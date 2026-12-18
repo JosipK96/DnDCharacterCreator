@@ -4,6 +4,7 @@ using CharacterCreatorApp.Application.Persistence;
 using CharacterCreatorApp.Application.ReadModels.Languages;
 using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Characters;
+using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Races;
 using CharacterCreatorApp.Domain.ValueObjects;
 
@@ -203,6 +204,110 @@ public class ChooseLanguagesCommandHandlerTests : IDisposable
         _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Theory]
+    [InlineData(1, new[] { "draconic-xphb", "giant-xphb" }, true)]
+    [InlineData(2, new[] { "draconic-xphb", "giant-xphb" }, false)]
+    [InlineData(2, new[] { "draconic-xphb", "giant-xphb", "elvish-xphb", "dwarvish-xphb" }, true)]
+    public async Task Handle_ForA2024Ranger_CountsItsTwoPicksFromLevelTwo(int level, string[] languageIds, bool accepted)
+    {
+        // Arrange - the background's two, and Deft Explorer's two at level 2
+        var draft = ArrangeDwarfAcolyte2024(level, new ClassLanguageGrant { Level = 2, ChoiceCount = 2 });
+
+        // Act
+        var result = await _sut.Handle(new ChooseLanguagesCommand(_draftId, [.. languageIds]), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().Be(accepted);
+        draft.SelectedLanguageIds.Should().Equal(accepted ? languageIds : []);
+
+        if (!accepted)
+        {
+            result.Errors.Should().ContainSingle().Which.Code.Should().Be("CharacterDraft.InvalidLanguageCount");
+        }
+    }
+
+    [Fact]
+    public async Task Handle_ForA2024RogueWithALanguageItAlreadyKnows_ReturnsLanguagesAlreadyKnown()
+    {
+        // Arrange - Thieves' Cant and one more pick beside the background's Common and two
+        var draft = ArrangeDwarfAcolyte2024(level: 1, new ClassLanguageGrant { Level = 1, Languages = ["Thieves' Cant"], ChoiceCount = 1 });
+
+        // Act
+        var result = await _sut.Handle(new ChooseLanguagesCommand(_draftId, ["draconic-xphb", "giant-xphb", "common-xphb"]), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Errors.Should().ContainSingle().Which.Code.Should().Be("CharacterDraft.LanguagesAlreadyKnown");
+        draft.SelectedLanguageIds.Should().BeEmpty();
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Handle_WithALanguageTheClassAlreadyTeaches_ReturnsLanguagesAlreadyKnown()
+    {
+        // Arrange - no book's class names a language a player may pick, but one that did would waste it
+        var draft = ArrangeDwarfAcolyte2024(level: 1, new ClassLanguageGrant { Level = 1, Languages = ["Giant"] });
+
+        // Act
+        var result = await _sut.Handle(new ChooseLanguagesCommand(_draftId, ["draconic-xphb", "giant-xphb"]), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Errors.Should().ContainSingle().Which.Code.Should().Be("CharacterDraft.LanguagesAlreadyKnown");
+        draft.SelectedLanguageIds.Should().BeEmpty();
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false, true, "CharacterDraft.ClassRequired")]
+    [InlineData(true, false, "CharacterDraft.LevelRequired")]
+    public async Task Handle_BeforeTheClassOrLevelIsChosen_AsksForIt(bool hasClass, bool hasLevel, string expectedCode)
+    {
+        // Arrange - how many languages a ranger picks follows both
+        var draft = NewDraft();
+        draft.SetRace("dwarf");
+        draft.SetBackground("acolyte");
+
+        if (hasClass)
+        {
+            draft.SetClass("fighter");
+        }
+
+        if (hasLevel)
+        {
+            draft.SetNameAndLevel("Thorin", 1);
+        }
+
+        ArrangeRace(RaceWithLanguages("dwarf", "Dwarf", ["Common", "Dwarvish"]));
+        ArrangeBackground(new Background { Id = "acolyte", Name = "Acolyte", Edition = RulesEdition.Edition2014, Languages = ["any", "any"] });
+        ArrangeClass(RulesEdition.Edition2014);
+        _draftRepositoryMock.Setup(r => r.GetByIdForUpdateAsync(_draftId, _userId, _cts.Token)).ReturnsAsync(draft);
+
+        // Act
+        var result = await _sut.Handle(new ChooseLanguagesCommand(_draftId, ["celestial-phb", "elvish-phb"]), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Errors.Should().ContainSingle().Which.Code.Should().Be(expectedCode);
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Handle_WhenTheClassIsGone_ReturnsClassNotFound()
+    {
+        // Arrange
+        ArrangeHillDwarfAcolyte();
+        _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("fighter", _cts.Token)).ReturnsAsync((Class?)null);
+
+        // Act
+        var result = await _sut.Handle(new ChooseLanguagesCommand(_draftId, ["celestial-phb", "elvish-phb"]), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Errors.Should().ContainSingle().Which.Code.Should().Be("Class.NotFound");
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Fact]
     public async Task Handle_WhenTheDraftIsNotTheirs_ReturnsNotFound()
     {
@@ -351,9 +456,10 @@ public class ChooseLanguagesCommandHandlerTests : IDisposable
     }
 
     // A 2024 species has no languages; the background names Common and leaves two picks
-    private CharacterDraft ArrangeDwarfAcolyte2024()
+    private CharacterDraft ArrangeDwarfAcolyte2024(int level = 1, params ClassLanguageGrant[] classLanguages)
     {
-        var draft = ArrangeDraft(raceId: "dwarf_2024", backgroundId: "acolyte_2024", edition: RulesEdition.Edition2024);
+        var draft = ArrangeDraft(raceId: "dwarf_2024", backgroundId: "acolyte_2024", edition: RulesEdition.Edition2024, level: level);
+        ArrangeClass(RulesEdition.Edition2024, classLanguages);
         ArrangeRace(new Race { Id = "dwarf_2024", Name = "Dwarf", Edition = RulesEdition.Edition2024, Source = "XPHB", Size = "Medium", Speed = 30 });
         ArrangeBackground(new Background
         {
@@ -366,14 +472,19 @@ public class ChooseLanguagesCommandHandlerTests : IDisposable
         return draft;
     }
 
-    private CharacterDraft ArrangeDraft(string raceId, string backgroundId, string? subraceId = null, string edition = RulesEdition.Edition2014)
+    // A fighter, whose class gives no language unless a test says
+    private CharacterDraft ArrangeDraft(
+        string raceId, string backgroundId, string? subraceId = null, string edition = RulesEdition.Edition2014, int level = 1)
     {
         var draft = CharacterDraft.CreateEmpty(
             _userId,
             new FakeTimeProvider(new DateTimeOffset(2025, 1, 5, 14, 30, 0, TimeSpan.Zero)));
         draft.ChooseEdition(edition);
+        draft.SetNameAndLevel("Thorin", level);
         draft.SetRace(raceId, subraceId);
+        draft.SetClass("fighter");
         draft.SetBackground(backgroundId);
+        ArrangeClass(edition);
 
         _draftRepositoryMock
             .Setup(r => r.GetByIdForUpdateAsync(_draftId, _userId, _cts.Token))
@@ -381,6 +492,16 @@ public class ChooseLanguagesCommandHandlerTests : IDisposable
 
         return draft;
     }
+
+    private void ArrangeClass(string edition, params ClassLanguageGrant[] languages) =>
+        _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("fighter", _cts.Token)).ReturnsAsync(new Class
+        {
+            Id = "fighter",
+            Name = "Fighter",
+            Edition = edition,
+            HitDie = "1d10",
+            LanguageGrants = [.. languages],
+        });
 
     private void ArrangeRace(Race race) =>
         _raceRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(race.Id, _cts.Token)).ReturnsAsync(race);

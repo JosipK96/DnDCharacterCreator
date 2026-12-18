@@ -146,7 +146,7 @@ public static class CharacterDraftErrors
         Error.Validation("CharacterDraft.InvalidLanguageIds", $"These languages can't be chosen: {string.Join(", ", ids)}. Only the standard and exotic Player's Handbook languages can.");
 
     public static Error LanguagesAlreadyKnown(IEnumerable<string> names) =>
-        Error.Validation("CharacterDraft.LanguagesAlreadyKnown", $"Your race or background already gives you {string.Join(", ", names)}; choose other languages.");
+        Error.Validation("CharacterDraft.LanguagesAlreadyKnown", $"Your race, background or class already gives you {string.Join(", ", names)}; choose other languages.");
 
     // --- Class proficiency choices ---
     public static Error InvalidProficiencyCount(int required, string type, string classId, int selected) =>

@@ -67,6 +67,19 @@ public class WizardNavigatorTests
     }
 
     [Fact]
+    public void Open_ForALevelUpThatBringsALanguage_GoesThroughTheLanguagesStep()
+    {
+        // Arrange
+        var navigator = new WizardNavigator();
+
+        // Act
+        navigator.Open(new CharacterDraftDetailsApiResponse { CharacterId = Guid.NewGuid(), LevelUpChoices = ["hit-points", "languages"], ChoicesNeeded = ["hit-points", "languages"] });
+
+        // Assert
+        navigator.Flow.Should().Equal(WizardSteps.HitPoints, 5, WizardSteps.Review);
+    }
+
+    [Fact]
     public void Back_FromTheFlowsFirstStep_StaysAndSaysSo()
     {
         // Arrange

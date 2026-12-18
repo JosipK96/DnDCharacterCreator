@@ -79,6 +79,15 @@ public class Class
     public string AlwaysPreparedSourceNameOf(string spellId, int level, Subclass? subclass) =>
         subclass != null && !AlwaysPreparedSpells.Any(s => s.SpellId == spellId && s.Level <= level) ? subclass.Name : Name;
 
+    /// <summary>The languages the class's own features give, from the level each is given. A subclass's are not read.</summary>
+    public List<ClassLanguageGrant> LanguageGrants { get; set; } = [];
+
+    /// <summary>How many languages the class lets a character of this level pick in all: a 2014 ranger's one at 1, two at 6, three at 14.</summary>
+    public int LanguageChoiceCountAt(int level) => LanguageGrants.Where(g => g.Level <= level).Sum(g => g.ChoiceCount);
+
+    /// <summary>The languages the class itself teaches by this level, by display name: a druid's Druidic.</summary>
+    public IEnumerable<string> NamedLanguagesAt(int level) => LanguageGrants.Where(g => g.Level <= level).SelectMany(g => g.Languages);
+
     /// <summary>The unarmoured armour classes a character of this class and subclass has: the class's, the subclass's, or neither.</summary>
     public IReadOnlyList<UnarmoredArmorClass> UnarmoredArmorClassesWith(Subclass? subclass) =>
         new[] { UnarmoredArmorClass, subclass?.UnarmoredArmorClass }.OfType<UnarmoredArmorClass>().ToList();
@@ -150,7 +159,8 @@ public class Class
 
     /// <summary>
     /// The choices a character of this class gains on reaching this level from the one before,
-    /// as DraftChoice names: a subclass from SubclassLevel on, an improvement at one of AsiLevels
+    /// as DraftChoice names: a subclass from SubclassLevel on, a language a feature lets the player
+    /// pick, an improvement at one of AsiLevels
     /// or a Fighting Style a feature gives, and spells when the spell table, the prepared count
     /// or the subclass's own spells change. A subclass picked at this level may be any of the
     /// class's, so what any of them would bring counts. The scores are the character's final
@@ -167,6 +177,11 @@ public class Class
         if (picksSubclass)
         {
             choices.Add(DraftChoice.Subclass);
+        }
+
+        if (LanguageChoiceCountAt(level) > LanguageChoiceCountAt(level - 1))
+        {
+            choices.Add(DraftChoice.Languages);
         }
 
         var gainsImprovement = AsiLevels.Contains(level);

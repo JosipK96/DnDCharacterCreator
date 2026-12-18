@@ -439,6 +439,7 @@ public class CharacterDraftsControllerTests : IAsyncLifetime
         var draftId = await CreateDraftAsync();
         await PutStepAsync(draftId, "name-and-level", new SetNameAndLevelApiRequest { Name = "Thorin", Level = 1, Edition = RulesEdition.Edition2014 });
         await PutStepAsync(draftId, "race", new SetRaceApiRequest { RaceId = "dwarf", SubraceId = "hill_dwarf" });
+        await PutStepAsync(draftId, "class", new SetClassApiRequest { ClassId = "fighter" });
         await PutStepAsync(draftId, "background", new SetBackgroundApiRequest { BackgroundId = "acolyte" });
 
         // Act

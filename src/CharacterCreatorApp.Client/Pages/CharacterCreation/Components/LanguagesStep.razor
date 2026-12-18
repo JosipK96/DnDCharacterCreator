@@ -18,8 +18,8 @@
     else if (totalChoices == 0)
     {
         <Room Title="No Language Choices">
-            <p>Your race and background don't grant any extra language choices.</p>
-            <p class="mt-2 text-sm text-pencil">You still know the fixed languages from your race.</p>
+            <p>Your race, background and class don't grant any extra language choices.</p>
+            <p class="mt-2 text-sm text-pencil">You still know the fixed languages they give.</p>
         </Room>
     }
     else
@@ -69,8 +69,8 @@
             return;
         }
 
-        // The API counts the picks (a high elf's one more than an elf's, and the background's) and
-        // names the languages the race and background give already, by id as it checks them
+        // The API counts the picks (a high elf's one more than an elf's, the background's and a
+        // ranger's own) and names the languages already given, by id as it checks them
         var owed = await DraftService.GetChoicesOwedAsync(DraftId);
         totalChoices = owed.Languages;
         var knownIds = owed.KnownLanguageIds.ToHashSet();

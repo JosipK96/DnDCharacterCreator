@@ -42,7 +42,7 @@ public class GetDraftChoicesOwedQueryHandler(
         var @class = await _selections.LoadClassIfChosenAsync(draft, cancellationToken);
         var background = await _selections.LoadBackgroundIfChosenAsync(draft, cancellationToken);
 
-        // A variant human's feat and a high elf's language come with the subrace
+        // A variant human's feat comes with the subrace
         var subrace = race?.Subraces.FirstOrDefault(s => s.Id == draft.SubraceId);
         var bonusFeats = race?.BonusFeatsWith(subrace);
 
@@ -52,8 +52,7 @@ public class GetDraftChoicesOwedQueryHandler(
         {
             // A 2024 character picks from the 2024 book's standard languages
             var choosable = await _languageRepository.GetChoosableAsync(draft.Edition, cancellationToken);
-            var given = (race?.RaceLanguages.Select(l => l.Language) ?? []).Concat(background?.NamedLanguages ?? []);
-            knownLanguageIds = [.. LanguageResolver.ResolveIds(given, choosable).Distinct()];
+            knownLanguageIds = LanguageResolver.ResolveIds(LanguageResolver.GivenBy(race, background, @class, draft.Level), choosable);
         }
 
         return new DraftChoicesOwedReadModel
@@ -64,7 +63,7 @@ public class GetDraftChoicesOwedQueryHandler(
             BonusFeats = bonusFeats?.Count ?? 0,
             BonusFeatCategory = bonusFeats?.Category,
             BackgroundFeatId = background?.FeatIdWith(draft.BackgroundFeatId),
-            Languages = (race?.LanguageChoiceCountWith(subrace) ?? 0) + (background?.LanguageChoiceCount ?? 0),
+            Languages = draft.LanguageChoicesOwed(race, background, @class),
             KnownLanguageIds = knownLanguageIds,
             HitDieSize = @class?.HitDieSize ?? 0,
             HitDieFixedValue = @class?.HitDieFixedValue ?? 0,

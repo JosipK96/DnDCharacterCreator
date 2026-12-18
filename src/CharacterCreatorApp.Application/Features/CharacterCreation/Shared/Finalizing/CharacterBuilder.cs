@@ -134,13 +134,12 @@ public static class CharacterBuilder
     }
 
     /// <summary>
-    /// Every language the character ends up knowing: the race's and the background's own, the
-    /// ones feats grant, and the ones the player picked for the background's "any" placeholders.
+    /// Every language the character ends up knowing: the race's, the background's and the class's
+    /// own (a druid's Druidic), the ones feats grant, and the ones the player picked.
     /// </summary>
     private static List<string> ResolveLanguageIds(CharacterDraft draft, CharacterSources sources) =>
         LanguageResolver.ResolveIds(
-            sources.Race.RaceLanguages.Select(x => x.Language)
-                .Concat(sources.Background.NamedLanguages)
+            LanguageResolver.GivenBy(sources.Race, sources.Background, sources.Class, draft.Level)
                 .Concat(sources.Feats.SelectMany(f => f.GrantedLanguageIds))
                 .Concat(draft.SelectedLanguageIds),
             sources.Languages);

@@ -81,7 +81,7 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   and gives an origin feat (`Background.FeatId`, which some 2014 ones have too); it has no
   feature. `CharacterBuilder` applies both, and a feat taken for an improvement may not repeat
   it. The 2024 rules' Common and two standard languages for every character are carried on the
-  2024 backgrounds (`["common", "any", "any"]`), so the language step needs nothing else.
+  2024 backgrounds (`["common", "any", "any"]`).
 
 ## Ability scores and increases
 
@@ -169,12 +169,28 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
 ## Languages
 
 - Language ids are source-suffixed (`common-phb`, `common-xphb`): a 2014 character's are the
-  PHB's, a 2024 one's the 2024 book's (`Language.SourceFor`). Race languages are stored as
+  PHB's, a 2024 one's the 2024 book's (`Language.SourceFor`). Race and class languages are stored as
   display names and background languages contain `"any"` placeholders (`Background.LanguageChoiceCount`); `LanguageResolver`
   resolves all three against the edition's languages, for `CharacterBuilder` and
   `ChooseLanguages` alike. What a player may pick is `ILanguageRepository.GetChoosableAsync`
   (`Language.ChoosableTypes`: any PHB language but the secret ones in 2014, the standard ones
-  in 2024), and a pick the race or background already gives is refused.
+  in 2024), and a pick the race, background or class already gives is refused.
+- A class gives languages from a level (`Class.LanguageGrants`, a `jsonb` column): a druid
+  Druidic, a rogue Thieves' Cant (`Class.NamedLanguagesAt`, added by `CharacterBuilder`), and
+  picks (`Class.LanguageChoiceCountAt`): a 2024 rogue one, a 2024 ranger two at 2, a 2014 ranger
+  one at 1, 6 and 14. 5etools has them only in the feature's text, which the generator's
+  `ClassLanguageParser` reads; `ClassSeedDataTests` pins every class that has one. A subclass's
+  languages are not read yet (#178).
+- How many a draft owes is counted in one place, `CharacterDraft.LanguageChoicesOwed` (race,
+  subrace, background, and the class by the level), for the step, `GET choices-owed` and finalize.
+  Another class clears the picks, as another race or background does; another level keeps them,
+  and finalize refuses a count that no longer fits.
+- A character saved before its class's picks were asked for has too few: its edit and level-up
+  mark the languages step (`CharacterDraft.AskForMissingLanguages`, called by
+  `CharacterEditStarter`), so a level-up that brings no pick of its own still has the step
+  finalize needs.
+- A known limit: a 2024 rogue or ranger may by the book take its class's picks from the rare
+  languages too; the step offers the standard ones for every pick.
 
 ## Armour class and hit points
 

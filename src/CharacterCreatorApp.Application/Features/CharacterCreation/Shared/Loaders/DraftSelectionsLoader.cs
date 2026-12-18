@@ -80,8 +80,7 @@ public sealed class DraftSelectionsLoader(
         return background;
     }
 
-    /// <summary>For a step that needs both: says what is not chosen yet before loading either.</summary>
-    public async Task<Response<(Race Race, Background Background)>> LoadRaceAndBackgroundAsync(
+    private async Task<Response<(Race Race, Background Background)>> LoadRaceAndBackgroundAsync(
         CharacterDraft draft, string step, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(draft.RaceId))
@@ -111,7 +110,7 @@ public sealed class DraftSelectionsLoader(
         return (race.Value, background.Value);
     }
 
-    /// <summary>For a step that needs all three (the tools): says what is not chosen yet before loading any.</summary>
+    /// <summary>For a step that needs all three (the tools, the languages): says what is not chosen yet before loading any.</summary>
     public async Task<Response<(Race Race, Background Background, Class Class)>> LoadRaceBackgroundAndClassAsync(
         CharacterDraft draft, string step, CancellationToken cancellationToken)
     {

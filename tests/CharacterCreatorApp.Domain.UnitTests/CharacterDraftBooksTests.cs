@@ -151,6 +151,7 @@ public class CharacterDraftBooksTests
         draft.ClassId.Should().BeNull();
         draft.SubclassId.Should().BeNull();
         draft.SelectedClassProficiencyIds.Should().BeEmpty();
+        draft.SelectedLanguageIds.Should().BeEmpty();
         draft.SelectedSpellIds.Should().BeEmpty();
         draft.FightingStyleIds.Should().BeEmpty();
         draft.SelectedFeatIds.Should().BeEmpty();
@@ -316,6 +317,7 @@ public class CharacterDraftBooksTests
         draft.ClassId.Should().BeNull();
         draft.SubclassId.Should().BeNull();
         draft.SelectedClassProficiencyIds.Should().BeEmpty();
+        draft.SelectedLanguageIds.Should().BeEmpty();
         draft.SelectedSpellIds.Should().BeEmpty();
         draft.FightingStyleIds.Should().BeEmpty();
         draft.AbilityScoreImprovements.Should().BeEmpty();

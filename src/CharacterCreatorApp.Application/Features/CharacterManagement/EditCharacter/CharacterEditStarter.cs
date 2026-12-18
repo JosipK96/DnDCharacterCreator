@@ -34,16 +34,36 @@ public class CharacterEditStarter(
             ? CharacterDraft.StartEdit(build, _timeProvider)
             : CharacterDraft.StartEdit(character, await BooksOfAsync(character, cancellationToken), _timeProvider);
 
-        // Without a build the Spells step is marked already
-        if (build is { RaceId: not null, RaceSpellAbilityId: null }
-            && await _raceRepository.GetByIdWithSubracesAsync(build.RaceId, cancellationToken) is { } race)
+        // Without a build the Spells and Languages steps are marked already
+        if (build != null)
         {
-            draft.AskForMissingRaceSpellAbility(race);
+            await AskForMissingPicksAsync(character, draft, cancellationToken);
         }
 
         await _characterDraftRepository.CreateAsync(draft, cancellationToken);
 
         return draft;
+    }
+
+    // What the rules came to ask for after the build was made: finalize refuses the draft without it
+    private async Task AskForMissingPicksAsync(Character character, CharacterDraft draft, CancellationToken cancellationToken)
+    {
+        var race = await _raceRepository.GetByIdWithSubracesAsync(character.RaceId, cancellationToken);
+
+        if (race == null)
+        {
+            return;
+        }
+
+        draft.AskForMissingRaceSpellAbility(race);
+
+        var @class = await _classRepository.GetByIdWithSubclassesAsync(character.ClassId, cancellationToken);
+        var background = await _backgroundRepository.GetByIdWithDetailsAsync(character.BackgroundId, cancellationToken);
+
+        if (@class != null && background != null)
+        {
+            draft.AskForMissingLanguages(race, background, @class);
+        }
     }
 
     // The books the character's race, class and background come from, which the draft must allow

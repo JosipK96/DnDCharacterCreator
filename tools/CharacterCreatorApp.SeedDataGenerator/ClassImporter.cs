@@ -179,6 +179,10 @@ internal sealed partial class ClassImporter
             ProficiencyIds = StartingProficiencyIds(startingProficiencies),
             ProficiencyChoices = SkillChoice(startingProficiencies),
             ToolChoices = ToolChoices(startingProficiencies),
+            LanguageGrants = features
+                .Select(f => ClassLanguageParser.Parse(f.Level, _bookTextByFeatureId[f.Id]))
+                .OfType<ClassLanguageGrant>()
+                .ToList(),
             Spellcasting = Spellcasting(@class, edition),
             SpellProgression = SpellProgression(@class, @class["classTableGroups"])
         };

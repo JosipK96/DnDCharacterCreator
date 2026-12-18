@@ -32,18 +32,21 @@ public class ChooseLanguagesCommandHandler(
             return CharacterDraftErrors.NotFoundById(command.DraftId);
         }
 
-        var selections = await _selections.LoadRaceAndBackgroundAsync(draft, "selecting languages", cancellationToken);
+        var selections = await _selections.LoadRaceBackgroundAndClassAsync(draft, "selecting languages", cancellationToken);
 
         if (!selections.IsSuccess)
         {
             return selections.Errors;
         }
 
-        var (race, background) = selections.Value;
+        // A 2024 ranger's two picks come at level 2
+        if (draft.Level is not { } level)
+        {
+            return CharacterDraftErrors.LevelRequired("selecting languages");
+        }
 
-        // A high elf picks one more than an elf
-        var subrace = race.Subraces.FirstOrDefault(s => s.Id == draft.SubraceId);
-        var totalChoices = race.LanguageChoiceCountWith(subrace) + background.LanguageChoiceCount;
+        var (race, background, @class) = selections.Value;
+        var totalChoices = draft.LanguageChoicesOwed(race, background, @class);
 
         if (totalChoices == 0)
         {
@@ -62,7 +65,9 @@ public class ChooseLanguagesCommandHandler(
             return CharacterDraftErrors.DuplicateLanguages();
         }
 
-        // A 2024 character picks from the 2024 book's standard languages
+        // A 2024 character picks from the 2024 book's standard languages.
+        // shortcut: a 2024 rogue's or ranger's own picks may also be one of its rare languages, but
+        // the step has one list for every pick; split the list by who gives the pick to offer them
         var choosable = await _languageRepository.GetChoosableAsync(draft.Edition, cancellationToken);
         var choosableIds = choosable.Select(l => l.Id).ToHashSet();
 
@@ -73,10 +78,10 @@ public class ChooseLanguagesCommandHandler(
             return CharacterDraftErrors.InvalidLanguageIds(invalid);
         }
 
-        // A pick the character already has from their race or background would be wasted: the
-        // built character knows each language once, so it would end up a language short.
+        // A pick the character already has from their race, background or class would be wasted:
+        // the built character knows each language once, so it would end up a language short.
         var alreadyKnown = LanguageResolver
-            .ResolveIds(race.RaceLanguages.Select(l => l.Language).Concat(background.NamedLanguages), choosable)
+            .ResolveIds(LanguageResolver.GivenBy(race, background, @class, level), choosable)
             .ToHashSet();
 
         var repeated = choosable

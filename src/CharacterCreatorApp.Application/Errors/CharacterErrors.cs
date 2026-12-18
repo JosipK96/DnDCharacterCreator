@@ -88,10 +88,11 @@ public static class CharacterErrors
             "Character.BackgroundAbilityIncreasesIncomplete",
             $"The {backgroundName} background raises three ability scores: pick +2 and +1, or +1 to each.");
 
-    public static Error LanguageChoicesIncomplete(string raceName, string backgroundName, int required, int actual) =>
+    public static Error LanguageChoicesIncomplete(
+        int level, string raceName, string className, string backgroundName, int required, int actual) =>
         Error.Validation(
             "Character.LanguageChoicesIncomplete",
-            $"A {raceName} with the {backgroundName} background must choose exactly {required} language(s). The draft has {actual}.");
+            $"A level {level} {raceName} {className} with the {backgroundName} background must choose exactly {required} language(s). The draft has {actual}.");
 
     public static Error ToolChoicesIncomplete(IEnumerable<string> offeredBy, int picked)
     {

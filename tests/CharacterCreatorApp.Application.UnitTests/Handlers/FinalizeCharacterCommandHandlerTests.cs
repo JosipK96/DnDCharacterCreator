@@ -77,7 +77,8 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
         new() { Id = "dwarvish-phb", Name = "Dwarvish", Type = "standard" },
         new() { Id = "elvish-phb", Name = "Elvish", Type = "standard" },
         new() { Id = "giant-phb", Name = "Giant", Type = "standard" },
-        new() { Id = "orc-phb", Name = "Orc", Type = "exotic" }
+        new() { Id = "orc-phb", Name = "Orc", Type = "exotic" },
+        new() { Id = "druidic-phb", Name = "Druidic", Type = "secret" }
     ];
 
     // The 2024 book's, which a 2024 character's names resolve against
@@ -85,7 +86,9 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
     [
         new() { Id = "common-xphb", Name = "Common", Type = "standard" },
         new() { Id = "draconic-xphb", Name = "Draconic", Type = "standard" },
-        new() { Id = "giant-xphb", Name = "Giant", Type = "standard" }
+        new() { Id = "dwarvish-xphb", Name = "Dwarvish", Type = "standard" },
+        new() { Id = "giant-xphb", Name = "Giant", Type = "standard" },
+        new() { Id = "thieves-cant-xphb", Name = "Thieves' Cant", Type = "exotic" }
     ];
 
     [Fact]
@@ -430,6 +433,55 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
         // Assert
         result.IsSuccess.Should().BeFalse();
         result.Errors[0].Code.Should().Be("Character.LanguageChoicesIncomplete");
+    }
+
+    [Fact]
+    public async Task Handle_ForA2014Druid_KnowsDruidicInItsEditionsId()
+    {
+        // Arrange
+        var draft = CreateCompleteDraft(_userId, level: 1);
+        draft.SetClass("druid");
+        var druid = ClassGiving("druid", "Druid", new ClassLanguageGrant { Level = 1, Languages = ["Druidic"] });
+
+        // Act
+        var created = await ArrangeAndFinalize(_draftId, _userId, draft, @class: druid);
+
+        // Assert
+        created.LanguageIds.Should().BeEquivalentTo(["druidic-phb"]);
+    }
+
+    [Fact]
+    public async Task Handle_ForA2024RogueWithItsLanguagePicked_KnowsThievesCantBesideItsPicks()
+    {
+        // Arrange - the background's Common and two picks, and the class's one more
+        var draft = Create2024SoldierDraft(new Dictionary<string, int> { ["STR"] = 2, ["CON"] = 1 });
+        draft.SetClass("rogue-2024");
+        draft.SetLanguages(["draconic-xphb", "giant-xphb", "dwarvish-xphb"]);
+
+        // Act
+        var created = await ArrangeAndFinalize(_draftId, _userId, draft, Dwarf2024(), Soldier2024(), Rogue2024());
+
+        // Assert
+        created.LanguageIds.Should().BeEquivalentTo(
+            ["common-xphb", "thieves-cant-xphb", "draconic-xphb", "giant-xphb", "dwarvish-xphb"]);
+    }
+
+    [Fact]
+    public async Task Handle_ForA2024RogueWithoutItsOwnLanguagePicked_ReturnsLanguageChoicesIncomplete()
+    {
+        // Arrange - only the background's two
+        var draft = Create2024SoldierDraft(new Dictionary<string, int> { ["STR"] = 2, ["CON"] = 1 });
+        draft.SetClass("rogue-2024");
+        draft.SetLanguages(["draconic-xphb", "giant-xphb"]);
+        ArrangeRepositories(_draftId, _userId, draft, Dwarf2024(), Soldier2024(), Rogue2024());
+
+        // Act
+        var result = await _sut.Handle(new FinalizeCharacterCommand(_draftId), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Errors[0].Code.Should().Be("Character.LanguageChoicesIncomplete");
+        _characterRepositoryMock.Verify(r => r.Create(It.IsAny<Character>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -1348,6 +1400,37 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
         saved.SpellIds.Should().BeEquivalentTo(["fire_bolt", "light", "shield", "magic_missile", "hold_person"]);
     }
 
+    [Theory]
+    [InlineData(new[] { "giant-phb" }, false)]
+    [InlineData(new[] { "giant-phb", "elvish-phb" }, true)]
+    public async Task Handle_A2014RangersLevelUpToSix_NeedsTheLanguageTheLevelBrings(string[] languageIds, bool saves)
+    {
+        // Arrange - one language from level 1, kept, and one more at 6
+        var build = LevelFiveRangerDraft();
+        build.SetLanguages(["giant-phb"]);
+        var (saved, _, levelUp) = LevelUpOf(build, Ranger());
+        levelUp.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Languages);
+        levelUp.SetHitDieResults(new Dictionary<int, int> { [6] = 5 });
+        levelUp.SetLanguages([.. languageIds]);
+        ArrangeRepositories(_draftId, _userId, levelUp, @class: Ranger());
+        ArrangeLevelUpSave(saved, build);
+
+        // Act
+        var result = await _sut.Handle(new FinalizeCharacterCommand(_draftId), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().Be(saves);
+
+        if (saves)
+        {
+            saved.LanguageIds.Should().BeEquivalentTo(languageIds);
+        }
+        else
+        {
+            result.Errors[0].Code.Should().Be("Character.LanguageChoicesIncomplete");
+        }
+    }
+
     [Fact]
     public async Task Handle_ALevelUpWithoutItsHitPoints_ReturnsHitPointsRequired()
     {
@@ -1407,6 +1490,27 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
         _characterRepositoryMock.Setup(r => r.GetByIdAsync(saved.Id, _userId, _cts.Token)).ReturnsAsync(saved);
         _draftRepositoryMock.Setup(r => r.GetBuildAsync(saved.Id, _userId, _cts.Token)).ReturnsAsync(build);
         _draftRepositoryMock.Setup(r => r.DeleteAsync(build, _cts.Token)).Returns(Task.CompletedTask);
+    }
+
+    // A level 5 dwarf ranger soldier with its one improvement and no language picked
+    private CharacterDraft LevelFiveRangerDraft()
+    {
+        var draft = CreateCompleteDraft(_userId, level: 5);
+        draft.SetClass("ranger", "champion");
+        draft.SetAbilityScoreImprovements(AsisForLevel(5));
+        return draft;
+    }
+
+    private static Class Ranger()
+    {
+        var ranger = ClassGiving(
+            "ranger",
+            "Ranger",
+            new ClassLanguageGrant { Level = 1, ChoiceCount = 1 },
+            new ClassLanguageGrant { Level = 6, ChoiceCount = 1 },
+            new ClassLanguageGrant { Level = 14, ChoiceCount = 1 });
+        ranger.AsiLevels = [4, 8, 12, 16, 19];
+        return ranger;
     }
 
     // A level 2 dwarf wizard soldier with its two cantrips and two spells
@@ -1893,6 +1997,25 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
                 new() { Id = "champion", ClassId = "fighter", Name = "Champion", Source = "PHB", Features = [] }
             ]
         };
+    }
+
+    // The test fighter's data under another class's name, with the languages that class gives
+    private static Class ClassGiving(string id, string name, params ClassLanguageGrant[] languages)
+    {
+        var @class = CreateTestClass();
+        @class.Id = id;
+        @class.Name = name;
+        @class.LanguageGrants = [.. languages];
+        return @class;
+    }
+
+    private static Class Rogue2024()
+    {
+        var rogue = Fighter2024();
+        rogue.Id = "rogue-2024";
+        rogue.Name = "Rogue";
+        rogue.LanguageGrants = [new ClassLanguageGrant { Level = 1, Languages = ["Thieves' Cant"], ChoiceCount = 1 }];
+        return rogue;
     }
 
     // The test fighter with the level 1 feature that owes a Fighting Style

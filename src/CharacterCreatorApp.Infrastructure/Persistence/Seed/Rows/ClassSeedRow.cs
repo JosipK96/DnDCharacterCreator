@@ -31,6 +31,9 @@ public sealed record ClassSeedRow
 
     /// <summary>The spells the class always has prepared and from which level; see Class.AlwaysPreparedSpells.</summary>
     public List<ClassSpell> AlwaysPreparedSpells { get; init; } = [];
+
+    /// <summary>The languages the class's features give and from which level; see Class.LanguageGrants.</summary>
+    public List<ClassLanguageGrant> LanguageGrants { get; init; } = [];
 }
 
 public sealed record ProficiencyChoiceSeedRow

@@ -87,7 +87,7 @@ public class GetSpellAllowanceQueryHandler(
             Spells = spells.Spells,
             MaxSpellLevel = spells.MaxSpellLevel,
             SpellsFollowScores = @class.PreparesSpellsFromScoresAt(level),
-            AlwaysPreparedSpellIds = subclass?.AlwaysPreparedSpellIdsAt(level).ToList() ?? [],
+            AlwaysPreparedSpellIds = @class.AlwaysPreparedSpellIdsAt(level, subclass).ToList(),
             SpellList = stepList.Listed,
             HiddenSpells = HiddenOptionsReadModel.Of(books, draft.AllowsSource, stepList.InUntickedBooks.Select(s => s.Source)),
         };

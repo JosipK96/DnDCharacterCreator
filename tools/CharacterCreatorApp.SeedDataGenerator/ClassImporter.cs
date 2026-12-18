@@ -77,7 +77,7 @@ internal sealed partial class ClassImporter
             .ToList();
 
         var subclassIds = SubclassIds(classes, edition);
-        var import = new ClassImport([], [], [], []);
+        var import = new ClassImport([], [], [], [], []);
 
         foreach (var @class in classes)
         {
@@ -86,6 +86,7 @@ internal sealed partial class ClassImporter
             var classRow = ClassRow(@class, classId, edition, classFeatures);
 
             import.Classes.Add(classRow);
+            import.ClassData[classId] = @class;
             import.Features.AddRange(classFeatures);
 
             foreach (var subclass in SubclassesOf(@class))
@@ -560,10 +561,11 @@ internal sealed partial class ClassImporter
     private static partial Regex ClassFilter();
 }
 
-/// <summary>What the class files give for one edition. SubclassData keeps each subclass's raw
-/// 5etools entry by id, for the spells it grants.</summary>
+/// <summary>What the class files give for one edition. ClassData and SubclassData keep each class's and
+/// subclass's raw 5etools entry by id, for the spells it grants.</summary>
 internal sealed record ClassImport(
     List<ClassSeedRow> Classes,
     List<SubclassSeedRow> Subclasses,
     List<FeatureSeedRow> Features,
-    Dictionary<string, JsonObject> SubclassData);
+    Dictionary<string, JsonObject> SubclassData,
+    Dictionary<string, JsonObject> ClassData);

@@ -58,9 +58,17 @@
                                 its spellcasting ability modifier plus its level, or half its level, at least one.
                                 @if (alwaysPreparedSpells.Count > 0)
                                 {
-                                    <span>Your subclass's spells are always prepared on top of these: @string.Join(", ", alwaysPreparedSpells.Select(s => s.Name)).</span>
+                                    <span>Your class's and subclass's spells are always prepared on top of these: @string.Join(", ", alwaysPreparedSpells.Select(s => s.Name)).</span>
                                 }
                             </p>
+                        </Message>
+                    }
+                    else if (alwaysPreparedSpells.Count > 0)
+                    {
+                        @* What a 2024 class (a ranger's Hunter's Mark) or a subclass always has prepared; not picked and not counted *@
+                        <Message Kind="MessageKind.Info">
+                            <p class="mb-1 font-semibold">Always Prepared</p>
+                            <p class="text-sm">Your class's and subclass's spells are always prepared and don't count against your picks: @string.Join(", ", alwaysPreparedSpells.Select(s => s.Name)).</p>
                         </Message>
                     }
 

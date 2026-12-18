@@ -22,5 +22,6 @@ data feeds in `docs/conventions/dnd-rules.md`.
   and 17 from `scalingLevelDice`, or the first `{@damage}` of its text when it has none
   (Eldritch Blast). A cantrip whose damage starts at level 5 adds to a weapon's hit and gets no
   dice; `SeedDataIntegrityTests` checks every other damaging cantrip has them.
+- `SpellImporter` also reads a class's own `additionalSpells` ("prepared" blocks without a name) into `Class.AlwaysPreparedSpells`, so `Classes.json` is written after the spells, from `ClassImport.ClassData`.
 - A new book needs its title in `SourceBooks`, which stops the run on one it does not know.
 - After a run, run `SeedDataIntegrityTests` (Infrastructure tests, no database).

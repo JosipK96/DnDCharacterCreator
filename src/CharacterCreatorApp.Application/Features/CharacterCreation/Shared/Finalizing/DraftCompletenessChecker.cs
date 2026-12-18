@@ -162,8 +162,8 @@ public static class DraftCompletenessChecker
                 draft.SelectedSpellIds,
                 sources.ChoosableSpells,
                 @class.SpellAllowanceAt(level, sources.Subclass, finalAbilityScores),
+                @class,
                 sources.Subclass,
-                @class.Name,
                 level)
             ?? BonusSpells.FindInvalidPick(
                 draft,

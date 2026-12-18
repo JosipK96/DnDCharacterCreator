@@ -28,6 +28,9 @@ public sealed record ClassSeedRow
     public List<ToolChoice> ToolChoices { get; init; } = [];
     public SpellcastingSeedRow? Spellcasting { get; init; }
     public List<SpellProgressionSeedRow> SpellProgression { get; init; } = [];
+
+    /// <summary>The spells the class always has prepared and from which level; see Class.AlwaysPreparedSpells.</summary>
+    public List<ClassSpell> AlwaysPreparedSpells { get; init; } = [];
 }
 
 public sealed record ProficiencyChoiceSeedRow

@@ -610,6 +610,60 @@ public class ClassTests
         choices.Contains(DraftChoice.Spells).Should().Be(asksForSpells);
     }
 
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    [InlineData(5, true)]
+    [InlineData(6, false)]
+    public void ChoicesGainedAt_AClassWhoseAlwaysPreparedSpellsGrow_AsksForSpellsOnlyAtTheirLevels(int level, bool asksForSpells)
+    {
+        // Arrange - a table that never changes and a class that always prepares one spell at 2
+        // and another at 5, like a 2024 paladin's Divine Smite and Find Steed
+        var progression = Enumerable.Range(1, 6)
+            .Select(l => new ClassSpellProgression { ClassId = "paladin", CharacterLevel = l, SpellsKnown = 4, MaxSpellLevel = 1 })
+            .ToArray();
+        var paladin = Class("paladin", progression);
+        paladin.SubclassLevel = 3;
+        paladin.AlwaysPreparedSpells =
+        [
+            new ClassSpell { SpellId = "divine_smite", Level = 2 },
+            new ClassSpell { SpellId = "find_steed", Level = 5 },
+        ];
+
+        // Act
+        var choices = paladin.ChoicesGainedAt(level, subclass: null, NoScores);
+
+        // Assert
+        choices.Contains(DraftChoice.Spells).Should().Be(asksForSpells);
+    }
+
+    [Fact]
+    public void AlwaysPreparedSpellIdsAt_ByTheCharactersLevel_AreTheClassesThenTheSubclasses()
+    {
+        // Arrange
+        var paladin = Class("paladin");
+        paladin.Name = "Paladin";
+        paladin.AlwaysPreparedSpells =
+        [
+            new ClassSpell { SpellId = "divine_smite", Level = 2 },
+            new ClassSpell { SpellId = "find_steed", Level = 5 },
+        ];
+        var devotion = new Subclass { Id = "devotion", Name = "Devotion", ClassId = "paladin" };
+        devotion.Spells =
+        [
+            new SpellSubclass { SpellId = "bless", SubclassId = devotion.Id, Level = 3, IsAlwaysPrepared = true },
+            new SpellSubclass { SpellId = "divine_smite", SubclassId = devotion.Id, Level = 3, IsAlwaysPrepared = true },
+            new SpellSubclass { SpellId = "aid", SubclassId = devotion.Id, Level = 9, IsAlwaysPrepared = false },
+        ];
+
+        // Assert - none at 1, a spell given by both once, an added one never
+        paladin.AlwaysPreparedSpellIdsAt(1, devotion).Should().BeEmpty();
+        paladin.AlwaysPreparedSpellIdsAt(3, devotion).Should().Equal("divine_smite", "bless");
+        paladin.AlwaysPreparedSpellIdsAt(5, null).Should().Equal("divine_smite", "find_steed");
+        paladin.AlwaysPreparedSourceNameOf("divine_smite", 3, devotion).Should().Be("Paladin");
+        paladin.AlwaysPreparedSourceNameOf("bless", 3, devotion).Should().Be("Devotion");
+    }
+
     [Fact]
     public void ChoicesGainedAt_ASubclassAlreadyChosen_LooksOnlyAtThatSubclass()
     {

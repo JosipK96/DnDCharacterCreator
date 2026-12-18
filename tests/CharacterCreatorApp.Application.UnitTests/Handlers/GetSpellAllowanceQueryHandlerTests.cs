@@ -107,6 +107,30 @@ public class GetSpellAllowanceQueryHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task Handle_ForAClassWithSpellsItAlwaysHasPrepared_ListsThemAtTheirLevelAndDoesNotCountThem()
+    {
+        // Arrange - a ranger's Hunter's Mark from level 1, Find Steed-like second one only from 5; the class list holds neither here
+        _classAlwaysPrepared =
+        [
+            new ClassSpell { SpellId = "hunters_mark", Level = 1 },
+            new ClassSpell { SpellId = "find_steed", Level = 5 },
+        ];
+        ArrangeDraft("ranger", level: 1, withScores: false);
+        ArrangeClass("ranger", Row("ranger", 1, cantrips: 0, spells: 2), spellcasting: null);
+        _spellRepositoryMock
+            .Setup(r => r.GetByIdsAsync(new List<string> { "hunters_mark" }, _cts.Token))
+            .ReturnsAsync([Spell("hunters_mark", 1)]);
+
+        // Act
+        var result = await _sut.Handle(new GetSpellAllowanceQuery(_draftId), _cts.Token);
+
+        // Assert - named in the list, with the two picks the table gives left as they were
+        result.Value.AlwaysPreparedSpellIds.Should().Equal("hunters_mark");
+        result.Value.Spells.Should().Be(2);
+        result.Value.SpellList.Select(s => s.Id).Should().Equal("hunters_mark");
+    }
+
+    [Fact]
     public async Task Handle_ForALifeCleric_ListsItsDomainSpellsAsAlreadyPrepared()
     {
         // Arrange - Bless and Cure Wounds at level 1, Lesser Restoration only from level 3
@@ -330,6 +354,9 @@ public class GetSpellAllowanceQueryHandlerTests : IDisposable
             .ReturnsAsync(new Background { Id = "soldier", Name = "Soldier", Edition = RulesEdition.Edition2014, Source = "PHB", FeatureId = "military-rank" });
     }
 
+    // What the next ArrangeClass gives the class as always prepared, like a 2024 ranger's Hunter's Mark
+    private List<ClassSpell> _classAlwaysPrepared = [];
+
     private void ArrangeClass(string classId, ClassSpellProgression row, Spellcasting? spellcasting, params Subclass[] subclasses)
     {
         _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(classId, _cts.Token)).ReturnsAsync(new Class
@@ -342,6 +369,7 @@ public class GetSpellAllowanceQueryHandlerTests : IDisposable
             SubclassLevel = 1,
             Spellcasting = spellcasting,
             SpellProgression = [row],
+            AlwaysPreparedSpells = _classAlwaysPrepared,
             Subclasses = [.. subclasses],
         });
 

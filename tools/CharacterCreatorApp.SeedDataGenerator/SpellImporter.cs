@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 
+using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.ValueObjects;
 using CharacterCreatorApp.Infrastructure.Persistence.Seed.Rows;
 
@@ -8,7 +9,7 @@ namespace CharacterCreatorApp.SeedDataGenerator;
 
 /// <summary>
 /// Reads every 5etools spell file into Spells.json, the class spell lists into SpellClasses.json,
-/// and what subclasses give into SpellSubclasses.json. A spell reprinted for the 2024 rules is a
+/// what subclasses give into SpellSubclasses.json, and what a class always has prepared for Classes.json. A spell reprinted for the 2024 rules is a
 /// second spell ("fireball_2024" next to "fireball"); a spell only the older books have, such as
 /// Toll the Dead, is one spell that 5etools puts on both editions' class lists.
 /// </summary>
@@ -75,7 +76,13 @@ internal sealed class SpellImporter(FiveEToolsSource source, EntryRenderer rende
             .Select(g => g.OrderByDescending(r => r.IsAlwaysPrepared).ThenBy(r => r.Level).First())
             .ToList();
 
-        return new SpellImport(rows, classRows, subclassRows, idsByKey);
+        var classSpells = classImports
+            .SelectMany(i => i.ClassData)
+            .Select(kvp => (ClassId: kvp.Key, Spells: ClassAlwaysPrepared(kvp.Key, kvp.Value, idsByKey)))
+            .Where(c => c.Spells.Count > 0)
+            .ToDictionary(c => c.ClassId, c => c.Spells);
+
+        return new SpellImport(rows, classRows, subclassRows, idsByKey, classSpells);
     }
 
     /// <summary>The lookup key for a spell by name and book, which is how 5etools refers to one.</summary>
@@ -236,6 +243,40 @@ internal sealed class SpellImporter(FiveEToolsSource source, EntryRenderer rende
         }
     }
 
+    /// <summary>
+    /// The spells a class always has prepared, from the level each comes at: a 2024 ranger's
+    /// Hunter's Mark, a paladin's Divine Smite. Only the "prepared" kind; a class's other grants
+    /// are picks or whole class lists, which the spells step does not need here.
+    /// </summary>
+    private List<ClassSpell> ClassAlwaysPrepared(string classId, JsonObject @class, Dictionary<string, string> idsByKey)
+    {
+        var spells = new List<ClassSpell>();
+
+        foreach (var block in @class.Objects("additionalSpells").Where(b => b.Str("name") == null))
+        {
+            foreach (var (levelKey, value) in block["prepared"] as JsonObject ?? [])
+            {
+                var level = int.TryParse(levelKey, NumberStyles.None, CultureInfo.InvariantCulture, out var characterLevel) ? characterLevel : 1;
+
+                foreach (var reference in AdditionalSpells.References(value, () => SkippedPicks++))
+                {
+                    var (name, spellSource) = AdditionalSpells.Parse(reference);
+
+                    if (idsByKey.TryGetValue(Key(name, spellSource), out var spellId))
+                    {
+                        spells.Add(new ClassSpell { SpellId = spellId, Level = level });
+                    }
+                    else
+                    {
+                        UnresolvedSpells.Add($"{classId}: {reference}");
+                    }
+                }
+            }
+        }
+
+        return [.. spells.OrderBy(s => s.Level).ThenBy(s => s.SpellId, StringComparer.Ordinal)];
+    }
+
     private static SpellSubclassSeedRow Grant(string spellId, string subclassId, int level, bool alwaysPrepared) =>
         new() { SpellId = spellId, SubclassId = subclassId, Level = level, IsAlwaysPrepared = alwaysPrepared };
 }
@@ -245,4 +286,5 @@ internal sealed record SpellImport(
     List<SpellSeedRow> Spells,
     List<SpellClassSeedRow> SpellClasses,
     List<SpellSubclassSeedRow> SpellSubclasses,
-    IReadOnlyDictionary<string, string> IdsByKey);
+    IReadOnlyDictionary<string, string> IdsByKey,
+    IReadOnlyDictionary<string, List<ClassSpell>> ClassAlwaysPreparedSpells);

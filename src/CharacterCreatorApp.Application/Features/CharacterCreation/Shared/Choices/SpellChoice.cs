@@ -20,7 +20,7 @@ public static class SpellChoice
     /// The spells step's list for a draft, by level then name, and the spells it would offer to
     /// pick once its unticked books were ticked. Listed is what the lists offer
     /// (<see cref="LoadChoosableAsync"/>) from the draft's books up to maxSpellLevel, and the
-    /// subclass's always-prepared spells, which the step names but are not picked and so show
+    /// class's and subclass's always-prepared spells, which the step names but are not picked and so show
     /// whatever the books (a Vengeance paladin's Hunter's Mark, off the class's list).
     /// InUntickedBooks is what the lists offer up to that level from the other books, less the
     /// always-prepared ones. GET spell-allowance builds both here, so the list and the count of
@@ -35,7 +35,7 @@ public static class SpellChoice
         int maxSpellLevel,
         CancellationToken cancellationToken)
     {
-        var alwaysPrepared = subclass?.AlwaysPreparedSpellIdsAt(level).ToHashSet() ?? [];
+        var alwaysPrepared = @class.AlwaysPreparedSpellIdsAt(level, subclass).ToHashSet();
         var choosable = await LoadChoosableAsync(spellRepository, @class, subclass, cancellationToken);
 
         var pickable = choosable.Where(s => s.Level <= maxSpellLevel && !alwaysPrepared.Contains(s.Id)).ToList();
@@ -123,7 +123,7 @@ public static class SpellChoice
 
     /// <summary>
     /// Returns null when the picks are exactly what the spell table gives this level: every one
-    /// on the lists, none twice, none the subclass always has prepared (a Life cleric's Bless),
+    /// on the lists, none twice, none the class or subclass always has prepared (a ranger's Hunter's Mark, a Life cleric's Bless),
     /// the right number of cantrips and of spells, none above the highest spell level, and no
     /// more from outside a subclass's schools than it may take (an Eldritch Knight's abjuration
     /// and evocation). A character who casts nothing yet may pick nothing.
@@ -132,10 +132,12 @@ public static class SpellChoice
         IReadOnlyList<string> spellIds,
         IReadOnlyCollection<SpellReadModel> choosable,
         SpellAllowance? allowance,
+        Class @class,
         Subclass? subclass,
-        string className,
         int level)
     {
+        var className = @class.Name;
+
         if (allowance == null)
         {
             return spellIds.Count == 0 ? null : SpellErrors.NoSpellcasting(className, level);
@@ -155,13 +157,13 @@ public static class SpellChoice
             return SpellErrors.Duplicate(duplicate.First().Name);
         }
 
-        // A domain or oath spell is prepared without counting against the picks: picking it again
+        // A class's, domain or oath spell is prepared without counting against the picks: picking it again
         // would spend a pick on nothing
-        var alwaysPrepared = subclass?.AlwaysPreparedSpellIdsAt(level).ToHashSet() ?? [];
+        var alwaysPrepared = @class.AlwaysPreparedSpellIdsAt(level, subclass).ToHashSet();
 
         if (picked.Find(s => alwaysPrepared.Contains(s.Id)) is { } prepared)
         {
-            return SpellErrors.AlwaysPrepared(prepared.Name, subclass!.Name);
+            return SpellErrors.AlwaysPrepared(prepared.Name, @class.AlwaysPreparedSourceNameOf(prepared.Id, level, subclass));
         }
 
         var cantrips = picked.Count(s => s.Level == 0);

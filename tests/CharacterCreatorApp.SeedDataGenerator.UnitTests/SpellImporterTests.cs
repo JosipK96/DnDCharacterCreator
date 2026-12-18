@@ -181,14 +181,54 @@ public sealed class SpellImporterTests : IDisposable
         importer.SkippedPicks.Should().Be(1);
     }
 
+    [Fact]
+    public void Import_AClassesPreparedSpells_AreGivenFromTheirLevelAndOnlyThose()
+    {
+        // Arrange - an option of a choice, an expanded list and a pick are not always prepared
+        WithSpells(phb: $"{Spell("Test Bolt", "PHB")}, {Spell("Test Ward", "PHB")}", xphb: Spell("Test Glow", "XPHB"));
+        var @class = Node("""
+            {"additionalSpells": [
+                {"prepared": {"5": ["test ward|phb"], "2": ["test bolt|phb", "test glow|xphb"]}, "expanded": {"1": ["test ward|phb"]}},
+                {"name": "Test Choice", "prepared": {"1": ["test bolt|phb"]}},
+                {"prepared": {"9": ["no such spell", {"choose": "level=0|class=Wizard"}]}}
+            ]}
+            """);
+        var importer = new SpellImporter(_folder.Source(), Renderer());
+
+        // Act
+        var import = importer.Import([ClassWithData("test-class-2024", @class)]);
+
+        // Assert - ordered by level, an unknown spell noted and a pick counted
+        import.ClassAlwaysPreparedSpells["test-class-2024"].Select(s => (s.SpellId, s.Level)).Should().Equal(
+            ("test_bolt", 2), ("test_glow_2024", 2), ("test_ward", 5));
+        importer.UnresolvedSpells.Should().Equal("test-class-2024: no such spell");
+        importer.SkippedPicks.Should().Be(1);
+    }
+
+    [Fact]
+    public void Import_AClassWithoutPreparedSpells_HasNoEntry()
+    {
+        // Arrange
+        WithSpells(phb: Spell("Test Bolt", "PHB"));
+
+        // Act
+        var import = new SpellImporter(_folder.Source(), Renderer()).Import([ClassWithData("plain", Node("""{"name": "Plain"}"""))]);
+
+        // Assert
+        import.ClassAlwaysPreparedSpells.Should().BeEmpty();
+    }
+
     private static string Spell(string name, string source) =>
         $$"""{"name": "{{name}}", "source": "{{source}}", "level": 1, "school": "V", "entries": ["Invented text for a test."]}""";
 
     private static ClassImport Classes(params (string Id, string Name, string Edition)[] classes) =>
-        new(classes.Select(c => new ClassSeedRow { Id = c.Id, Name = c.Name, Edition = c.Edition, Source = "PHB", HitDie = "1d8" }).ToList(), [], [], []);
+        new(classes.Select(c => new ClassSeedRow { Id = c.Id, Name = c.Name, Edition = c.Edition, Source = "PHB", HitDie = "1d8" }).ToList(), [], [], [], []);
 
     private static ClassImport Classes((string Id, JsonObject Data) subclasses) =>
-        new([], [], [], new Dictionary<string, JsonObject> { [subclasses.Id] = subclasses.Data });
+        new([], [], [], new Dictionary<string, JsonObject> { [subclasses.Id] = subclasses.Data }, []);
+
+    private static ClassImport ClassWithData(string id, JsonObject data) =>
+        new([], [], [], [], new Dictionary<string, JsonObject> { [id] = data });
 
     private static EntryRenderer Renderer() => new((_, _) => null);
 

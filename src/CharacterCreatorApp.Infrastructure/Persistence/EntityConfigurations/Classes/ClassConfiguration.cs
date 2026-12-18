@@ -1,4 +1,4 @@
-﻿using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
 using CharacterCreatorApp.Infrastructure.Persistence.Extensions;
 
@@ -33,6 +33,9 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.EntityConfigurations.Cl
             builder.Property(c => c.SavingThrowAbilityIds);
 
             builder.Property(c => c.ToolChoices)
+                .HasJsonConversion();
+
+            builder.Property(c => c.AlwaysPreparedSpells)
                 .HasJsonConversion();
 
             builder.OwnsOne(c => c.UnarmoredArmorClass).ToJson();

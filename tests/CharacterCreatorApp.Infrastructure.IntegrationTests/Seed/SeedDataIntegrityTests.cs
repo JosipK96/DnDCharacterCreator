@@ -330,6 +330,42 @@ public partial class SeedDataIntegrityTests
         // Assert
         jack.Concat(athlete).Concat(alert).Should().BeEmpty("CheckBonuses has to list every source of a check or initiative bonus");
     }
+
+    [Fact]
+    public async Task TheIdsSpeedBonusesNames_AreInTheSeedData()
+    {
+        // Arrange - the domain names these ids to add to speed; renamed data would drop the bonus
+        var features = (await ReadAsync<FeatureIdRow>("ClassFeatures.json")).Select(f => f.Id).ToList();
+        var feats = (await ReadAsync<IdRow>("Feats.json")).Select(f => f.Id).ToList();
+
+        // Act & Assert
+        features.Should().Contain(SpeedBonuses.UnarmoredMovementFeatureIds);
+        features.Should().Contain(SpeedBonuses.TenFeetFeatureIds);
+        feats.Should().Contain(SpeedBonuses.FeatFeet.Keys);
+    }
+
+    [Fact]
+    public async Task EverySpeedBonusInTheSeedData_IsOneSpeedBonusesCounts()
+    {
+        // Arrange - the other way round: SpeedBonuses finds its sources by id, so a reprint of
+        // Fast Movement or a Mobile would otherwise give nothing
+        var features = await ReadAsync<FeatureIdRow>("ClassFeatures.json");
+        var feats = await ReadAsync<FeatEditionRow>("Feats.json");
+        string[] featureNames = ["Unarmored Movement", "Fast Movement", "Roving", "Superior Mobility"];
+        string[] featNames = ["Mobile", "Speedy", "Squat Nimbleness", "Boon of Speed"];
+
+        // Act
+        var missingFeatures = features
+            .Where(f => featureNames.Contains(f.Name) && !SpeedBonuses.UnarmoredMovementFeatureIds.Contains(f.Id) && !SpeedBonuses.TenFeetFeatureIds.Contains(f.Id))
+            .Select(f => $"feature {f.Id}");
+        var missingFeats = feats
+            .Where(f => featNames.Contains(f.Name) && !SpeedBonuses.FeatFeet.ContainsKey(f.Id))
+            .Select(f => $"feat {f.Id}");
+
+        // Assert
+        missingFeatures.Concat(missingFeats).Should().BeEmpty("SpeedBonuses has to list every source of a speed bonus");
+    }
+
     [Fact]
     public async Task FeatsInBothEditions_HaveTheirEditionInTheirIdAndOneNamePerEdition()
     {

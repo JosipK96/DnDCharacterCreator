@@ -45,5 +45,7 @@ section for the area you are changing. Ability keys, language ids and proficienc
   `HitPointBonuses`; `SeedDataIntegrityTests` fails when the data has one that list doesn't name.
 - Check and initiative bonuses (Jack of All Trades, Remarkable Athlete, Alert) are found by id in
   `CheckBonuses`; `SeedDataIntegrityTests` fails when the data has one that list doesn't name.
+- Speed bonuses (Unarmored Movement, Fast Movement, Roving, Superior Mobility, Mobile, Speedy,
+  Squat Nimbleness, Boon of Speed) are found by id in `SpeedBonuses`, guarded the same way.
 - A pick the race, background, class or another pick already gives is refused, in the step
   handler and again at finalize (`DraftCompletenessChecker`); keep both in step.

@@ -40,12 +40,14 @@ jobs:
           mkdir -p out
           docker events --format '{{.Time}} {{.Type}} {{.Action}} {{.Actor.Attributes.name}}' > out/docker-events.log &
           ip monitor > out/ip-monitor.log 2>&1 &
+          pids=()
           date -u +%T > out/start.txt
           for project in tests/*.IntegrationTests/*.csproj; do
             name="$(basename "$project" .csproj)"
             dotnet test --project "$project" --configuration Release --no-build --results-directory out > "out/$name.log" 2>&1 &
+            pids+=("$!")
           done
-          wait || true
+          for p in "${pids[@]}"; do wait "$p" || true; done
           date -u +%T > out/end.txt
           grep -c "ERR_NETWORK_CHANGED" out/*.log || true
           grep -E "failed|passed" out/*.log | tail -n 6
@@ -57,4 +59,5 @@ jobs:
           name: repro-${{ matrix.churn }}
           path: out
           retention-days: 3
+
 

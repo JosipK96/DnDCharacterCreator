@@ -1,0 +1,59 @@
+# Temporary, for issue 192: shows whether containers coming and going on the runner make the
+# browser tests fail. Deleted before the pull request merges.
+name: Repro 192
+
+on:
+  push:
+    branches: [issue-192-browser-tests-isolated]
+    paths: [.github/workflows/repro-192.yml]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        churn: [none, containers, none2, containers2]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.403
+      - name: Build
+        run: |
+          dotnet sln CharacterCreatorApp.sln remove docker-compose.dcproj
+          dotnet build tests/CharacterCreatorApp.Client.IntegrationTests/CharacterCreatorApp.Client.IntegrationTests.csproj --configuration Release
+      - name: Install Chromium
+        shell: pwsh
+        run: tests/CharacterCreatorApp.Client.IntegrationTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+      - name: Browser tests, with ${{ matrix.churn }}
+        shell: bash
+        run: |
+          mkdir -p out
+          docker events --format '{{.Time}} {{.Type}} {{.Action}} {{.Actor.Attributes.name}}' > out/docker-events.log &
+          ip monitor link > out/ip-monitor.log 2>&1 &
+          if [[ "${{ matrix.churn }}" == containers* ]]; then
+            ( for i in $(seq 1 60); do docker run --rm alpine:3 true; sleep 1; done ) > out/churn.log 2>&1 &
+          fi
+          date -u +%T > out/start.txt
+          code=0
+          dotnet test --project tests/CharacterCreatorApp.Client.IntegrationTests/CharacterCreatorApp.Client.IntegrationTests.csproj \
+            --configuration Release --no-build --results-directory out > out/tests.log 2>&1 || code=$?
+          date -u +%T > out/end.txt
+          grep -E "ERR_NETWORK_CHANGED" -c out/tests.log || true
+          tail -n 5 out/tests.log
+          exit $code
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: repro-${{ matrix.churn }}
+          path: out
+          retention-days: 3

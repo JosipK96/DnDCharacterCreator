@@ -20,6 +20,10 @@ public partial class WizardSmokeTests(WizardHost host) : IAsyncLifetime
     private const string Password = "Mellon123";
 
     private readonly WizardHost _host = host;
+
+    // What the browser said while the test ran: a page that stops on "An unhandled error has
+    // occurred" says why only here, and the runner that fails it is not one to look at live
+    private readonly List<string> _browserLog = [];
     private IBrowserContext _context = null!;
     private IPage _page = null!;
 
@@ -35,6 +39,18 @@ public partial class WizardSmokeTests(WizardHost host) : IAsyncLifetime
         _context.SetDefaultTimeout(30_000);
         Assertions.SetDefaultExpectTimeout(30_000);
         _page = await _context.NewPageAsync();
+
+        // The handlers run on Playwright's thread, the test reads the list after it
+        _page.Console += (_, message) => Log($"console.{message.Type}: {message.Text}");
+        _page.PageError += (_, error) => Log($"pageerror: {error}");
+        _page.RequestFailed += (_, request) => Log($"request failed: {request.Method} {request.Url} {request.Failure}");
+        _page.Response += (_, response) =>
+        {
+            if (response.Status >= 400)
+            {
+                Log($"response {response.Status}: {response.Request.Method} {response.Url}");
+            }
+        };
     }
 
     public async ValueTask DisposeAsync()
@@ -46,6 +62,17 @@ public partial class WizardSmokeTests(WizardHost host) : IAsyncLifetime
                 $"{TestContext.Current.Test?.TestDisplayName}.png",
                 await _page.ScreenshotAsync(new PageScreenshotOptions { FullPage = true }),
                 "image/png");
+
+            string[] lines;
+
+            lock (_browserLog)
+            {
+                lines = [.. _browserLog];
+            }
+
+            TestContext.Current.AddAttachment(
+                $"{TestContext.Current.Test?.TestDisplayName}.browser.txt",
+                string.Join(Environment.NewLine, lines));
         }
 
         await _context.DisposeAsync();
@@ -262,6 +289,14 @@ public partial class WizardSmokeTests(WizardHost host) : IAsyncLifetime
     }
 
     private static ILocatorAssertions Expect(ILocator locator) => Assertions.Expect(locator);
+
+    private void Log(string line)
+    {
+        lock (_browserLog)
+        {
+            _browserLog.Add($"{DateTime.UtcNow:HH:mm:ss.fff} {line}");
+        }
+    }
 
     [GeneratedRegex("^/character/[0-9a-f-]{36}$")]
     private static partial Regex CharacterSheetPath();

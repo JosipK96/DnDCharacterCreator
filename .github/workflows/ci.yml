@@ -80,8 +80,13 @@ jobs:
         run: tests/CharacterCreatorApp.Client.IntegrationTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
       # Runs when the unit tests failed too, so one run shows both; not when nothing was built.
-      # PostgreSQL starts through Testcontainers on the runner's Docker. The projects run side by
-      # side, each with its own containers, and each one's output is printed whole when it is done.
+      # PostgreSQL starts through Testcontainers on the runner's Docker. The browser tests run first
+      # and alone: Chromium drops its open requests (net::ERR_NETWORK_CHANGED, so the app never
+      # starts) when the runner's network changes, and a container starting or stopping beside it
+      # changes it. The other projects then run side by side, each with its own containers, after
+      # the browser tests, so the clean-up of the browser project's containers (Testcontainers
+      # waits about 10 seconds before it removes them) happens with no browser open. Each project's
+      # output is printed whole when it is done.
       # The step's own time limit makes a hung run a failure, so its logs are still uploaded.
       - name: Integration tests
         if: (success() || failure()) && steps.build.outcome == 'success'
@@ -92,27 +97,47 @@ jobs:
           mkdir -p TestResults
           names=()
           pids=()
-          for project in tests/*.IntegrationTests/*.csproj; do
-            name="$(basename "$project" .csproj)"
-            dotnet test --project "$project" --configuration Release --no-build --results-directory TestResults \
+          failed=0
+
+          run_project() {
+            local name="$1"
+            dotnet test --project "tests/$name/$name.csproj" --configuration Release --no-build --results-directory TestResults \
               --report-xunit-trx --report-xunit-trx-filename "$name.trx" \
               --coverage --coverage-output-format cobertura --coverage-output "$name.cobertura.xml" \
-              --coverage-settings "$PWD/coverage.settings.xml" > "TestResults/$name.log" 2>&1 &
+              --coverage-settings "$PWD/coverage.settings.xml" > "TestResults/$name.log" 2>&1
+          }
+
+          report() {
+            if [ "$2" -eq 0 ]; then
+              echo "::group::$1: passed"
+              cat "TestResults/$1.log"
+              echo "::endgroup::"
+            else
+              echo "::error::$1 failed"
+              cat "TestResults/$1.log"
+              failed=1
+            fi
+          }
+
+          browser=CharacterCreatorApp.Client.IntegrationTests
+          code=0
+          run_project "$browser" || code=$?
+          report "$browser" "$code"
+
+          for project in tests/*.IntegrationTests/*.csproj; do
+            name="$(basename "$project" .csproj)"
+            if [ "$name" = "$browser" ]; then
+              continue
+            fi
+            run_project "$name" &
             names+=("$name")
             pids+=("$!")
           done
 
-          failed=0
           for i in "${!pids[@]}"; do
-            if wait "${pids[$i]}"; then
-              echo "::group::${names[$i]}: passed"
-              cat "TestResults/${names[$i]}.log"
-              echo "::endgroup::"
-            else
-              echo "::error::${names[$i]} failed"
-              cat "TestResults/${names[$i]}.log"
-              failed=1
-            fi
+            code=0
+            wait "${pids[$i]}" || code=$?
+            report "${names[$i]}" "$code"
           done
           exit "$failed"
 

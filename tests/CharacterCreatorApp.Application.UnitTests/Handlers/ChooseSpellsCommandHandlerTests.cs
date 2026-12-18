@@ -381,6 +381,40 @@ public class ChooseSpellsCommandHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task Handle_WithASpellTheClassAlwaysHasPrepared_ReturnsAlwaysPrepared()
+    {
+        // Arrange - Hunter's Mark is on the ranger list and the ranger's own from level 1: picking it would waste a pick
+        _classAlwaysPrepared = [new ClassSpell { SpellId = "hunters_mark", Level = 1 }];
+        var draft = ArrangeDraft("ranger", level: 1);
+        ArrangeClass("ranger", [Row("ranger", 1, cantrips: 0, spells: 2, maxSpellLevel: 1)]);
+        ArrangeSpellList("ranger", Spell("hunters_mark", 1), Spell("cure_wounds", 1), Spell("goodberry", 1));
+
+        // Act
+        var result = await _sut.Handle(new ChooseSpellsCommand(_draftId, ["hunters_mark", "cure_wounds"]), _cts.Token);
+
+        // Assert
+        AssertRefused(result, draft, "Spell.AlwaysPrepared");
+        result.Errors[0].Description.Should().Be("hunters_mark comes with ranger, always prepared and not counted; pick another spell in its place.");
+    }
+
+    [Fact]
+    public async Task Handle_WithASpellTheClassOnlyGivesFromALaterLevel_SavesIt()
+    {
+        // Arrange - Divine Smite is a paladin's from level 2; at level 1 it is an ordinary pick
+        _classAlwaysPrepared = [new ClassSpell { SpellId = "divine_smite", Level = 2 }];
+        var draft = ArrangeDraft("paladin", level: 1);
+        ArrangeClass("paladin", [Row("paladin", 1, cantrips: 0, spells: 2, maxSpellLevel: 1)]);
+        ArrangeSpellList("paladin", Spell("divine_smite", 1), Spell("bless", 1));
+
+        // Act
+        var result = await _sut.Handle(new ChooseSpellsCommand(_draftId, ["divine_smite", "bless"]), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        draft.SelectedSpellIds.Should().Equal("divine_smite", "bless");
+    }
+
+    [Fact]
     public async Task Handle_BeforeAClassIsChosen_ReturnsClassRequired()
     {
         // Arrange - previously this looked up a class with a null id and reported Class.NotFound
@@ -478,6 +512,9 @@ public class ChooseSpellsCommandHandlerTests : IDisposable
         return draft;
     }
 
+    // What the next ArrangeClass gives the class as always prepared, like a 2024 paladin's Divine Smite
+    private List<ClassSpell> _classAlwaysPrepared = [];
+
     private void ArrangeClass(string classId, List<ClassSpellProgression> spellProgression, params Subclass[] subclasses)
     {
         _classRepositoryMock
@@ -490,6 +527,7 @@ public class ChooseSpellsCommandHandlerTests : IDisposable
                 Source = "PHB",
                 HitDie = "1d8",
                 SpellProgression = spellProgression,
+                AlwaysPreparedSpells = _classAlwaysPrepared,
                 Subclasses = [.. subclasses]
             });
     }

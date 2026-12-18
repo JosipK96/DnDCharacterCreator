@@ -72,14 +72,14 @@ public static class CharacterBuilder
             .Distinct());
 
         // What the player picked, for the class, the race (a high elf's cantrip) and feats (Magic
-        // Initiate's), what feats grant, what the subclass always has prepared at this level (a
-        // Life cleric's Bless and Cure Wounds), and what the race and subrace give by then (a
+        // Initiate's), what feats grant, what the class and subclass always have prepared at this level (a
+        // ranger's Hunter's Mark, a Life cleric's Bless and Cure Wounds), and what the race and subrace give by then (a
         // tiefling's Thaumaturgy, and Hellish Rebuke from 3)
         character.SetSpells(draft.SelectedSpellIds
             .Concat(draft.RaceSpellIds)
             .Concat(draft.FeatSpells.SelectMany(pick => pick.SpellIds))
             .Concat(sources.Feats.SelectMany(f => f.GrantedSpellIds))
-            .Concat(sources.Subclass?.AlwaysPreparedSpellIdsAt(draft.Level!.Value) ?? [])
+            .Concat(sources.Class.AlwaysPreparedSpellIdsAt(draft.Level!.Value, sources.Subclass))
             .Concat(sources.Race.SpellIdsAt(draft.Level!.Value, sources.Subrace)));
 
         return character;

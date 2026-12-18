@@ -63,6 +63,22 @@ public class Class
     public bool IsSpellcaster => Spellcasting != null;
     public List<ClassSpellProgression> SpellProgression { get; set; } = [];
 
+    /// <summary>The spells the class itself always has prepared, from the level each is given: a 2024 ranger's Hunter's Mark, a paladin's Divine Smite.</summary>
+    public List<ClassSpell> AlwaysPreparedSpells { get; set; } = [];
+
+    /// <summary>
+    /// The spells a character of this level always has prepared, without picking them: the
+    /// class's, then the subclass's (a Life cleric's Bless). They do not count against the picks.
+    /// </summary>
+    public IEnumerable<string> AlwaysPreparedSpellIdsAt(int level, Subclass? subclass) =>
+        AlwaysPreparedSpells.Where(s => s.Level <= level).Select(s => s.SpellId)
+            .Concat(subclass?.AlwaysPreparedSpellIdsAt(level) ?? [])
+            .Distinct();
+
+    /// <summary>The name of what gives the spell, the class or its subclass, for a message; the class's when neither does.</summary>
+    public string AlwaysPreparedSourceNameOf(string spellId, int level, Subclass? subclass) =>
+        subclass != null && !AlwaysPreparedSpells.Any(s => s.SpellId == spellId && s.Level <= level) ? subclass.Name : Name;
+
     /// <summary>The unarmoured armour classes a character of this class and subclass has: the class's, the subclass's, or neither.</summary>
     public IReadOnlyList<UnarmoredArmorClass> UnarmoredArmorClassesWith(Subclass? subclass) =>
         new[] { UnarmoredArmorClass, subclass?.UnarmoredArmorClass }.OfType<UnarmoredArmorClass>().ToList();
@@ -163,10 +179,10 @@ public class Class
 
         // A domain or oath spell the subclass gives may be one already picked, which finalize refuses
         var spellsBefore = SpellAllowanceAt(level - 1, subclass, abilityScores);
-        var preparedBefore = subclass?.AlwaysPreparedSpellIdsAt(level - 1).Count() ?? 0;
+        var preparedBefore = AlwaysPreparedSpellIdsAt(level - 1, subclass).Count();
         var gainsSpells = subclassesAfter.Any(s =>
                 !SameCounts(SpellAllowanceAt(level, s, abilityScores), spellsBefore)
-                || (s?.AlwaysPreparedSpellIdsAt(level).Count() ?? 0) > preparedBefore)
+                || AlwaysPreparedSpellIdsAt(level, s).Count() > preparedBefore)
             || (gainsImprovement && PreparesSpellsFromScoresAt(level));
 
         if (gainsSpells)

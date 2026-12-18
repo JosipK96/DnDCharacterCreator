@@ -105,8 +105,28 @@ public class SpellsStepTests : WizardStepTestBase
         // Assert
         var note = Squash(cut.Find("[role=note]").TextContent);
         note.Should().Contain("Cleric prepares 4 spells from the Cleric spell list");
-        note.Should().Contain("Your subclass's spells are always prepared on top of these: Bless, Cure Wounds.");
+        note.Should().Contain("Your class's and subclass's spells are always prepared on top of these: Bless, Cure Wounds.");
         RowNames(cut).Should().Equal("Guidance", "Guiding Bolt", "Healing Word");
+    }
+
+    [Fact]
+    public void Render_ForA2024ClassWithSpellsItAlwaysHasPrepared_NamesThemAndDoesNotOfferThem()
+    {
+        // Arrange: a level 1 2024 ranger picks two spells and always has Hunter's Mark prepared
+        Api.Get(DraftPath(), Draft("ranger-xphb"));
+        Api.Get("/api/classes/ranger-xphb", Class("ranger-xphb", "Ranger"));
+        Api.Get(DraftPath("spell-allowance"), Allowance(true, 0, 2, 1, false, ["hunters-mark-xphb"],
+        [
+            Spell("hunters-mark-xphb", "Hunter's Mark", 1), Spell("cure-wounds-xphb", "Cure Wounds", 1), Spell("goodberry-xphb", "Goodberry", 1),
+        ]));
+        Api.Get(DraftPath("bonus-spells"), new List<BonusSpellChoiceApiResponse>());
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        Squash(cut.Find("[role=note]").TextContent).Should().Contain("always prepared and don't count against your picks: Hunter's Mark.");
+        RowNames(cut).Should().Equal("Cure Wounds", "Goodberry");
     }
 
     [Fact]

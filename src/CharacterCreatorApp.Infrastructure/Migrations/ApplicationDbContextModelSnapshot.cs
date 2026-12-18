@@ -384,6 +384,10 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("AlwaysPreparedSpells")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
                     b.PrimitiveCollection<List<int>>("AsiLevels")
                         .IsRequired()
                         .HasColumnType("integer[]");

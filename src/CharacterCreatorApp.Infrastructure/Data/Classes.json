@@ -309,7 +309,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "barbarian",
@@ -356,7 +357,8 @@
     },
     "ToolChoices": [],
     "Spellcasting": null,
-    "SpellProgression": []
+    "SpellProgression": [],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "bard",
@@ -720,7 +722,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "cleric",
@@ -1053,7 +1056,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "druid",
@@ -1399,7 +1403,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "fighter",
@@ -1446,7 +1451,8 @@
     },
     "ToolChoices": [],
     "Spellcasting": null,
-    "SpellProgression": []
+    "SpellProgression": [],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "monk",
@@ -1523,7 +1529,8 @@
       }
     ],
     "Spellcasting": null,
-    "SpellProgression": []
+    "SpellProgression": [],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "paladin",
@@ -1801,7 +1808,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "ranger",
@@ -2080,7 +2088,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "rogue",
@@ -2130,7 +2139,8 @@
     },
     "ToolChoices": [],
     "Spellcasting": null,
-    "SpellProgression": []
+    "SpellProgression": [],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "sorcerer",
@@ -2465,7 +2475,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "warlock",
@@ -2670,7 +2681,8 @@
         "SpellSlots": [],
         "PactMagicSlots": 4
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "wizard",
@@ -3005,7 +3017,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "artificer-2024",
@@ -3317,7 +3330,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "barbarian-2024",
@@ -3364,7 +3378,8 @@
     },
     "ToolChoices": [],
     "Spellcasting": null,
-    "SpellProgression": []
+    "SpellProgression": [],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "bard-2024",
@@ -3724,6 +3739,16 @@
         ],
         "PactMagicSlots": 0
       }
+    ],
+    "AlwaysPreparedSpells": [
+      {
+        "SpellId": "power_word_heal_2024",
+        "Level": 20
+      },
+      {
+        "SpellId": "power_word_kill_2024",
+        "Level": 20
+      }
     ]
   },
   {
@@ -4057,7 +4082,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "druid-2024",
@@ -4393,6 +4419,16 @@
         ],
         "PactMagicSlots": 0
       }
+    ],
+    "AlwaysPreparedSpells": [
+      {
+        "SpellId": "speak_with_animals_2024",
+        "Level": 1
+      },
+      {
+        "SpellId": "find_familiar_2024",
+        "Level": 2
+      }
     ]
   },
   {
@@ -4441,7 +4477,8 @@
     },
     "ToolChoices": [],
     "Spellcasting": null,
-    "SpellProgression": []
+    "SpellProgression": [],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "monk-2024",
@@ -4518,7 +4555,8 @@
       }
     ],
     "Spellcasting": null,
-    "SpellProgression": []
+    "SpellProgression": [],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "paladin-2024",
@@ -4805,6 +4843,16 @@
           2
         ],
         "PactMagicSlots": 0
+      }
+    ],
+    "AlwaysPreparedSpells": [
+      {
+        "SpellId": "divine_smite_2024",
+        "Level": 2
+      },
+      {
+        "SpellId": "find_steed_2024",
+        "Level": 5
       }
     ]
   },
@@ -5095,6 +5143,12 @@
         ],
         "PactMagicSlots": 0
       }
+    ],
+    "AlwaysPreparedSpells": [
+      {
+        "SpellId": "hunters_mark_2024",
+        "Level": 1
+      }
     ]
   },
   {
@@ -5141,7 +5195,8 @@
     },
     "ToolChoices": [],
     "Spellcasting": null,
-    "SpellProgression": []
+    "SpellProgression": [],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "sorcerer-2024",
@@ -5472,7 +5527,8 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   },
   {
     "Id": "warlock-2024",
@@ -5676,6 +5732,12 @@
         "MaxSpellLevel": 5,
         "SpellSlots": [],
         "PactMagicSlots": 4
+      }
+    ],
+    "AlwaysPreparedSpells": [
+      {
+        "SpellId": "contact_other_plane_2024",
+        "Level": 9
       }
     ]
   },
@@ -6009,6 +6071,7 @@
         ],
         "PactMagicSlots": 0
       }
-    ]
+    ],
+    "AlwaysPreparedSpells": []
   }
 ]

@@ -41,7 +41,7 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   (and the subraces ticking their own book would offer), classes, a class's subclasses,
   backgrounds and the feats an improvement can buy (or one category's). The spells step's count
   comes with its list from `GET spell-allowance` (`SpellAllowanceApiResponse.HiddenSpells`), both
-  built by `SpellChoice.LoadStepListAsync`, so they cannot disagree; a subclass's always-prepared
+  built by `SpellChoice.LoadStepListAsync`, so they cannot disagree; a class's and subclass's always-prepared
   spells, which the step shows whatever the books and does not offer to pick, are not counted.
   Each step shows it under its list (`Components/HiddenOptionsNote.razor`); the client never
   counts it.
@@ -119,12 +119,13 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
 
 ## Spells and spell slots
 
+- A 2024 class gives spells it always has prepared itself (`Class.AlwaysPreparedSpells`, read from the class's `additionalSpells` by the generator: a ranger's Hunter's Mark from 1, a paladin's Divine Smite from 2 and Find Steed from 5). They are handled as a subclass's are, through `Class.AlwaysPreparedSpellIdsAt(level, subclass)`. The list is a `jsonb` column on `Classes`, written by the generator after the spells, since it names spell ids.
 - A subclass gives spells two ways (`SpellSubclass.IsAlwaysPrepared`): domain and oath spells
   come with it at their level (`Subclass.AlwaysPreparedSpellIdsAt`, added by `CharacterBuilder`),
   and a 2014 patron's only join the list the warlock picks from. `Subclass.SpellListClassId`
   opens a whole other list: the Wizard's for an Eldritch Knight, whose fighter has none. The
   spells step lists the three as `GET spell-allowance` sends them (`SpellChoice.LoadStepListAsync`,
-  from `SpellChoice.LoadChoosableAsync`, the list `ChooseSpells` checks against), and both refuse a pick of a spell the subclass already
+  from `SpellChoice.LoadChoosableAsync`, the list `ChooseSpells` checks against), and both refuse a pick of a spell the class or subclass already
   has prepared.
 - A 2024 class's spell table gives how many spells it prepares. A 2014 cleric, druid, paladin
   or artificer prepares its spellcasting modifier plus its level, or half of it, at least one

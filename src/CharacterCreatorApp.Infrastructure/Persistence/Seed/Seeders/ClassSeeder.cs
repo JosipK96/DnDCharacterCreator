@@ -32,6 +32,7 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.Seed.Seeders
             SavingThrowAbilityIds = row.SavingThrowAbilityIds,
             UnarmoredArmorClass = row.UnarmoredArmorClass,
             ToolChoices = row.ToolChoices,
+            AlwaysPreparedSpells = row.AlwaysPreparedSpells,
             ClassProficiencies = row.ProficiencyIds
                 .Select(id => new ClassProficiency { ClassId = row.Id, ProficiencyId = id })
                 .ToList(),

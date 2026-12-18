@@ -72,7 +72,7 @@ namespace CharacterCreatorApp.Application.Features.CharacterCreation.ChooseSpell
                 return CharacterDraftErrors.SourceNotAllowed("spell", notAllowed.Name, notAllowed.Source);
             }
 
-            var invalidPick = SpellChoice.FindInvalidPick(command.SpellIds, choosable, allowance.Value, subclass, @class.Name, level);
+            var invalidPick = SpellChoice.FindInvalidPick(command.SpellIds, choosable, allowance.Value, @class, subclass, level);
 
             if (invalidPick is not null)
             {

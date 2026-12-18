@@ -26,12 +26,20 @@ var proficiencies = await ProficiencyIndex.LoadAsync(dataPath);
 var classImporter = new ClassImporter(source, proficiencies);
 var classes = RulesEdition.All.Select(classImporter.Import).ToList();
 
-await SeedWriter.WriteAsync(dataPath, "Classes.json", classes.SelectMany(c => c.Classes).ToList(), c => c.Id);
 await SeedWriter.WriteAsync(dataPath, "Subclasses.json", classes.SelectMany(c => c.Subclasses).ToList(), s => s.Id);
 await SeedWriter.WriteAsync(dataPath, "ClassFeatures.json", classes.SelectMany(c => c.Features).ToList(), f => f.Id);
 
 var spellImporter = new SpellImporter(source, classImporter.Renderer);
 var spells = spellImporter.Import(classes);
+
+// After the spells: a class's always-prepared spells are spell ids
+await SeedWriter.WriteAsync(
+    dataPath,
+    "Classes.json",
+    classes.SelectMany(c => c.Classes)
+        .Select(c => spells.ClassAlwaysPreparedSpells.TryGetValue(c.Id, out var prepared) ? c with { AlwaysPreparedSpells = prepared } : c)
+        .ToList(),
+    c => c.Id);
 
 await SeedWriter.WriteAsync(dataPath, Path.Combine("Spells", "Spells.json"), spells.Spells, s => s.Id);
 await SeedWriter.WriteAsync(dataPath, Path.Combine("Spells", "SpellClasses.json"), spells.SpellClasses, r => $"{r.SpellId} {r.ClassId}");
@@ -64,7 +72,7 @@ var problems = new List<string>();
 Warn("Proficiency names with no id in Proficiencies.json", proficiencies.Unknown, problems);
 Warn("Features a class or subclass lists that are not in the data", classImporter.MissingFeatures, problems);
 Warn("References to features that are not in the data", classImporter.Renderer.UnresolvedReferences, problems);
-Warn("Spells a subclass gives that are not in the spell files", spellImporter.UnresolvedSpells, problems);
+Warn("Spells a class or subclass gives that are not in the spell files", spellImporter.UnresolvedSpells, problems);
 Warn("Spells a feat gives that are not in the spell files", featImporter.UnresolvedSpells, problems);
 Warn("Spells a race gives that are not in the spell files", raceImporter.UnresolvedSpells, problems);
 Warn("Race choices left out, since the app does not ask for them yet", raceImporter.SkippedChoices, problems: null);

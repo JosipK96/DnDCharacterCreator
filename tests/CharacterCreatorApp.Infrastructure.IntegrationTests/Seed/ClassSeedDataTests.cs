@@ -433,6 +433,37 @@ public class ClassSeedDataTests
             "fighter", "paladin", "ranger", "fighter-2024", "paladin-2024", "ranger-2024", "swords", "champion", "champion-2024");
     }
 
+    [Fact]
+    public async Task Classes_AlwaysPrepareTheSpellsTheir2024BooksNameAtTheirLevels()
+    {
+        // Act - a ranger's Favored Enemy, a paladin's Smite and Faithful Steed, a druid's Druidic and its second spell,
+        // a bard's Words of Creation and a warlock's ninth-level spell, as the 2024 books print them
+        var classes = await ReadAsync<ClassSeedRow>("Classes.json");
+
+        // Assert - no other class, in either edition, has one
+        classes.Where(c => c.AlwaysPreparedSpells.Count > 0)
+            .ToDictionary(c => c.Id, c => c.AlwaysPreparedSpells.Select(s => (s.SpellId, s.Level)).ToList())
+            .Should().BeEquivalentTo(new Dictionary<string, List<(string, int)>>
+            {
+                ["bard-2024"] = [("power_word_heal_2024", 20), ("power_word_kill_2024", 20)],
+                ["druid-2024"] = [("speak_with_animals_2024", 1), ("find_familiar_2024", 2)],
+                ["paladin-2024"] = [("divine_smite_2024", 2), ("find_steed_2024", 5)],
+                ["ranger-2024"] = [("hunters_mark_2024", 1)],
+                ["warlock-2024"] = [("contact_other_plane_2024", 9)],
+            });
+    }
+
+    [Fact]
+    public async Task Classes_EverySpellTheyAlwaysPrepareIsInTheSpellData()
+    {
+        // Act
+        var spellIds = (await ReadAsync<SpellSeedRow>(Path.Combine("Spells", "Spells.json"))).Select(s => s.Id).ToHashSet();
+        var given = (await ReadAsync<ClassSeedRow>("Classes.json")).SelectMany(c => c.AlwaysPreparedSpells).Select(s => s.SpellId);
+
+        // Assert
+        given.Should().OnlyContain(id => spellIds.Contains(id));
+    }
+
     [Theory]
     // Unarmored Defense: a barbarian may use a shield, a monk may not
     [InlineData("barbarian", 10, "CON", true)]

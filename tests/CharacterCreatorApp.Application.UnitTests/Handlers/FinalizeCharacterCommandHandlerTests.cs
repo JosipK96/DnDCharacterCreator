@@ -961,6 +961,45 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task Handle_AddsTheSpellsTheClassAlwaysHasPreparedByTheCharactersLevel()
+    {
+        // Arrange - a spell given from level 1 and one from level 2, as a 2024 paladin's Find Steed comes later than its Divine Smite; at level 1 only the second is out of reach
+        var draft = CreateWizardDraft(["fire_bolt", "light", "shield", "magic_missile"]);
+        var wizard = Wizard();
+        wizard.AlwaysPreparedSpells =
+        [
+            new ClassSpell { SpellId = "find_familiar", Level = 1 },
+            new ClassSpell { SpellId = "hold_person", Level = 2 },
+        ];
+        ArrangeWizardSpellList();
+
+        // Act
+        var created = await ArrangeAndFinalize(_draftId, _userId, draft, @class: wizard);
+
+        // Assert - on top of the picks, not instead of them
+        created.SpellIds.Should().BeEquivalentTo(["fire_bolt", "light", "shield", "magic_missile", "find_familiar"]);
+    }
+
+    [Fact]
+    public async Task Handle_WithASpellTheClassAlwaysHasPrepared_ReturnsAlwaysPrepared()
+    {
+        // Arrange - Shield was picked before the class gave it, as a ranger's Hunter's Mark could be
+        var draft = CreateWizardDraft(["fire_bolt", "light", "shield", "magic_missile"]);
+        var wizard = Wizard();
+        wizard.AlwaysPreparedSpells = [new ClassSpell { SpellId = "shield", Level = 1 }];
+        ArrangeWizardSpellList();
+        ArrangeRepositories(_draftId, _userId, draft, @class: wizard);
+
+        // Act
+        var result = await _sut.Handle(new FinalizeCharacterCommand(_draftId), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Errors[0].Code.Should().Be("Spell.AlwaysPrepared");
+        _characterRepositoryMock.Verify(r => r.Create(It.IsAny<Character>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task Handle_ForAWizardWithNoSpellsPicked_ReturnsCantripCountMismatch()
     {
         // Arrange - the spells step was never reached, which used to finalize a wizard with no spells

@@ -171,7 +171,7 @@ public static class CharacterStatsCalculator
 
         var bonusPerLevel = HitPointBonuses.PerLevel(input.RaceId, input.SubraceId, input.SubclassId, input.FeatIds);
 
-        return total + (clampedLevel * bonusPerLevel);
+        return total + (clampedLevel * bonusPerLevel) + HitPointBonuses.Flat(input.FeatIds);
     }
 
     /// <summary>

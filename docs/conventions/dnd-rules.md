@@ -207,7 +207,9 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   or an edit's, so a level left alone takes the fixed value. A lower level in step 1 drops the
   results above it, and another class drops them all.
 - Hit points some choices add every level (Dwarven Toughness, a 2014 hill dwarf's and every
-  2024 dwarf's; Draconic Resilience; Tough) are in `Domain/Services/HitPointBonuses`, by id.
+  2024 dwarf's; Draconic Resilience; Tough) are in `Domain/Services/HitPointBonuses`, by id,
+  and so is the one-off 40 of the 2024 Boon of Fortitude (`HitPointBonuses.Flat`, added once
+  whatever the level).
   `SeedDataIntegrityTests` checks both ways: the ids exist, and no trait, feature or feat of
   those names in the data belongs to a row the list leaves out, so a new book's bonus fails the
   build until the list names it.

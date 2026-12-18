@@ -262,6 +262,7 @@ public partial class SeedDataIntegrityTests
         races.SelectMany(r => r.Subraces).Select(s => s.Id).Should().Contain(HitPointBonuses.DwarvenToughnessSubraceIds);
         subclasses.Select(s => s.Id).Should().Contain(HitPointBonuses.DraconicSorcererSubclassIds);
         feats.Select(f => f.Id).Should().Contain(HitPointBonuses.ToughFeatIds);
+        feats.Select(f => f.Id).Should().Contain(HitPointBonuses.BoonOfFortitudeFeatIds);
     }
 
     [Fact]
@@ -287,9 +288,12 @@ public partial class SeedDataIntegrityTests
         var tough = feats
             .Where(f => f.Name == "Tough" && !HitPointBonuses.ToughFeatIds.Contains(f.Id))
             .Select(f => $"feat {f.Id}");
+        var boon = feats
+            .Where(f => f.Name == "Boon of Fortitude" && !HitPointBonuses.BoonOfFortitudeFeatIds.Contains(f.Id))
+            .Select(f => $"feat {f.Id}");
 
         // Assert
-        racial.Concat(subclass).Concat(tough).Should().BeEmpty("HitPointBonuses has to list every source of a per-level hit point bonus");
+        racial.Concat(subclass).Concat(tough).Concat(boon).Should().BeEmpty("HitPointBonuses has to list every source of a hit point bonus");
     }
 
     [Fact]

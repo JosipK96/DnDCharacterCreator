@@ -6,6 +6,9 @@ namespace CharacterCreatorApp.Domain.Services;
 /// </summary>
 public static class HitPointBonuses
 {
+    /// <summary>What Boon of Fortitude adds to the hit point maximum.</summary>
+    public const int BoonOfFortitudeHitPoints = 40;
+
     /// <summary>Dwarven Toughness: 1 more hit point per level, for a 2014 hill dwarf...</summary>
     public static readonly IReadOnlyList<string> DwarvenToughnessSubraceIds = ["hill_dwarf"];
 
@@ -23,6 +26,17 @@ public static class HitPointBonuses
 
     /// <summary>The Tough feat, in both editions the data carries: 2 more hit points per level.</summary>
     public static readonly IReadOnlyList<string> ToughFeatIds = ["tough_2014", "tough_2024"];
+
+    /// <summary>Boon of Fortitude (2024 Epic Boon): the hit point maximum goes up by 40, once.</summary>
+    public static readonly IReadOnlyList<string> BoonOfFortitudeFeatIds = ["boon_of_fortitude"];
+
+    /// <summary>The hit points a choice adds once, whatever the level.</summary>
+    public static int Flat(IEnumerable<string> featIds)
+    {
+        ArgumentNullException.ThrowIfNull(featIds);
+
+        return featIds.Any(BoonOfFortitudeFeatIds.Contains) ? BoonOfFortitudeHitPoints : 0;
+    }
 
     public static int PerLevel(string raceId, string? subraceId, string? subclassId, IEnumerable<string> featIds)
     {

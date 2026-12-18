@@ -41,7 +41,7 @@ section for the area you are changing. Ability keys, language ids and proficienc
   ids.
 - Whether a proficiency is a skill is `Skill.IsSkill`, never a comparison with its `Type`
   string: comparing with `"Skill"` against the data's `"skill"` locked half-elves out.
-- Per-level hit point bonuses (Dwarven Toughness, Draconic Resilience, Tough) are found by id in
+- Hit point bonuses (per level: Dwarven Toughness, Draconic Resilience, Tough; once: Boon of Fortitude) are found by id in
   `HitPointBonuses`; `SeedDataIntegrityTests` fails when the data has one that list doesn't name.
 - Check and initiative bonuses (Jack of All Trades, Remarkable Athlete, Alert) are found by id in
   `CheckBonuses`; `SeedDataIntegrityTests` fails when the data has one that list doesn't name.

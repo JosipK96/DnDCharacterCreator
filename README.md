@@ -70,7 +70,7 @@ dotnet test --project tests/CharacterCreatorApp.Domain.UnitTests
 ```
 
 Each project under `tests/` runs the same way. The integration test projects need a running
-Docker daemon. Which test class covers what is in [tests/CLAUDE.md](tests/CLAUDE.md), and the
+Docker daemon. Which test class covers what is in [docs/test-map.md](docs/test-map.md), and the
 wizard's browser tests are in [docs/development.md](docs/development.md#tests).
 
 ## Contributing

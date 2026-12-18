@@ -52,7 +52,7 @@ solutions are passed with `--project`/`--solution`, and xunit's `--filter-class`
 | `CharacterCreatorApp.Client.UnitTests` | no — bUnit renders the wizard's steps in memory |
 | `CharacterCreatorApp.Client.IntegrationTests` | **yes**, and Chromium, which the tests install on their first run |
 
-Which test classes cover which area, and which of them need Docker, is in `tests/CLAUDE.md`.
+Which test classes cover which area, and which of them need Docker, is in `docs/test-map.md`.
 
 If the integration tests fail with `DockerUnavailableException`, start Docker
 Desktop and wait for the daemon rather than assuming the tests are broken.

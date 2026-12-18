@@ -149,6 +149,23 @@ public class CharacterStatsCalculatorTests
         stats.MaxHitPoints.Should().Be(expectedHitPoints);
     }
 
+    [Theory]
+    [InlineData(new string[0], 28)]
+    [InlineData(new[] { "boon_of_fortitude" }, 68)]
+    [InlineData(new[] { "boon_of_fortitude", "tough_2024" }, 74)]
+    public void Calculate_WithBoonOfFortitude_AddsFortyHitPointsOnceWhateverTheLevel(string[] featIds, int expectedHitPoints)
+    {
+        // Arrange - level 3, d10 and CON 14 (+2) is 28 on its own; the boon adds 40 once, not per
+        // level, and Tough's 2 a level (6 here) stacks with it
+        var input = Input(level: 3, hitDie: "1d10", raceId: "human_2024", feats: featIds);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.MaxHitPoints.Should().Be(expectedHitPoints);
+    }
+
     [Fact]
     public void Calculate_WithAPunishingConstitution_StillGivesAtLeastOneHitPointPerLevel()
     {

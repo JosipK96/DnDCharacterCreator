@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 
 using CharacterCreatorApp.Domain.Common;
+using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Races;
 using CharacterCreatorApp.Domain.ValueObjects;
@@ -467,6 +468,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
                 ClassId = null;
                 SubclassId = null;
                 SelectedClassProficiencyIds = [];
+                SelectedLanguageIds = [];
                 SelectedSpellIds = [];
                 ToolPicks = [];
                 HitDieResults = [];
@@ -522,7 +524,8 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             if (Level != level)
             {
                 // How many improvements, spells and Fighting Styles the character may take depends
-                // on level, and a feat's prerequisites may name one
+                // on level, and a feat's prerequisites may name one. The languages stay: few classes
+                // have a pick that comes with a level, and finalize checks their count
                 ClearImprovements();
                 SelectedSpellIds = [];
                 ClearFightingStyles();
@@ -548,9 +551,10 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
 
             if (ClassId != classId)
             {
-                // Proficiency options, spell lists, improvement levels, the class features feats
-                // ask for and the hit die are all class-specific
+                // Proficiency options, language picks, spell lists, improvement levels, the class
+                // features feats ask for and the hit die are all class-specific
                 SelectedClassProficiencyIds = [];
+                SelectedLanguageIds = [];
                 ToolPicks = [];
                 SelectedSpellIds = [];
                 HitDieResults = [];
@@ -684,6 +688,19 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         public void SetRaceSkills(List<string> proficiencyIds)
         {
             SelectedRaceSkillIds = proficiencyIds;
+        }
+
+        /// <summary>
+        /// How many languages the player picks in all: the race's and subrace's, the background's
+        /// and the class's by the draft's level. What is not chosen yet counts nothing.
+        /// </summary>
+        public int LanguageChoicesOwed(Race? race, Background? background, Class? @class)
+        {
+            var subrace = race?.Subraces.FirstOrDefault(s => s.Id == SubraceId);
+
+            return (race?.LanguageChoiceCountWith(subrace) ?? 0)
+                + (background?.LanguageChoiceCount ?? 0)
+                + (Level is { } level ? @class?.LanguageChoiceCountAt(level) ?? 0 : 0);
         }
 
         public void SetLanguages(List<string> languageIds)
@@ -821,6 +838,24 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
                 && !ChoicesNeeded.Contains(DraftChoice.Spells))
             {
                 ChoicesNeeded = [.. ChoicesNeeded, DraftChoice.Spells];
+            }
+        }
+
+        /// <summary>
+        /// Marks the Languages step of an edit whose build holds another number of picks than it
+        /// owes: a ranger or 2024 rogue made before the class's own were asked for. Finalize
+        /// refuses the draft without them, and a level-up would otherwise skip the step.
+        /// </summary>
+        public void AskForMissingLanguages(Race race, Background background, Class @class)
+        {
+            ArgumentNullException.ThrowIfNull(race);
+            ArgumentNullException.ThrowIfNull(background);
+            ArgumentNullException.ThrowIfNull(@class);
+
+            if (SelectedLanguageIds.Count != LanguageChoicesOwed(race, background, @class)
+                && !ChoicesNeeded.Contains(DraftChoice.Languages))
+            {
+                ChoicesNeeded = [.. ChoicesNeeded, DraftChoice.Languages];
             }
         }
 

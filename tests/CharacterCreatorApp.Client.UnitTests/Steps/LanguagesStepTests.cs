@@ -13,8 +13,8 @@ using static CharacterCreatorApp.Client.UnitTests.Fixtures.TestData;
 namespace CharacterCreatorApp.Client.UnitTests.Steps;
 
 /// <summary>
-/// The languages step: it asks for as many as the API counts (the race's, the subrace's and the
-/// background's together), leaves out the languages the API says are known, and saves the picks.
+/// The languages step: it asks for as many as the API counts (the race's, the subrace's, the
+/// background's and the class's together), leaves out the languages the API says are known, and saves the picks.
 /// </summary>
 public class LanguagesStepTests : WizardStepTestBase
 {
@@ -141,6 +141,49 @@ public class LanguagesStepTests : WizardStepTestBase
         // Assert
         Row(cut, "Giant").GetAttribute("aria-pressed").Should().Be("true");
         Row(cut, "Dwarvish").GetAttribute("aria-pressed").Should().Be("false");
+        Button(cut, "Next: Ability Scores").HasAttribute("disabled").Should().BeFalse();
+    }
+
+    [Fact]
+    public void Render_ALevelUpWithANewPick_KeepsTheEarlierOnesAndWaitsForTheNewOne()
+    {
+        // Arrange - a 2014 ranger reaching 6 picks one language beside the two it has
+        ArrangeLoad(new CharacterDraftDetailsApiResponse
+        {
+            Id = DraftId, Edition = "2014", RaceId = "elf", ClassId = "ranger", Level = 6, SelectedLanguageIds = ["giant", "dwarvish"],
+        }, languages: 3);
+        Api.Put(DraftPath("languages"));
+        var nexts = 0;
+
+        // Act
+        var cut = RenderStep(() => nexts++);
+
+        // Assert
+        Row(cut, "Giant").GetAttribute("aria-pressed").Should().Be("true");
+        Row(cut, "Dwarvish").GetAttribute("aria-pressed").Should().Be("true");
+        Button(cut, "Next: Ability Scores").HasAttribute("disabled").Should().BeTrue();
+
+        Row(cut, "Abyssal").Click();
+        Button(cut, "Next: Ability Scores").Click();
+        cut.WaitForAssertion(() => nexts.Should().Be(1));
+        Api.BodyOf<ChooseLanguagesApiRequest>(SaveRoute("languages")).LanguageIds.Should().BeEquivalentTo(["giant", "dwarvish", "abyssal"]);
+    }
+
+    [Fact]
+    public void Render_WithMorePicksThanTheLevelNowGives_WaitsUntilOneIsTakenBack()
+    {
+        // Arrange - an edit lowered the level below the one the class's pick came at
+        ArrangeLoad(new CharacterDraftDetailsApiResponse
+        {
+            Id = DraftId, Edition = "2014", RaceId = "elf", ClassId = "ranger", Level = 5, SelectedLanguageIds = ["giant", "dwarvish"],
+        }, languages: 1);
+        var cut = RenderStep();
+        Button(cut, "Next: Ability Scores").HasAttribute("disabled").Should().BeTrue();
+
+        // Act
+        Row(cut, "Giant").Click();
+
+        // Assert
         Button(cut, "Next: Ability Scores").HasAttribute("disabled").Should().BeFalse();
     }
 

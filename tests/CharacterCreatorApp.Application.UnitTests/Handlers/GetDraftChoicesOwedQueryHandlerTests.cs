@@ -107,6 +107,25 @@ public class GetDraftChoicesOwedQueryHandlerTests : IDisposable
     }
 
     [Theory]
+    [InlineData(1, 3)]
+    [InlineData(6, 4)]
+    [InlineData(14, 5)]
+    public async Task Handle_ForA2014RangerAcolyte_AddsTheClassesLanguagesByItsLevel(int level, int languages)
+    {
+        // Arrange - an acolyte's two, and a ranger's one at 1, 6 and 14
+        ArrangeDraft(level: level, classId: "ranger", backgroundId: "acolyte");
+        ArrangeClass("ranger", "1d10", languageLevels: [1, 6, 14]);
+        ArrangeBackground(new Background { Id = "acolyte", Name = "Acolyte", Edition = RulesEdition.Edition2014, Languages = ["any", "any"] });
+        _languageRepositoryMock.Setup(r => r.GetChoosableAsync(RulesEdition.Edition2014, _cts.Token)).ReturnsAsync(Choosable);
+
+        // Act
+        var result = await _sut.Handle(new GetDraftChoicesOwedQuery(_draftId), _cts.Token);
+
+        // Assert
+        result.Value.Languages.Should().Be(languages);
+    }
+
+    [Theory]
     [InlineData("1d6", 6, 4)]
     [InlineData("1d12", 12, 7)]
     public async Task Handle_ForAClass_ReturnsItsHitDieAndItsFixedValue(string hitDie, int size, int fixedValue)
@@ -246,6 +265,10 @@ public class GetDraftChoicesOwedQueryHandlerTests : IDisposable
         _raceRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(race.Id, _cts.Token)).ReturnsAsync(race);
 
     private void ArrangeClass(string classId, string hitDie, params int[] asiLevels) =>
+        ArrangeClass(classId, hitDie, languageLevels: [], asiLevels);
+
+    // A language to pick at each of languageLevels
+    private void ArrangeClass(string classId, string hitDie, List<int> languageLevels, params int[] asiLevels) =>
         _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(classId, _cts.Token)).ReturnsAsync(new Class
         {
             Id = classId,
@@ -253,6 +276,7 @@ public class GetDraftChoicesOwedQueryHandlerTests : IDisposable
             Edition = RulesEdition.Edition2014,
             HitDie = hitDie,
             AsiLevels = [.. asiLevels],
+            LanguageGrants = languageLevels.ConvertAll(level => new ClassLanguageGrant { Level = level, ChoiceCount = 1 }),
         });
 
     private void ArrangeBackground(Background background) =>

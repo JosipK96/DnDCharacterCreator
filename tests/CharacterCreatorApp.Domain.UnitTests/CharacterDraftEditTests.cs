@@ -1,3 +1,4 @@
+using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Characters;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Races;
@@ -100,6 +101,70 @@ public class CharacterDraftEditTests
 
         // Assert
         edit.ChoicesNeeded.Should().BeEmpty();
+    }
+
+    // Saved before the class's languages were asked for, with only the background's two picks: a
+    // 2014 ranger past level 1, a 2024 rogue, and a 2024 ranger past level 2. The grants are
+    // (level, picks), as Classes.json has them
+    public static TheoryData<int, int[][]> ClassesWithPicksNeverMade => new()
+    {
+        { 4, [[1, 1], [6, 1], [14, 1]] },
+        { 3, [[1, 1]] },
+        { 4, [[2, 2]] },
+    };
+
+    [Theory]
+    [MemberData(nameof(ClassesWithPicksNeverMade))]
+    public void LevelUp_ACharacterSavedWithoutItsClassesLanguages_AsksForThemThoughTheLevelBringsNone(int level, int[][] grants)
+    {
+        // Arrange
+        var edit = EditOfAnAcolyte(level, ["elvish-phb", "dwarvish-phb"]);
+        var @class = ClericGiving(grants);
+
+        // Act
+        edit.AskForMissingLanguages(HalfElf(), Acolyte(), @class);
+        edit.AskForMissingLanguages(HalfElf(), Acolyte(), @class);
+        var markedInTheEdit = edit.ChoicesNeeded.ToList();
+        edit.LevelUp(@class, Life(), StandardArray());
+
+        // Assert
+        markedInTheEdit.Should().Equal(DraftChoice.Languages);
+        @class.ChoicesGainedAt(level + 1, Life(), StandardArray()).Should().BeEmpty("this level alone has no pick");
+        edit.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Languages);
+    }
+
+    [Theory]
+    [InlineData(1, new[] { "elvish-phb", "dwarvish-phb" })]
+    [InlineData(4, new[] { "elvish-phb", "dwarvish-phb", "giant-phb", "orc-phb" })]
+    public void AskForMissingLanguages_WithEveryPickMade_MarksNothing(int level, string[] picks)
+    {
+        // Arrange - two for the background, and the class's two from level 2
+        var edit = EditOfAnAcolyte(level, picks);
+
+        // Act
+        edit.AskForMissingLanguages(HalfElf(), Acolyte(), ClericGiving([[2, 2]]));
+
+        // Assert
+        edit.ChoicesNeeded.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void LanguageChoicesOwed_AddsTheRacesSubracesBackgroundsAndClassesByTheLevel()
+    {
+        // Arrange - a race's one, a subrace's one, a background's two and a class's two from level 2
+        var race = HalfElf();
+        race.LanguageChoiceCount = 1;
+        race.Subraces = [new Subrace { Id = "high", Name = "High", RaceId = race.Id, LanguageChoiceCount = 1 }];
+        var draft = CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
+        draft.SetRace(race.Id, "high");
+
+        // Act & Assert - nothing for what is not chosen yet, the level included
+        draft.LanguageChoicesOwed(null, null, null).Should().Be(0);
+        draft.LanguageChoicesOwed(race, Acolyte(), ClericGiving([[2, 2]])).Should().Be(4);
+        draft.SetNameAndLevel("Aldo", 1);
+        draft.LanguageChoicesOwed(race, Acolyte(), ClericGiving([[2, 2]])).Should().Be(4);
+        draft.SetNameAndLevel("Aldo", 2);
+        draft.LanguageChoicesOwed(race, Acolyte(), ClericGiving([[2, 2]])).Should().Be(6);
     }
 
     [Fact]
@@ -616,6 +681,33 @@ public class CharacterDraftEditTests
     };
 
     private static Subclass Life() => new() { Id = "cleric_life", Name = "Life Domain", ClassId = "cleric" };
+
+    // The cleric above, with language picks at these (level, count) pairs
+    private static Class ClericGiving(int[][] languageGrants)
+    {
+        var cleric = Cleric();
+        cleric.LanguageGrants = [.. languageGrants.Select(g => new ClassLanguageGrant { Level = g[0], ChoiceCount = g[1] })];
+        return cleric;
+    }
+
+    private static Race HalfElf() => new() { Id = "half_elf", Name = "Half-Elf", Edition = RulesEdition.Edition2014, Size = "Medium" };
+
+    private static Background Acolyte() =>
+        new() { Id = "acolyte", Name = "Acolyte", Edition = RulesEdition.Edition2014, Languages = ["any", "any"] };
+
+    private static CharacterDraft EditOfAnAcolyte(int level, string[] languageIds)
+    {
+        var build = CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
+        build.ChooseEdition(RulesEdition.Edition2014);
+        build.SetNameAndLevel("Brother Aldo", level);
+        build.SetRace("half_elf");
+        build.SetClass("cleric", "cleric_life");
+        build.SetBackground("acolyte");
+        build.SetBaseAbilityScores(StandardArray(), AbilityScoreMethod.StandardArray);
+        build.SetLanguages([.. languageIds]);
+        build.MarkAsCompleted(CharacterId);
+        return CharacterDraft.StartEdit(build, FakeTimeProvider);
+    }
 
     private static Dictionary<string, int> StandardArray() =>
         new() { ["STR"] = 15, ["DEX"] = 14, ["CON"] = 13, ["INT"] = 12, ["WIS"] = 10, ["CHA"] = 8 };

@@ -25,10 +25,10 @@ public sealed class DraftChoicesOwedReadModel
     /// <summary>The feat the background gives: the one picked, where it allows a pick, else its own (Background.FeatIdWith).</summary>
     public string? BackgroundFeatId { get; init; }
 
-    /// <summary>The languages the player picks for the race, subrace and background together.</summary>
+    /// <summary>The languages the player picks for the race, subrace, background and class together: CharacterDraft.LanguageChoicesOwed.</summary>
     public int Languages { get; init; }
 
-    /// <summary>The languages the race and background give already, by id, as ChooseLanguages matches them.</summary>
+    /// <summary>The choosable languages the race, background and class give already, by id, as ChooseLanguages matches them.</summary>
     public List<string> KnownLanguageIds { get; init; } = [];
 
     /// <summary>The class's hit die size (10 for a d10), 0 without a class.</summary>

@@ -196,6 +196,30 @@ public sealed class ClassImporterTests : IDisposable
     }
 
     [Fact]
+    public async Task Import_FeaturesThatGiveLanguages_AreReadFromTheirTextWithTheirLevels()
+    {
+        // Arrange - a class language with a pick at 1, two more picks at 2, and a feature with none
+        var @class = Class("Testclass");
+        @class["classFeatures"]!.AsArray().Add("Secret Talk|Testclass||1");
+        @class["classFeatures"]!.AsArray().Add("Traveller|Testclass||2");
+        @class["classFeatures"]!.AsArray().Add("Plain Feature|Testclass||2");
+        var secret = Feature("Secret Talk", "Testclass", 1);
+        secret["entries"] = Node("""["You know Thieves' Cant and one other language of your choice."]""");
+        var traveller = Feature("Traveller", "Testclass", 2);
+        traveller["entries"] = Node("""["You know two languages of your choice."]""");
+
+        // Act
+        var row = (await ImportAsync(File([@class], features: [secret, traveller, Feature("Plain Feature", "Testclass", 2)]))).Classes.Single();
+
+        // Assert
+        row.LanguageGrants.Should().BeEquivalentTo(
+            [
+                new { Level = 1, Languages = new[] { "Thieves' Cant" }, ChoiceCount = 1 },
+                new { Level = 2, Languages = System.Array.Empty<string>(), ChoiceCount = 2 },
+            ]);
+    }
+
+    [Fact]
     public async Task Import_AFeature_IsDescribedByItsSrdTextOrItsBookReference()
     {
         // Arrange

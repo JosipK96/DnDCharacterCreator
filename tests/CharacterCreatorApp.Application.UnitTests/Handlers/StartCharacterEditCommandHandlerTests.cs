@@ -2,6 +2,7 @@ using CharacterCreatorApp.Application.Common.Interfaces;
 using CharacterCreatorApp.Application.Features.CharacterManagement.EditCharacter;
 using CharacterCreatorApp.Application.Persistence;
 using CharacterCreatorApp.Application.ReadModels.Backgrounds;
+using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Characters;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Races;
@@ -49,6 +50,8 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
             .Returns(Task.CompletedTask);
 
         _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(Elf());
+        _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(Wizard());
+        _backgroundRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("sage", _cts.Token)).ReturnsAsync(Sage());
 
         _sut = new StartCharacterEditCommandHandler(
             _characterRepositoryMock.Object,
@@ -99,6 +102,47 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
         // Assert
         result.IsSuccess.Should().BeTrue();
         _created!.ChoicesNeeded.Should().Equal(DraftChoice.Spells);
+    }
+
+    [Fact]
+    public async Task Handle_WithABuildThatNeverPickedItsClassesLanguage_MarksTheLanguagesStep()
+    {
+        // Arrange - a character made before the class asked for it
+        _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(Build());
+        _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(
+            Wizard(new ClassLanguageGrant { Level = 1, ChoiceCount = 1 }));
+
+        // Act
+        var result = await _sut.Handle(new StartCharacterEditCommand(_character.Id), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _created!.ChoicesNeeded.Should().Equal(DraftChoice.Languages);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Handle_WithABuildWhoseClassOrBackgroundIsGone_OpensItWithNothingMarked(bool classIsGone)
+    {
+        // Arrange - what it owes can't be counted; finalize reports the one that is gone
+        _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(Build());
+
+        if (classIsGone)
+        {
+            _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync((Class?)null);
+        }
+        else
+        {
+            _backgroundRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("sage", _cts.Token)).ReturnsAsync((Background?)null);
+        }
+
+        // Act
+        var result = await _sut.Handle(new StartCharacterEditCommand(_character.Id), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _created!.ChoicesNeeded.Should().BeEmpty();
     }
 
     [Fact]
@@ -248,6 +292,18 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
         Size = "Medium",
         Subraces = [new Subrace { Id = "elf_high", RaceId = "elf", Name = "High Elf", Source = "PHB", SpellcastingAbilityOptions = abilityOptions ?? [] }],
     };
+
+    private static Class Wizard(params ClassLanguageGrant[] languages) => new()
+    {
+        Id = "wizard",
+        Name = "Wizard",
+        Edition = RulesEdition.Edition2014,
+        Source = "PHB",
+        HitDie = "1d6",
+        LanguageGrants = [.. languages],
+    };
+
+    private static Background Sage() => new() { Id = "sage", Name = "Sage", Edition = RulesEdition.Edition2014, Source = "PHB" };
 
     // The completed draft Mirabel was made from
     private CharacterDraft Build()

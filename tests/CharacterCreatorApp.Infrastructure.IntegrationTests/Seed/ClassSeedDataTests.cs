@@ -1,4 +1,5 @@
 using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Languages;
 using CharacterCreatorApp.Domain.ValueObjects;
 using CharacterCreatorApp.Infrastructure.Persistence.Seed;
 using CharacterCreatorApp.Infrastructure.Persistence.Seed.Rows;
@@ -464,6 +465,38 @@ public class ClassSeedDataTests
         given.Should().OnlyContain(id => spellIds.Contains(id));
     }
 
+    [Fact]
+    public async Task Classes_OnlyTheBooksOnesGiveLanguagesAtTheirLevels()
+    {
+        // Act - Druidic, Thieves' Cant, a 2014 ranger's favored enemies and a 2024 one's Deft Explorer
+        var classes = await ReadAsync<ClassSeedRow>("Classes.json");
+
+        // Assert - no other class, in either edition, gives one
+        classes.Where(c => c.LanguageGrants.Count > 0)
+            .ToDictionary(c => c.Id, c => c.LanguageGrants.Select(g => (g.Level, string.Join(", ", g.Languages), g.ChoiceCount)).ToList())
+            .Should().BeEquivalentTo(new Dictionary<string, List<(int, string, int)>>
+            {
+                ["druid"] = [(1, "Druidic", 0)],
+                ["druid-2024"] = [(1, "Druidic", 0)],
+                ["ranger"] = [(1, string.Empty, 1), (6, string.Empty, 1), (14, string.Empty, 1)],
+                ["ranger-2024"] = [(2, string.Empty, 2)],
+                ["rogue"] = [(1, "Thieves' Cant", 0)],
+                ["rogue-2024"] = [(1, "Thieves' Cant", 1)],
+            });
+    }
+
+    [Fact]
+    public async Task Classes_EveryLanguageTheyNameIsInTheirEditionsHandbook()
+    {
+        // Act
+        var languages = (await ReadAsync<LanguageRow>("Languages.json")).Select(l => (l.Source, l.Name)).ToHashSet();
+        var classes = await ReadAsync<ClassSeedRow>("Classes.json");
+        var named = classes.SelectMany(c => c.LanguageGrants.SelectMany(g => g.Languages).Select(name => (Language.SourceFor(c.Edition), name)));
+
+        // Assert - LanguageResolver finds a class's language by its name there, and drops one it doesn't know
+        named.Should().OnlyContain(l => languages.Contains(l));
+    }
+
     [Theory]
     // Unarmored Defense: a barbarian may use a shield, a monk may not
     [InlineData("barbarian", 10, "CON", true)]
@@ -538,6 +571,8 @@ public class ClassSeedDataTests
         // Assert
         bard.ToolChoices.Should().ContainSingle().Which.Options.Should().Contain(["lute", "lyre", "bagpipes"]).And.NotContain("dice_set");
     }
+
+    private sealed record LanguageRow(string Name, string Source);
 
     private static bool Readable(string hitDie) => HitDieNotation.TryParse(hitDie, out _);
 

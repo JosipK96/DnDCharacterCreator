@@ -107,11 +107,12 @@ public static class DraftCompletenessChecker
             return CharacterErrors.BackgroundAbilityIncreasesIncomplete(background.Name);
         }
 
-        var requiredLanguages = race.LanguageChoiceCountWith(subrace) + background.LanguageChoiceCount;
+        var requiredLanguages = draft.LanguageChoicesOwed(race, background, @class);
 
         if (draft.SelectedLanguageIds.Count != requiredLanguages)
         {
-            return CharacterErrors.LanguageChoicesIncomplete(race.Name, background.Name, requiredLanguages, draft.SelectedLanguageIds.Count);
+            return CharacterErrors.LanguageChoicesIncomplete(
+                level, race.Name, @class.Name, background.Name, requiredLanguages, draft.SelectedLanguageIds.Count);
         }
 
         // A dwarf's artisan's tools, a Criminal's gaming set, a bard's instruments

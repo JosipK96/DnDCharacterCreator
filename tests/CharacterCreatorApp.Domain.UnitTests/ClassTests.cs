@@ -664,6 +664,68 @@ public class ClassTests
         paladin.AlwaysPreparedSourceNameOf("bless", 3, devotion).Should().Be("Devotion");
     }
 
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    [InlineData(6, true)]
+    [InlineData(7, false)]
+    public void ChoicesGainedAt_AClassWithLanguagesToPick_AsksForThemOnlyAtTheirLevels(int level, bool asksForLanguages)
+    {
+        // Arrange - a language the class names at 3 is no pick
+        var ranger = Class("ranger");
+        ranger.SubclassLevel = 20;
+        ranger.LanguageGrants =
+        [
+            new ClassLanguageGrant { Level = 2, ChoiceCount = 2 },
+            new ClassLanguageGrant { Level = 3, Languages = ["Druidic"] },
+            new ClassLanguageGrant { Level = 6, ChoiceCount = 1 },
+        ];
+
+        // Act
+        var choices = ranger.ChoicesGainedAt(level, subclass: null, NoScores);
+
+        // Assert
+        choices.Should().Equal(asksForLanguages ? [DraftChoice.Languages] : []);
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(5, 1)]
+    [InlineData(6, 2)]
+    [InlineData(13, 2)]
+    [InlineData(14, 3)]
+    [InlineData(20, 3)]
+    public void LanguageChoiceCountAt_A2014Ranger_AddsOneAtSixAndAtFourteen(int level, int expected)
+    {
+        // Arrange
+        var ranger = Class("ranger");
+        ranger.LanguageGrants =
+        [
+            new ClassLanguageGrant { Level = 1, ChoiceCount = 1 },
+            new ClassLanguageGrant { Level = 6, ChoiceCount = 1 },
+            new ClassLanguageGrant { Level = 14, ChoiceCount = 1 },
+        ];
+
+        // Act & Assert
+        ranger.LanguageChoiceCountAt(level).Should().Be(expected);
+    }
+
+    [Fact]
+    public void NamedLanguagesAt_ByTheCharactersLevel_AreTheOnesGivenByThen()
+    {
+        // Arrange
+        var rogue = Class("rogue");
+        rogue.LanguageGrants =
+        [
+            new ClassLanguageGrant { Level = 1, Languages = ["Thieves' Cant"], ChoiceCount = 1 },
+            new ClassLanguageGrant { Level = 3, Languages = ["Druidic"] },
+        ];
+
+        // Act & Assert
+        rogue.NamedLanguagesAt(2).Should().Equal("Thieves' Cant");
+        rogue.NamedLanguagesAt(3).Should().Equal("Thieves' Cant", "Druidic");
+    }
+
     [Fact]
     public void ChoicesGainedAt_ASubclassAlreadyChosen_LooksOnlyAtThatSubclass()
     {

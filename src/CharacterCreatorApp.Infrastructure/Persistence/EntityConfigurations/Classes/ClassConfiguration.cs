@@ -38,6 +38,9 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.EntityConfigurations.Cl
             builder.Property(c => c.AlwaysPreparedSpells)
                 .HasJsonConversion();
 
+            builder.Property(c => c.LanguageGrants)
+                .HasJsonConversion();
+
             builder.OwnsOne(c => c.UnarmoredArmorClass).ToJson();
 
             builder.HasIndex(c => c.Edition);

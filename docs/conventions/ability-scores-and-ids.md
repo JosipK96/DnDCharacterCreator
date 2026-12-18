@@ -66,7 +66,7 @@ tiefling's) is written canonical by the generator.
 
 Languages arrive in three shapes too:
 
-- Race languages are **display names**: `"Common"`, `"Dwarvish"`.
+- Race and class languages are **display names**: `"Common"`, `"Dwarvish"`, `"Thieves' Cant"`.
 - Background languages contain the literal placeholder `"any"`, meaning the player chooses. `Background.LanguageChoiceCount` counts them and
   `Background.NamedLanguages` is the rest; nothing else counts the literal.
 - A draft's `SelectedLanguageIds` holds **language ids of its edition**: `"common-phb"` for a 2014
@@ -80,9 +80,9 @@ source-suffixed because the seed data carries seven different `Common` entries.
 
 What a player may pick comes from `ILanguageRepository.GetChoosableAsync(edition)`
 (`Language.ChoosableTypes`): for 2014, PHB languages without the secret ones (Druidic, Thieves'
-Cant), which a class feature grants; for 2024, only the 2024 book's standard languages, the rare
+Cant), which a class feature grants (`Class.LanguageGrants`); for 2024, only the 2024 book's standard languages, the rare
 ones coming from features. The language list the wizard shows and the check `ChooseLanguages`
-makes both use it. A pick the race or background already gives is refused with
+makes both use it. A pick the race, background or class already gives is refused with
 `CharacterDraft.LanguagesAlreadyKnown`, since the character would otherwise end up a language
 short.
 

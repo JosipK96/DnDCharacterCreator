@@ -64,7 +64,7 @@ public static class CharacterStatsCalculator
             MaxHitPoints: GetMaxHitPoints(input, GetModifier(scores, AbilityScore.CON.Id)),
             ArmorClass: GetArmorClass(input.UnarmoredArmorClasses, abilities, dexterityModifier),
             Initiative: dexterityModifier + CheckBonuses.ForInitiative(proficiencyBonus, input.FeatureIds, input.FeatIds),
-            Speed: input.Speed,
+            Speed: input.Speed + SpeedBonuses.For(input.Level, input.FeatureIds, input.FeatIds),
             HitDice: $"{input.Level}{NormalizeHitDie(input.HitDie)}",
             PassivePerception: 10 + perception.Modifier,
             Abilities: abilities,

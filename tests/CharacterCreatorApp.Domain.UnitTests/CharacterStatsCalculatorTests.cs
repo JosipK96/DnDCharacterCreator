@@ -723,6 +723,86 @@ public class CharacterStatsCalculatorTests
         stats.Skills.Single(s => s.SkillId == Skill.Athletics.Id).Modifier.Should().Be(0);
     }
 
+    [Theory]
+    [InlineData(1, 30)]
+    [InlineData(2, 40)]
+    [InlineData(5, 40)]
+    [InlineData(6, 45)]
+    [InlineData(10, 50)]
+    [InlineData(14, 55)]
+    [InlineData(18, 60)]
+    public void Calculate_WithUnarmoredMovement_AddsTheMonkTablesFeetForTheLevel(int level, int expectedSpeed)
+    {
+        // Arrange - the race's 30 feet
+        var input = Input(level: level, features: [SpeedBonuses.UnarmoredMovementFeatureIds[0]]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Speed.Should().Be(expectedSpeed);
+    }
+
+    [Fact]
+    public void Calculate_With2024UnarmoredMovementAtLevel6_AddsFifteenFeet()
+    {
+        // Arrange
+        var input = Input(level: 6, features: [SpeedBonuses.UnarmoredMovementFeatureIds[1]]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Speed.Should().Be(45);
+    }
+
+    [Theory]
+    [InlineData("barbarian-5-fast-movement")]
+    [InlineData("barbarian-2024-5-fast-movement")]
+    [InlineData("ranger-2024-6-roving")]
+    [InlineData("scout-9-superior-mobility")]
+    public void Calculate_WithATenFootFeature_AddsTenFeet(string featureId)
+    {
+        // Arrange
+        var input = Input(level: 9, features: [featureId]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Speed.Should().Be(40);
+    }
+
+    [Theory]
+    [InlineData("mobile", 40)]
+    [InlineData("speedy", 40)]
+    [InlineData("squat_nimbleness", 35)]
+    [InlineData("boon_of_speed", 60)]
+    public void Calculate_WithASpeedFeat_AddsItsFeet(string featId, int expectedSpeed)
+    {
+        // Arrange
+        var input = Input(feats: [featId]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Speed.Should().Be(expectedSpeed);
+    }
+
+    [Fact]
+    public void Calculate_WithAMonkAndAFeat_AddsBoth()
+    {
+        // Arrange - level 6 monk: +15, Mobile: +10
+        var input = Input(level: 6, features: [SpeedBonuses.UnarmoredMovementFeatureIds[0]], feats: ["mobile"]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Speed.Should().Be(55);
+    }
+
     private static int GetBonus(int level) => CharacterStatsCalculator.GetProficiencyBonus(level);
 
     private static Dictionary<string, int> Flat(int dexterity = 10) => Scores(strength: 10, dexterity: dexterity, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10);

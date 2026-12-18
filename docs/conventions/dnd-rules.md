@@ -211,6 +211,12 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   2014, the proficiency bonus in 2024). Initiative is a Dexterity check, so the first two count there;
   the two features don't stack, the better applies. The features come from `CharacterStatsInput.FeatureIds`
   (the class's and subclass's up to the level), set in `For`.
+- What a class feature or feat adds to speed is in `Domain/Services/SpeedBonuses`, by id, on top of
+  the race's with its subrace's change: Unarmored Movement (+10 feet from level 2, +15 from 6, +20
+  from 10, +25 from 14, +30 from 18; the data only says "as shown in the Monk table", so the steps
+  are in `SpeedBonuses`), Fast Movement, Roving and the Scout's Superior Mobility (+10), and the feats
+  Mobile and Speedy (+10), Squat Nimbleness (+5) and Boon of Speed (+30). The no-armour and
+  no-heavy-armour conditions hold, as the sheet assumes no armour.
 
 ## Feats and the picks they bring
 

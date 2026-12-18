@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 
+using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
 using CharacterCreatorApp.Domain.DomainModels.Spells;
 using CharacterCreatorApp.Domain.ValueObjects;
@@ -308,6 +309,7 @@ internal sealed class RaceImporter(FiveEToolsSource source, EntryRenderer render
             .SelectMany(p => p.Arr("entries").Select(e => (Owner: p, Entry: e)))
             .Where(t => !replacedByEveryVersion.Contains(t.Entry.Str("name") ?? string.Empty) && !movedTraits.Contains(t.Entry.Str("name") ?? string.Empty));
         var traits = Traits(id, traitEntries);
+        var (unarmoredArmorClass, armorClassBonus) = NaturalArmor(traitEntries);
         AddGenerated(traits, id, race, OtherSpeeds(race["speed"]), "Speeds");
         AddGenerated(traits, id, race, CreatureType(race), "Creature Type");
 
@@ -367,8 +369,27 @@ internal sealed class RaceImporter(FiveEToolsSource source, EntryRenderer render
             SpellChoice = spellChoice,
             SpellcastingAbility = SpellcastingAbility(parts.Select(p => p["additionalSpells"])),
             SpellcastingAbilityOptions = spells.Count > 0 || spellChoice != null ? SpellcastingAbilityOptions(parts.Select(p => p["additionalSpells"])) : [],
+            UnarmoredArmorClass = unarmoredArmorClass,
+            ArmorClassBonus = armorClassBonus,
             Subraces = children,
         };
+    }
+
+    // The armour class a race's traits give, read from the book's own text (a non-SRD race's is not
+    // kept in the seed data): its natural armour, and a bonus on top such as a warforged's +1
+    private (UnarmoredArmorClass? ArmorClass, int Bonus) NaturalArmor(IEnumerable<(JsonObject Owner, JsonNode? Entry)> traitEntries)
+    {
+        UnarmoredArmorClass? armorClass = null;
+        var bonus = 0;
+
+        foreach (var entry in traitEntries.Select(t => t.Entry).OfType<JsonObject>())
+        {
+            var text = _renderer.Render(entry["entries"]);
+            armorClass ??= UnarmoredArmorClassParser.ParseRace(text);
+            bonus += UnarmoredArmorClassParser.ParseRaceBonus(text);
+        }
+
+        return (armorClass, bonus);
     }
 
     // 5etools' "V" is a size that varies: a verdan starts Small and grows to Medium

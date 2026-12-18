@@ -204,6 +204,38 @@ public class RaceImporterTests
     }
 
     [Fact]
+    public async Task Import_ARaceWithNaturalArmorAndABonus_ReadsThemFromItsTraits()
+    {
+        // Arrange - invented wording in the shape of the books': a flat shell, and a built-in +1
+        const string Races = """
+            {
+                "race": [
+                    {"name": "Shelled", "source": "MPMM", "size": ["M"], "speed": 30, "entries": [{"name": "Natural Armor", "entries": ["Your shell provides you a base AC of 17 (your Dexterity modifier doesn't affect this number)."]}]},
+                    {"name": "Plated", "source": "ERLW", "size": ["M"], "speed": 30, "entries": [{"name": "Integrated Protection", "entries": ["You gain a +1 bonus to Armor Class."]}]},
+                    {"name": "Plain", "source": "PHB", "size": ["M"], "speed": 30, "entries": [{"name": "Stonecunning", "entries": ["Invented."]}]}
+                ]
+            }
+            """;
+        using var folder = new FiveEToolsFolder().With("races.json", Races);
+
+        // Act
+        var races = await ImportAsync(folder);
+
+        // Assert
+        var shelled = races.Single(r => r.Id == "shelled_mpmm");
+        shelled.UnarmoredArmorClass.Should().BeEquivalentTo(new { Base = 17, AddsDexterity = false, AllowsShield = true });
+        shelled.ArmorClassBonus.Should().Be(0);
+
+        var plated = races.Single(r => r.Id == "plated_erlw");
+        plated.UnarmoredArmorClass.Should().BeNull();
+        plated.ArmorClassBonus.Should().Be(1);
+
+        var plain = races.Single(r => r.Id == "plain");
+        plain.UnarmoredArmorClass.Should().BeNull();
+        plain.ArmorClassBonus.Should().Be(0);
+    }
+
+    [Fact]
     public async Task Import_ANamelessSubraceAlone_IsPartOfTheRace()
     {
         // Arrange - the half-elf's skills and extra language are in a subrace without a name

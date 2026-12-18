@@ -200,6 +200,69 @@ public class CharacterStatsCalculatorTests
         stats.Initiative.Should().Be(2);
     }
 
+    [Theory]
+    [InlineData(8)]
+    [InlineData(20)]
+    public void Calculate_WithATortlesShell_IsSeventeenWhateverTheDexterity(int dexterity)
+    {
+        // Arrange - the shell is a flat 17: the tortle's "Dexterity modifier doesn't affect this number"
+        var shell = new UnarmoredArmorClass { Base = 17, AddsDexterity = false, AllowsShield = true };
+        var input = Input(scores: Scores(dexterity: dexterity), unarmoredArmorClasses: [shell]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.ArmorClass.Should().Be(17);
+    }
+
+    [Fact]
+    public void Calculate_WithALoxodonsNaturalArmor_AddsConstitutionAndNotDexterity()
+    {
+        // Arrange - 12 + CON 16 (+3) = 15; DEX 14 (+2) is not added
+        var hide = new UnarmoredArmorClass { Base = 12, AbilityId = "CON", AddsDexterity = false, AllowsShield = true };
+        var input = Input(scores: Scores(dexterity: 14, constitution: 16), unarmoredArmorClasses: [hide]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.ArmorClass.Should().Be(15);
+    }
+
+    [Fact]
+    public void Calculate_WithALizardfolkBarbarian_UsesTheHigherOfNaturalArmorAndUnarmoredDefense()
+    {
+        // Arrange - DEX 14 (+2)
+        var scales = new UnarmoredArmorClass { Base = 13, AllowsShield = true };
+        var defense = new UnarmoredArmorClass { Base = 10, AbilityId = "CON", AllowsShield = true };
+
+        // Act
+        var lowCon = CharacterStatsCalculator.Calculate(Input(scores: Scores(dexterity: 14, constitution: 12), unarmoredArmorClasses: [scales, defense]));
+        var highCon = CharacterStatsCalculator.Calculate(Input(scores: Scores(dexterity: 14, constitution: 18), unarmoredArmorClasses: [scales, defense]));
+
+        // Assert - CON 12 (+1): 13 + 2 = 15 beats 10 + 2 + 1 = 13; CON 18 (+4): 10 + 2 + 4 = 16 beats 15
+        lowCon.ArmorClass.Should().Be(15);
+        highCon.ArmorClass.Should().Be(16);
+    }
+
+    [Fact]
+    public void Calculate_WithAWarforgedsBonus_AddsOneToWhicheverWayApplies()
+    {
+        // Arrange - DEX 14 (+2): 10 + 2 = 12; and a barbarian with CON 16 (+3): 10 + 2 + 3 = 15
+        var defense = new UnarmoredArmorClass { Base = 10, AbilityId = "CON", AllowsShield = true };
+        var plain = Input(scores: Scores(dexterity: 14), armorClassBonus: 1);
+        var barbarian = Input(scores: Scores(dexterity: 14, constitution: 16), unarmoredArmorClasses: [defense], armorClassBonus: 1);
+
+        // Act
+        var plainStats = CharacterStatsCalculator.Calculate(plain);
+        var barbarianStats = CharacterStatsCalculator.Calculate(barbarian);
+
+        // Assert
+        plainStats.ArmorClass.Should().Be(13);
+        barbarianStats.ArmorClass.Should().Be(16);
+    }
+
     [Fact]
     public void Calculate_WithoutAnUnarmoredArmorClass_IsTenPlusDexterity()
     {
@@ -819,10 +882,11 @@ public class CharacterStatsCalculatorTests
         string[]? feats = null,
         string[]? features = null,
         UnarmoredArmorClass[]? unarmoredArmorClasses = null,
+        int armorClassBonus = 0,
         SpellSlots? spellSlots = null,
         Dictionary<int, int>? hitDieResults = null,
         SpellcastingSource[]? spellcasting = null,
         AttackCantrip[]? attackCantrips = null) =>
         new(level, scores ?? Scores(), proficiencies ?? [], hitDie, hitDieResults ?? [], savingThrows ?? [], speed, raceId, subraceId, subclassId, feats ?? [], features ?? [],
-            unarmoredArmorClasses ?? [], spellSlots ?? SpellSlots.None, spellcasting ?? [], attackCantrips ?? []);
+            unarmoredArmorClasses ?? [], armorClassBonus, spellSlots ?? SpellSlots.None, spellcasting ?? [], attackCantrips ?? []);
 }

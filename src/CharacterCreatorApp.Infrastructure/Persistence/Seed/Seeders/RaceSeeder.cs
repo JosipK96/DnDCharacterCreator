@@ -45,6 +45,8 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.Seed.Seeders
             SpellChoice = row.SpellChoice,
             SpellcastingAbility = row.SpellcastingAbility,
             SpellcastingAbilityOptions = row.SpellcastingAbilityOptions,
+            UnarmoredArmorClass = row.UnarmoredArmorClass,
+            ArmorClassBonus = row.ArmorClassBonus,
             ToolChoices = row.ToolChoices,
             Subraces = row.Subraces.ConvertAll(subrace => ToSubrace(row.Id, subrace)),
         };

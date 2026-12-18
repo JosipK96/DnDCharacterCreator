@@ -1,4 +1,4 @@
-﻿using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.ValueObjects;
 
 namespace CharacterCreatorApp.Domain.Services;
@@ -62,7 +62,7 @@ public static class CharacterStatsCalculator
         return new CharacterStats(
             ProficiencyBonus: proficiencyBonus,
             MaxHitPoints: GetMaxHitPoints(input, GetModifier(scores, AbilityScore.CON.Id)),
-            ArmorClass: GetArmorClass(input.UnarmoredArmorClasses, abilities, dexterityModifier),
+            ArmorClass: GetArmorClass(input.UnarmoredArmorClasses, abilities, dexterityModifier) + input.ArmorClassBonus,
             Initiative: dexterityModifier + CheckBonuses.ForInitiative(proficiencyBonus, input.FeatureIds, input.FeatIds),
             Speed: input.Speed + SpeedBonuses.For(input.Level, input.FeatureIds, input.FeatIds),
             HitDice: $"{input.Level}{NormalizeHitDie(input.HitDie)}",
@@ -177,6 +177,7 @@ public static class CharacterStatsCalculator
     /// <summary>
     /// The best of the ways the character has to work out armour class without armour: both rule
     /// books let a character with more than one pick which, so a barbarian with CON 8 keeps 10 + DEX.
+    /// A bonus (a warforged's +1) is not another way: it is added to the best one.
     /// </summary>
     private static int GetArmorClass(
         IReadOnlyCollection<UnarmoredArmorClass> unarmoredArmorClasses, List<AbilityStat> abilities, int dexterityModifier)

@@ -184,6 +184,15 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   bard's or Noble Genies paladin's 10 + DEX + CHA. The generator reads them from the feature text, with whether a shield still
   allows it (a monk's and a Dance bard's do not), for when shields are modelled. Both handlers
   pass `Class.UnarmoredArmorClassesWith` through `CharacterStatsInput`; never check a class id.
+- A race's natural armour (`Race.UnarmoredArmorClass`) joins them in `CharacterStatsInput.For`
+  and the best one wins: a lizardfolk's, locathah's, autognome's, thri-kreen's and 2014 Plane
+  Shift goblin's `Base + DEX` (13, 12, 13, 13, 11), a loxodon's 12 + CON with no Dexterity, a
+  tortle's flat 17 (`UnarmoredArmorClass.AddsDexterity` off). A warforged's +1 (`Race.
+  ArmorClassBonus`) is no way of its own: it is added to whichever applies. The generator reads
+  both from the trait text (`UnarmoredArmorClassParser.ParseRace`, `ParseRaceBonus`), not from
+  5etools data, which only tags the trait; `RaceSeedDataTests` pins each race. A shifter's +1
+  applies only while shifted, so it is left out. A Simic hybrid's +1 (Carapace) is one of the
+  level 5 Animal Enhancement picks, which the app does not ask for, so it is left out too.
 - Hit points are the hit die's maximum at level 1, then for each later level the die's result
   the player kept (`CharacterDraft.HitDieResults`, `Character.HitDieResults`: rolled, in the app
   or with real dice, or the fixed value taken) or else the fixed value, the die's average rounded

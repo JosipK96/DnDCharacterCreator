@@ -43,6 +43,8 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.EntityConfigurations.Ra
 
             builder.OwnsOne(r => r.SpellChoice).ToJson();
 
+            builder.OwnsOne(r => r.UnarmoredArmorClass).ToJson();
+
             builder.Property(r => r.SpellcastingAbility)
                 .HasMaxLength(3);
 

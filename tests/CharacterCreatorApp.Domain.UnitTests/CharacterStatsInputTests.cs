@@ -76,6 +76,33 @@ public class CharacterStatsInputTests
     }
 
     [Fact]
+    public void For_PutsTheRacesNaturalArmorBesideTheClassesAndTakesItsBonus()
+    {
+        // Arrange - a lizardfolk warforged barbarian
+        var scales = new UnarmoredArmorClass { Base = 13, AllowsShield = true };
+        var defense = new UnarmoredArmorClass { Base = 10, AbilityId = "CON", AllowsShield = true };
+        var barbarian = Fighter();
+        barbarian.UnarmoredArmorClass = defense;
+
+        var input = Build(@class: barbarian, raceArmorClass: scales, raceArmorClassBonus: 1);
+
+        // Assert
+        input.UnarmoredArmorClasses.Should().Equal(scales, defense);
+        input.ArmorClassBonus.Should().Be(1);
+    }
+
+    [Fact]
+    public void For_WithoutNaturalArmor_TakesOnlyTheClassesAndNoBonus()
+    {
+        // Arrange
+        var input = Build();
+
+        // Assert
+        input.UnarmoredArmorClasses.Should().BeEmpty();
+        input.ArmorClassBonus.Should().Be(0);
+    }
+
+    [Fact]
     public void For_TakesTheIdsOfTheClassFeaturesTheLevelHasReached()
     {
         // Arrange - a class with a feature at level 2 and one at level 5, built at level 2
@@ -92,7 +119,8 @@ public class CharacterStatsInputTests
         input.FeatureIds.Should().Equal("bard-2-jack-of-all-trades");
     }
     private static CharacterStatsInput Build(
-        Subrace? subrace = null, IEnumerable<string>? featSavingThrows = null, Class? @class = null, IEnumerable<SpellcastingSource>? bonusSpellcasting = null, int level = 1) =>
+        Subrace? subrace = null, IEnumerable<string>? featSavingThrows = null, Class? @class = null, IEnumerable<SpellcastingSource>? bonusSpellcasting = null, int level = 1,
+        UnarmoredArmorClass? raceArmorClass = null, int raceArmorClassBonus = 0) =>
         CharacterStatsInput.For(
             level: level,
             abilityScores: new Dictionary<string, int> { ["STR"] = 15, ["CON"] = 14 },
@@ -108,6 +136,8 @@ public class CharacterStatsInputTests
                 Source = "PHB",
                 Size = "Medium",
                 Speed = 30,
+                UnarmoredArmorClass = raceArmorClass,
+                ArmorClassBonus = raceArmorClassBonus,
                 Subraces = subrace == null ? [] : [subrace]
             },
             subrace: subrace,

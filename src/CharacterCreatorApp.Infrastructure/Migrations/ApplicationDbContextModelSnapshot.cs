@@ -18,7 +18,7 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -765,6 +765,9 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                     b.PrimitiveCollection<List<string>>("AbilityChoiceOptions")
                         .IsRequired()
                         .HasColumnType("text[]");
+
+                    b.Property<int>("ArmorClassBonus")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Edition")
                         .IsRequired()
@@ -1582,6 +1585,8 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
 
                             b1.Property<string>("AbilityId");
 
+                            b1.Property<bool>("AddsDexterity");
+
                             b1.Property<bool>("AllowsShield");
 
                             b1.Property<int>("Base");
@@ -1672,6 +1677,8 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                             b1.Property<string>("SubclassId");
 
                             b1.Property<string>("AbilityId");
+
+                            b1.Property<bool>("AddsDexterity");
 
                             b1.Property<bool>("AllowsShield");
 
@@ -1906,7 +1913,33 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                                 .HasForeignKey("RaceId");
                         });
 
+                    b.OwnsOne("CharacterCreatorApp.Domain.DomainModels.Classes.UnarmoredArmorClass", "UnarmoredArmorClass", b1 =>
+                        {
+                            b1.Property<string>("RaceId");
+
+                            b1.Property<string>("AbilityId");
+
+                            b1.Property<bool>("AddsDexterity");
+
+                            b1.Property<bool>("AllowsShield");
+
+                            b1.Property<int>("Base");
+
+                            b1.HasKey("RaceId");
+
+                            b1.ToTable("Races");
+
+                            b1
+                                .ToJson("UnarmoredArmorClass")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RaceId");
+                        });
+
                     b.Navigation("SpellChoice");
+
+                    b.Navigation("UnarmoredArmorClass");
                 });
 
             modelBuilder.Entity("CharacterCreatorApp.Domain.DomainModels.Races.RaceAbilityBonus", b =>

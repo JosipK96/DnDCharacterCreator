@@ -56,6 +56,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -120,6 +122,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -184,6 +188,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -330,6 +336,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": "CHA",
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -493,6 +501,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -606,6 +616,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -676,6 +688,13 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": {
+      "Base": 13,
+      "AbilityId": null,
+      "AddsDexterity": true,
+      "AllowsShield": true
+    },
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -721,6 +740,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -846,6 +867,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -913,6 +936,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -980,6 +1005,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1047,6 +1074,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1122,6 +1151,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1197,6 +1228,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1262,6 +1295,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1318,6 +1353,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1374,6 +1411,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1416,6 +1455,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -1541,6 +1582,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1606,6 +1649,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -1642,6 +1687,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -1819,6 +1866,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -2030,6 +2079,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -2236,6 +2287,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -2470,6 +2523,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -2526,6 +2581,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [
       {
         "Count": 1,
@@ -2804,6 +2861,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [
       {
         "Count": 2,
@@ -2889,6 +2948,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -2942,6 +3003,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -3449,6 +3512,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -3571,6 +3636,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -3801,6 +3868,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -3873,6 +3942,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -3941,6 +4012,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -4011,6 +4084,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": "WIS",
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -4046,6 +4121,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -4287,6 +4364,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -4556,6 +4635,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -4590,6 +4671,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -4771,6 +4854,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -4838,6 +4923,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -4879,6 +4966,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -5165,6 +5254,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5220,6 +5311,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5275,6 +5368,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5316,6 +5411,13 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": {
+      "Base": 11,
+      "AbilityId": null,
+      "AddsDexterity": true,
+      "AllowsShield": true
+    },
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -5508,6 +5610,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5563,6 +5667,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5615,6 +5721,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5677,6 +5785,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5751,6 +5861,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5806,6 +5918,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -5847,6 +5961,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -6233,6 +6349,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -6380,6 +6498,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -6696,6 +6816,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6753,6 +6875,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6826,6 +6950,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6883,6 +7009,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6938,6 +7066,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -6995,6 +7125,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7024,6 +7156,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -7533,6 +7667,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -7770,6 +7906,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7824,6 +7962,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7878,6 +8018,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7937,6 +8079,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -7993,6 +8137,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8043,6 +8189,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8103,6 +8251,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8156,6 +8306,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8201,6 +8353,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -8363,6 +8517,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8430,6 +8586,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8494,6 +8652,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8566,6 +8726,13 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": {
+      "Base": 13,
+      "AbilityId": null,
+      "AddsDexterity": true,
+      "AllowsShield": true
+    },
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8652,6 +8819,13 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": {
+      "Base": 13,
+      "AbilityId": null,
+      "AddsDexterity": true,
+      "AllowsShield": true
+    },
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8725,6 +8899,13 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": {
+      "Base": 12,
+      "AbilityId": null,
+      "AddsDexterity": true,
+      "AllowsShield": true
+    },
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8789,6 +8970,13 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": {
+      "Base": 12,
+      "AbilityId": "CON",
+      "AddsDexterity": false,
+      "AllowsShield": true
+    },
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -8839,6 +9027,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -9143,6 +9333,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9205,6 +9397,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9260,6 +9454,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9321,6 +9517,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9382,6 +9580,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9449,6 +9649,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9517,6 +9719,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9572,6 +9776,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9640,6 +9846,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9702,6 +9910,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9759,6 +9969,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9824,6 +10036,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9874,6 +10088,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -9947,6 +10163,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [
       {
         "Count": 1,
@@ -10026,6 +10244,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [
       {
         "Count": 1,
@@ -10114,6 +10334,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10181,6 +10403,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10221,6 +10445,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -10448,6 +10674,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -10612,6 +10840,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10667,6 +10897,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10730,6 +10962,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10797,6 +11031,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10862,6 +11098,13 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": {
+      "Base": 13,
+      "AbilityId": null,
+      "AddsDexterity": true,
+      "AllowsShield": true
+    },
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -10903,6 +11146,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -11679,6 +11924,13 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": {
+      "Base": 17,
+      "AbilityId": null,
+      "AddsDexterity": false,
+      "AllowsShield": true
+    },
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -11746,6 +11998,13 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": {
+      "Base": 17,
+      "AbilityId": null,
+      "AddsDexterity": false,
+      "AllowsShield": true
+    },
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -11838,6 +12097,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": "CHA",
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -11920,6 +12181,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12012,6 +12275,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": "CHA",
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12062,6 +12327,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -12190,6 +12457,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12239,6 +12508,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12306,6 +12577,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12367,6 +12640,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 1,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12439,6 +12714,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12513,6 +12790,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": "CHA",
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12571,6 +12850,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": "CHA",
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12619,6 +12900,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12668,6 +12951,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12721,6 +13006,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -12759,6 +13046,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -13138,6 +13427,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -13190,6 +13481,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -13390,6 +13683,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -13553,6 +13848,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -13664,6 +13961,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -13702,6 +14001,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -13823,6 +14124,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -14040,6 +14343,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14096,6 +14401,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14139,6 +14446,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14192,6 +14501,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14245,6 +14556,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14293,6 +14606,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -14400,6 +14715,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14452,6 +14769,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14495,6 +14814,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14543,6 +14864,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14603,6 +14926,8 @@
       "WIS",
       "CHA"
     ],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": []
   },
@@ -14646,6 +14971,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -14797,6 +15124,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 0,
     "ToolChoices": [],
     "Subraces": [
       {
@@ -15003,6 +15332,8 @@
     "SpellChoice": null,
     "SpellcastingAbility": null,
     "SpellcastingAbilityOptions": [],
+    "UnarmoredArmorClass": null,
+    "ArmorClassBonus": 1,
     "ToolChoices": [],
     "Subraces": []
   }

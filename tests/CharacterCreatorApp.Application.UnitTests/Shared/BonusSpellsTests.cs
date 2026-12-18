@@ -47,7 +47,50 @@ public class BonusSpellsTests
         var slot = BonusSpells.RaceSlot(elf, highElf);
 
         // Assert
-        slot.Should().Be(new BonusSpellSlot(null, "High Elf", cantrip));
+        slot!.FeatId.Should().BeNull();
+        slot.Name.Should().Be("High Elf");
+        slot.Choice.Should().BeEquivalentTo(cantrip);
+    }
+
+    [Fact]
+    public void RaceSlot_ForARaceWithOnlyAnAbilityToPick_HasNoListsAndNoSpells()
+    {
+        // Arrange
+        var githyanki = new Race { Id = "githyanki", Name = "Githyanki", Edition = RulesEdition.Edition2014, Size = "Medium", SpellcastingAbilityOptions = ["INT", "WIS", "CHA"] };
+
+        // Act
+        var slot = BonusSpells.RaceSlot(githyanki, subrace: null);
+
+        // Assert
+        slot!.Name.Should().Be("Githyanki");
+        slot.Choice.Should().BeEquivalentTo(new BonusSpellChoice { AbilityOptions = ["INT", "WIS", "CHA"] });
+    }
+
+    [Fact]
+    public void RaceSlot_ForASubracesSpellPickUnderARaceThatAsksForTheAbility_AsksForBoth()
+    {
+        // Arrange - the pick itself names no abilities, its race does
+        var race = new Race { Id = "race", Name = "Race", Edition = RulesEdition.Edition2014, Size = "Medium", SpellcastingAbilityOptions = ["INT", "WIS", "CHA"] };
+        var subrace = new Subrace { Id = "sub", Name = "Sub", RaceId = "race", SpellChoice = new BonusSpellChoice { ClassIds = ["wizard"], Cantrips = 1 } };
+
+        // Act
+        var slot = BonusSpells.RaceSlot(race, subrace);
+
+        // Assert
+        slot!.Choice.Should().BeEquivalentTo(new BonusSpellChoice { ClassIds = ["wizard"], Cantrips = 1, AbilityOptions = ["INT", "WIS", "CHA"] });
+    }
+
+    [Fact]
+    public void RaceSlot_ForARaceThatAsksForNothing_IsNull()
+    {
+        // Arrange - a 2014 tiefling, whose ability is fixed
+        var tiefling = new Race { Id = "tiefling", Name = "Tiefling", Edition = RulesEdition.Edition2014, Size = "Medium", SpellcastingAbility = "CHA" };
+
+        // Act
+        var slot = BonusSpells.RaceSlot(tiefling, subrace: null);
+
+        // Assert
+        slot.Should().BeNull();
     }
 
     [Fact]

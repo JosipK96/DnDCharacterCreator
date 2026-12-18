@@ -1,5 +1,6 @@
 using CharacterCreatorApp.Domain.DomainModels.Characters;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Races;
 using CharacterCreatorApp.Domain.ValueObjects;
 
 using FluentAssertions;
@@ -70,6 +71,35 @@ public class CharacterDraftEditTests
 
         // Assert
         edit.ChoicesNeeded.Should().Equal(DraftChoice.AbilityScores);
+    }
+
+    [Fact]
+    public void AskForMissingRaceSpellAbility_WithNonePickedForALegacyThatAsks_MarksTheSpellsStepOnce()
+    {
+        // Arrange - a tiefling built before its legacy's ability was asked for
+        var edit = EditOfATiefling(raceSpellAbilityId: null);
+
+        // Act
+        edit.AskForMissingRaceSpellAbility(Tiefling(["INT", "WIS", "CHA"]));
+        edit.AskForMissingRaceSpellAbility(Tiefling(["INT", "WIS", "CHA"]));
+
+        // Assert
+        edit.ChoicesNeeded.Should().Equal(DraftChoice.Spells);
+    }
+
+    [Theory]
+    [InlineData("CHA", true)]
+    [InlineData(null, false)]
+    public void AskForMissingRaceSpellAbility_WithThePickMadeOrNoneToMake_MarksNothing(string? picked, bool legacyAsks)
+    {
+        // Arrange
+        var edit = EditOfATiefling(picked);
+
+        // Act
+        edit.AskForMissingRaceSpellAbility(Tiefling(legacyAsks ? ["INT", "WIS", "CHA"] : []));
+
+        // Assert
+        edit.ChoicesNeeded.Should().BeEmpty();
     }
 
     [Fact]
@@ -570,6 +600,35 @@ public class CharacterDraftEditTests
 
     private static Dictionary<string, int> StandardArray() =>
         new() { ["STR"] = 15, ["DEX"] = 14, ["CON"] = 13, ["INT"] = 12, ["WIS"] = 10, ["CHA"] = 8 };
+
+    private static CharacterDraft EditOfATiefling(string? raceSpellAbilityId)
+    {
+        var build = CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
+        build.ChooseEdition(RulesEdition.Edition2024);
+        build.SetRace("tiefling_2024", "tiefling_infernal_legacy_2024");
+        build.SetBaseAbilityScores(StandardArray(), AbilityScoreMethod.StandardArray);
+        build.ChooseBonusSpells([], [], raceSpellAbilityId);
+        build.MarkAsCompleted(CharacterId);
+        return CharacterDraft.StartEdit(build, FakeTimeProvider);
+    }
+
+    private static Race Tiefling(List<string> legacyAbilityOptions) => new()
+    {
+        Id = "tiefling_2024",
+        Name = "Tiefling",
+        Edition = RulesEdition.Edition2024,
+        Size = "Medium",
+        Subraces =
+        [
+            new Subrace
+            {
+                Id = "tiefling_infernal_legacy_2024",
+                Name = "Infernal Legacy",
+                RaceId = "tiefling_2024",
+                SpellcastingAbilityOptions = legacyAbilityOptions,
+            },
+        ],
+    };
 
     // A finalized draft with a choice in every list, nested ones included
     private static CharacterDraft CompletedBuild()

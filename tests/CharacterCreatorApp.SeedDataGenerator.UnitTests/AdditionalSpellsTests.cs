@@ -126,5 +126,43 @@ public class AdditionalSpellsTests
         ability.Should().BeNull();
     }
 
+    [Fact]
+    public void AbilityPickOptions_ForA2024TieflingLegacy_AreItsThreeAbilities()
+    {
+        // Arrange - fixed spells, cast with an ability the player picks
+        var blocks = Blocks("""
+            [
+              {"ability": {"choose": ["int", "wis", "cha"]},
+               "innate": {"3": {"daily": {"1": ["hellish rebuke|xphb"]}}},
+               "known": {"1": ["thaumaturgy|xphb#c", "fire bolt|xphb#c"]}}
+            ]
+            """);
+
+        // Act
+        var options = AdditionalSpells.AbilityPickOptions(blocks);
+
+        // Assert
+        options.Should().Equal("INT", "WIS", "CHA");
+    }
+
+    [Theory]
+    // A fixed ability, "inherit", and a pick beside a fixed one
+    [InlineData("""[{"ability": "cha", "known": {"1": ["thaumaturgy#c"]}}]""")]
+    [InlineData("""[{"ability": "inherit", "known": {"1": ["light#c"]}}]""")]
+    [InlineData("""[{"ability": {"choose": ["int", "wis"]}, "known": {"1": ["light#c"]}}, {"ability": "cha", "known": {"1": ["thaumaturgy#c"]}}]""")]
+    // Two blocks that offer different abilities
+    [InlineData("""[{"ability": {"choose": ["int", "wis"]}, "known": {"1": ["light#c"]}}, {"ability": {"choose": ["cha", "wis"]}, "known": {"1": ["thaumaturgy#c"]}}]""")]
+    // A pick with no spells to cast with it, and no block at all
+    [InlineData("""[{"ability": {"choose": ["int", "wis", "cha"]}}]""")]
+    [InlineData("""[]""")]
+    public void AbilityPickOptions_ForAnyOtherShape_AreEmpty(string json)
+    {
+        // Act
+        var options = AdditionalSpells.AbilityPickOptions(Blocks(json));
+
+        // Assert
+        options.Should().BeEmpty();
+    }
+
     private static List<JsonObject> Blocks(string json) => JsonNode.Parse(json)!.AsArray().OfType<JsonObject>().ToList();
 }

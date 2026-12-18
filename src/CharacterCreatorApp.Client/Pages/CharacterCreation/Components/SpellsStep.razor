@@ -26,7 +26,7 @@
                         <p>@className doesn't have spellcasting at level @(draft?.Level ?? 1).</p>
                         @if (bonusChoices.Count > 0)
                         {
-                            <p class="mt-2 text-sm text-pencil">Your race or feats still give spells to pick below.</p>
+                            <p class="mt-2 text-sm text-pencil">Your race or feats still leave a choice to make below.</p>
                         }
                     </Room>
                 }
@@ -120,6 +120,18 @@
                     var list = choice.Lists.FirstOrDefault(l => l.ClassId == bonusListIds[index]);
                     var picks = bonusPicks[index];
 
+                    @* A race whose own spells come with no spell pick (a 2024 tiefling legacy) asks only for their ability *@
+                    if (choice.Lists.Count == 0)
+                    {
+                        <ChoiceSection Title="@($"{choice.Name} Spells")" Chosen="@(AbilityPicked(index) ? 1 : 0)" Total="1">
+                            <Description>Choose the ability you cast the spells of your race with.</Description>
+                            <ChildContent>
+                                <div class="grid gap-3 px-4 py-3 md:grid-cols-2">@AbilitySelect(index)</div>
+                            </ChildContent>
+                        </ChoiceSection>
+                        continue;
+                    }
+
                     <ChoiceSection Title="@($"{choice.Name} Spells")" Chosen="@picks.Count" Total="@(choice.Cantrips + choice.FirstLevelSpells)">
                         <Description>
                             <p>@BonusText(choice)</p>
@@ -138,14 +150,7 @@
                                 @* The 2024 Magic Initiate's or a 2024 high elf's spellcasting ability: Intelligence, Wisdom or Charisma *@
                                 @if (choice.AbilityOptions.Count > 0)
                                 {
-                                    <select class="field" aria-label="Spellcasting ability" value="@bonusAbilities[index]"
-                                            @onchange="e => bonusAbilities[index] = string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value.ToString()">
-                                        <option value="">Spellcasting ability...</option>
-                                        @foreach (var ability in choice.AbilityOptions)
-                                        {
-                                            <option value="@ability">@AbilityNames.Of(ability)</option>
-                                        }
-                                    </select>
+                                    @AbilitySelect(index)
                                 }
                             </div>
                         </Description>
@@ -171,7 +176,7 @@
                 }
             </div>
 
-            @if (isSpellcaster || bonusChoices.Count > 0)
+            @if (isSpellcaster || bonusChoices.Exists(c => c.Lists.Count > 0))
             {
                 <Room Title="Your spellbook" data-testid="spellbook">
                     @if (isSpellcaster && cantripsKnown > 0)
@@ -186,7 +191,10 @@
                     {
                         var choice = bonusChoices[i];
                         var spells = choice.Lists.FirstOrDefault(l => l.ClassId == bonusListIds[i])?.Spells ?? [];
-                        @SpellbookSection($"{choice.Name} Spells", spells, bonusPicks[i], choice.Cantrips + choice.FirstLevelSpells)
+                        @if (choice.Lists.Count > 0)
+                        {
+                            @SpellbookSection($"{choice.Name} Spells", spells, bonusPicks[i], choice.Cantrips + choice.FirstLevelSpells)
+                        }
                     }
                 </Room>
             }
@@ -230,7 +238,7 @@
     private List<string?> bonusListIds = [];
     private List<HashSet<string>> bonusPicks = [];
 
-    // The spellcasting ability picked for a feat that asks for one (the 2024 Magic Initiate's)
+    // The spellcasting ability picked for a race or feat that asks for one (the 2024 Magic Initiate's)
     private List<string?> bonusAbilities = [];
 
     protected override Task OnInitializedAsync() =>
@@ -310,10 +318,12 @@
     }
 
     private bool BonusComplete() =>
-        bonusChoices.Select((choice, i) => bonusListIds[i] != null
+        bonusChoices.Select((choice, i) => (choice.Lists.Count == 0 || bonusListIds[i] != null)
                 && bonusPicks[i].Count == choice.Cantrips + choice.FirstLevelSpells
-                && (choice.AbilityOptions.Count == 0 || choice.AbilityOptions.Contains(bonusAbilities[i] ?? string.Empty)))
+                && (choice.AbilityOptions.Count == 0 || AbilityPicked(i)))
             .All(done => done);
+
+    private bool AbilityPicked(int index) => bonusChoices[index].AbilityOptions.Contains(bonusAbilities[index] ?? string.Empty);
 
     private async Task LoadSpellsAsync()
     {
@@ -530,6 +540,19 @@
     {
         await OnBack.InvokeAsync();
     }
+
+    // The ability a race's or feat's spells are cast with: Intelligence, Wisdom or Charisma
+    private RenderFragment AbilitySelect(int index) => __builder =>
+    {
+        <select class="field" aria-label="Spellcasting ability" value="@bonusAbilities[index]"
+                @onchange="e => bonusAbilities[index] = string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value.ToString()">
+            <option value="">Spellcasting ability...</option>
+            @foreach (var ability in bonusChoices[index].AbilityOptions)
+            {
+                <option value="@ability">@AbilityNames.Of(ability)</option>
+            }
+        </select>
+    };
 
     // One section's rows: name, then level, school and casting time, and R and C for ritual and concentration
     private RenderFragment SpellRows(List<SpellApiResponse> spells, HashSet<string> picked, int allowed, Action<string> toggle) => __builder =>

@@ -34,6 +34,13 @@ public class CharacterEditStarter(
             ? CharacterDraft.StartEdit(build, _timeProvider)
             : CharacterDraft.StartEdit(character, await BooksOfAsync(character, cancellationToken), _timeProvider);
 
+        // Without a build the Spells step is marked already
+        if (build is { RaceId: not null, RaceSpellAbilityId: null }
+            && await _raceRepository.GetByIdWithSubracesAsync(build.RaceId, cancellationToken) is { } race)
+        {
+            draft.AskForMissingRaceSpellAbility(race);
+        }
+
         await _characterDraftRepository.CreateAsync(draft, cancellationToken);
 
         return draft;

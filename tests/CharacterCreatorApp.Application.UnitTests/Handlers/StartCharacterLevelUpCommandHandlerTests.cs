@@ -46,6 +46,8 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
             .Callback<CharacterDraft, CancellationToken>((draft, _) => _created = draft)
             .Returns(Task.CompletedTask);
 
+        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(Elf());
+
         _sut = new StartCharacterLevelUpCommandHandler(
             _characterRepositoryMock.Object,
             _draftRepositoryMock.Object,
@@ -83,6 +85,25 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task Handle_WithABuildThatNeverPickedItsRacesSpellAbility_AsksForTheSpellsStepToo()
+    {
+        // Arrange - made before the race asked; level 6 alone brings this wizard no spells step
+        var character = Mirabel(level: 5);
+        _characterRepositoryMock.Setup(r => r.GetByIdAsync(character.Id, _userId, _cts.Token)).ReturnsAsync(character);
+        _draftRepositoryMock.Setup(r => r.GetEditAsync(character.Id, _userId, _cts.Token)).ReturnsAsync((CharacterDraft?)null);
+        _draftRepositoryMock.Setup(r => r.GetBuildAsync(character.Id, _userId, _cts.Token)).ReturnsAsync(Build(level: 5));
+        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(Elf(["INT", "WIS", "CHA"]));
+
+        // Act
+        var result = await _sut.Handle(new StartCharacterLevelUpCommand(character.Id), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _created!.Level.Should().Be(6);
+        _created.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Spells);
+    }
+
+    [Fact]
     public async Task Handle_WithAnEditLeftUnsaved_DropsItAndStartsFromTheBuild()
     {
         // Arrange - a character has one unsaved edit or level-up at most
@@ -107,15 +128,6 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
     {
         // Arrange - a character saved before the drafts were linked to their characters
         _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync((CharacterDraft?)null);
-        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(new Race
-        {
-            Id = "elf",
-            Name = "Elf",
-            Edition = RulesEdition.Edition2014,
-            Source = "PHB",
-            Size = "Medium",
-            Subraces = [new Subrace { Id = "elf_high", RaceId = "elf", Name = "High Elf", Source = "PHB" }],
-        });
         _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(Wizard());
         _backgroundRepositoryMock.Setup(r => r.GetByIdAsync("sage", _cts.Token))
             .ReturnsAsync(new BackgroundReadModel { Id = "sage", Name = "Sage", Edition = RulesEdition.Edition2014, Source = "PHB" });
@@ -190,7 +202,17 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
         new Dictionary<string, int> { ["STR"] = 8, ["DEX"] = 16, ["CON"] = 14, ["INT"] = 17, ["WIS"] = 12, ["CHA"] = 10 },
         _timeProvider);
 
-    // A 2014 wizard's data as far as levels 4 and 5 go
+    private static Race Elf(List<string>? abilityOptions = null) => new()
+    {
+        Id = "elf",
+        Name = "Elf",
+        Edition = RulesEdition.Edition2014,
+        Source = "PHB",
+        Size = "Medium",
+        Subraces = [new Subrace { Id = "elf_high", RaceId = "elf", Name = "High Elf", Source = "PHB", SpellcastingAbilityOptions = abilityOptions ?? [] }],
+    };
+
+    // A 2014 wizard's data as far as levels 4 to 6 go, with nothing new to pick at 6
     private static Class Wizard() => new()
     {
         Id = "wizard",
@@ -204,16 +226,17 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
         [
             new ClassSpellProgression { ClassId = "wizard", CharacterLevel = 4, CantripsKnown = 4, SpellsKnown = 12, MaxSpellLevel = 2 },
             new ClassSpellProgression { ClassId = "wizard", CharacterLevel = 5, CantripsKnown = 4, SpellsKnown = 14, MaxSpellLevel = 3 },
+            new ClassSpellProgression { ClassId = "wizard", CharacterLevel = 6, CantripsKnown = 4, SpellsKnown = 14, MaxSpellLevel = 3 },
         ],
         Subclasses = [new Subclass { Id = "wizard_evocation", ClassId = "wizard", Name = "Evocation", Source = "PHB" }],
     };
 
-    // The completed draft Mirabel was made from, at level 4 with its improvement
-    private CharacterDraft Build()
+    // The completed draft Mirabel was made from, with its level 4 improvement
+    private CharacterDraft Build(int level = 4)
     {
         var build = CharacterDraft.CreateEmpty(_userId, _timeProvider);
         build.ChooseEdition(RulesEdition.Edition2014);
-        build.SetNameAndLevel("Mirabel", 4);
+        build.SetNameAndLevel("Mirabel", level);
         build.SetRace("elf", "elf_high");
         build.SetClass("wizard", "wizard_evocation");
         build.SetBackground("sage");

@@ -139,14 +139,13 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   `SpellcastingStat` per ability). The class's ability comes first (`Class.SpellcastingAt`: the
   class's `Spellcasting`, or the subclass row's for an Eldritch Knight or Arcane Trickster, once
   the table gives a cantrip or a spell level). `BonusSpellcasting` adds the race's spells and
-  each feat spell pick: the ability the player picked (a 2024 high elf, the 2024 Magic
+  each feat spell pick: the ability the player picked (a 2024 high elf or tiefling, the 2024 Magic
   Initiate), else the race's own (`Race.SpellcastingAbilityWith`: a tiefling's or drow's
   Charisma, from the data's fixed `ability`), else that of the class whose list the spells come
   from (the 2014 Magic Initiate, a 2014 high elf's wizard cantrip). Another ability gets its own
-  pair, labelled with the subrace, race or feat; the same one adds nothing. A race whose spells'
-  ability is a pick but which has no spell pick to ask it with (a 2024 tiefling legacy, the 2024
-  drow and gnome lineages, most Monsters of the Multiverse races) adds no numbers yet; magic
-  items are not modelled. The sheet, the review step
+  pair, labelled with the subrace, race or feat; the same one adds nothing. A race
+  whose ability was never picked (a character made before the spells step asked for it) adds no
+  numbers until the character is edited; magic items are not modelled. The sheet, the review step
   (`Shared/SpellcastingPanel.razor`) and the PDF show these numbers and never work them out.
 - A damaging cantrip is a row of the attacks table (`CharacterStats.Attacks`, a
   `SpellAttackStat` each): a cantrip that makes a spell attack or calls for a saving throw and
@@ -242,7 +241,12 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   player pick the spellcasting ability (`BonusSpellChoice.AbilityOptions`: the 2024 Magic
   Initiate's or 2024 high elf's INT, WIS or CHA) keeps the pick with its spells
   (`FeatSpellPick.AbilityId`, `CharacterDraft.RaceSpellAbilityId` and
-  `Character.RaceSpellAbilityId`), and the sheet shows it with them. `BonusSpells` lists what a draft owes and checks the
+  `Character.RaceSpellAbilityId`), and the sheet shows it with them. A race or subrace whose
+  spells are all fixed but whose ability is a pick (a 2024 tiefling legacy, the 2024 drow
+  lineage, most Monsters of the Multiverse races) lists the abilities in
+  `SpellcastingAbilityOptions`, and the spells step asks for the ability alone.
+  `Race.SpellcastingAbilityOptionsWith` says what a race and subrace together ask; one with a
+  fixed ability asks nothing. `BonusSpells` lists what a draft owes and checks the
   picks, for `ChooseBonusSpells` and finalize alike; a background may fix its feat's list
   (`Background.FeatSpellListClassId`: an Acolyte's is the cleric's). A 2024 species that is
   "Small or Medium" keeps its pick in `CharacterDraft.Size`, a background that lets the player

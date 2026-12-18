@@ -220,6 +220,74 @@ public class RaceTests
         choice.Should().BeNull();
     }
 
+    [Fact]
+    public void SpellcastingAbilityOptionsWith_ForARaceThatAsks_AreTheSubracesOwnOrTheRaces()
+    {
+        // Arrange
+        var race = RaceWithSpells(["INT", "WIS", "CHA"]);
+        var plain = SubraceOf(race);
+        var asking = SubraceOf(race);
+        asking.SpellcastingAbilityOptions = ["WIS", "CHA"];
+
+        // Act and assert
+        race.SpellcastingAbilityOptionsWith(subrace: null).Should().Equal("INT", "WIS", "CHA");
+        race.SpellcastingAbilityOptionsWith(plain).Should().Equal("INT", "WIS", "CHA");
+        race.SpellcastingAbilityOptionsWith(asking).Should().Equal("WIS", "CHA");
+    }
+
+    [Fact]
+    public void SpellcastingAbilityOptionsWith_ForASubraceWhoseAbilityIsFixed_AreNone()
+    {
+        // Arrange - the subrace casts with Charisma whatever its race offers
+        var race = RaceWithSpells(["INT", "WIS", "CHA"]);
+        var subrace = SubraceOf(race);
+        subrace.SpellcastingAbility = "CHA";
+
+        // Act
+        var options = race.SpellcastingAbilityOptionsWith(subrace);
+
+        // Assert
+        options.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void SpellcastingAbilityOptionsWith_ForThe2024HighElf_AreItsSpellChoices()
+    {
+        // Arrange
+        var race = RaceWithSpells([]);
+        var highElf = SubraceOf(race);
+        highElf.SpellChoice = new BonusSpellChoice { ClassIds = ["wizard-2024"], Cantrips = 1, AbilityOptions = ["INT", "WIS", "CHA"] };
+
+        // Act
+        var options = race.SpellcastingAbilityOptionsWith(highElf);
+
+        // Assert
+        options.Should().Equal("INT", "WIS", "CHA");
+    }
+
+    [Fact]
+    public void SpellcastingAbilityOptionsWith_ForAFixedAbilityOrNoSpells_AreNone()
+    {
+        // Arrange - a 2014 tiefling's Charisma, and a half-elf
+        var tiefling = RaceWithSpells([]);
+        tiefling.SpellcastingAbility = "CHA";
+
+        // Act and assert
+        tiefling.SpellcastingAbilityOptionsWith(subrace: null).Should().BeEmpty();
+        HalfElf().SpellcastingAbilityOptionsWith(subrace: null).Should().BeEmpty();
+    }
+
+    private static Race RaceWithSpells(List<string> abilityOptions) => new()
+    {
+        Id = "testling",
+        Name = "Testling",
+        Edition = RulesEdition.Edition2014,
+        Size = "Medium",
+        SpellcastingAbilityOptions = abilityOptions,
+    };
+
+    private static Subrace SubraceOf(Race race) => new() { Id = "sub_testling", Name = "Sub Testling", RaceId = race.Id };
+
     private static Race HalfElf() => new()
     {
         Id = "half_elf",

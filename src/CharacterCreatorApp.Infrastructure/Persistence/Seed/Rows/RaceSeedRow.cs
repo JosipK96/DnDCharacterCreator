@@ -55,6 +55,9 @@ public sealed record RaceSeedRow
     /// <summary>The ability its own spells are cast with ("CHA"); null when the player picks it. See Race.SpellcastingAbility.</summary>
     public string? SpellcastingAbility { get; init; }
 
+    /// <summary>The abilities the player picks its own spells' one from; see Race.SpellcastingAbilityOptions.</summary>
+    public List<string> SpellcastingAbilityOptions { get; init; } = [];
+
     public List<ToolChoice> ToolChoices { get; init; } = [];
 
     public List<SubraceSeedRow> Subraces { get; init; } = [];
@@ -105,6 +108,9 @@ public sealed record SubraceSeedRow
 
     /// <summary>The ability its own spells are cast with: a drow's "CHA"; null when the player picks it.</summary>
     public string? SpellcastingAbility { get; init; }
+
+    /// <summary>The abilities the player picks its own spells' one from: a 2024 tiefling legacy's INT, WIS or CHA.</summary>
+    public List<string> SpellcastingAbilityOptions { get; init; } = [];
 }
 
 /// <summary>A fixed ability score increase, the ability as its canonical id ("CON").</summary>

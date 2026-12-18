@@ -2,6 +2,7 @@
 
 using CharacterCreatorApp.Domain.Common;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Races;
 using CharacterCreatorApp.Domain.ValueObjects;
 
 namespace CharacterCreatorApp.Domain.DomainModels.Characters
@@ -797,6 +798,25 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         {
             FightingStyleIds = [];
             FeatSpells = [];
+        }
+
+        /// <summary>
+        /// Marks the Spells step of an edit whose race asks for the ability its spells are cast
+        /// with and whose build holds none: it was made before the race asked. Finalize refuses
+        /// the draft without it, and a level-up would otherwise skip the step.
+        /// </summary>
+        public void AskForMissingRaceSpellAbility(Race race)
+        {
+            ArgumentNullException.ThrowIfNull(race);
+
+            var subrace = race.Subraces.FirstOrDefault(s => s.Id == SubraceId);
+
+            if (RaceSpellAbilityId is null
+                && race.SpellcastingAbilityOptionsWith(subrace).Count > 0
+                && !ChoicesNeeded.Contains(DraftChoice.Spells))
+            {
+                ChoicesNeeded = [.. ChoicesNeeded, DraftChoice.Spells];
+            }
         }
 
         // A step an edit marked as needing a pick has been saved

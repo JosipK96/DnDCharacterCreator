@@ -48,6 +48,8 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
             .Callback<CharacterDraft, CancellationToken>((draft, _) => _created = draft)
             .Returns(Task.CompletedTask);
 
+        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(Elf());
+
         _sut = new StartCharacterEditCommandHandler(
             _characterRepositoryMock.Object,
             _draftRepositoryMock.Object,
@@ -85,6 +87,36 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task Handle_WithABuildThatNeverPickedItsRacesSpellAbility_MarksTheSpellsStep()
+    {
+        // Arrange - a character made before the race asked for it
+        _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(Build());
+        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(Elf(["INT", "WIS", "CHA"]));
+
+        // Act
+        var result = await _sut.Handle(new StartCharacterEditCommand(_character.Id), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _created!.ChoicesNeeded.Should().Equal(DraftChoice.Spells);
+    }
+
+    [Fact]
+    public async Task Handle_WithABuildWhoseRaceIsGone_OpensItWithNothingMarked()
+    {
+        // Arrange
+        _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(Build());
+        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync((Race?)null);
+
+        // Act
+        var result = await _sut.Handle(new StartCharacterEditCommand(_character.Id), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _created!.ChoicesNeeded.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Handle_WithAnEditLeftUnsaved_DropsItAndStartsOverFromTheBuild()
     {
         // Arrange
@@ -110,15 +142,6 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
     {
         // Arrange - a Bladesinger (Tasha's) high elf sage: the subclass's book has to be allowed
         _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync((CharacterDraft?)null);
-        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(new Race
-        {
-            Id = "elf",
-            Name = "Elf",
-            Edition = RulesEdition.Edition2014,
-            Source = "PHB",
-            Size = "Medium",
-            Subraces = [new Subrace { Id = "elf_high", RaceId = "elf", Name = "High Elf", Source = "PHB" }],
-        });
         _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(new Class
         {
             Id = "wizard",
@@ -215,6 +238,16 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
         _cts.Dispose();
         GC.SuppressFinalize(this);
     }
+
+    private static Race Elf(List<string>? abilityOptions = null) => new()
+    {
+        Id = "elf",
+        Name = "Elf",
+        Edition = RulesEdition.Edition2014,
+        Source = "PHB",
+        Size = "Medium",
+        Subraces = [new Subrace { Id = "elf_high", RaceId = "elf", Name = "High Elf", Source = "PHB", SpellcastingAbilityOptions = abilityOptions ?? [] }],
+    };
 
     // The completed draft Mirabel was made from
     private CharacterDraft Build()

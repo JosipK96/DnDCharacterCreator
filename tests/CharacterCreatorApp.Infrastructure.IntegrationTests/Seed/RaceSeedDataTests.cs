@@ -223,6 +223,38 @@ public class RaceSeedDataTests
         highElf.SpellChoice!.AbilityOptions.Should().Equal("INT", "WIS", "CHA");
     }
 
+    [Theory]
+    [InlineData("tiefling_2024", "tiefling_abyssal_legacy_2024")]
+    [InlineData("tiefling_2024", "tiefling_chthonic_legacy_2024")]
+    [InlineData("tiefling_2024", "tiefling_infernal_legacy_2024")]
+    [InlineData("elf_2024", "elf_drow_lineage_2024")]
+    [InlineData("elf_2024", "elf_wood_elf_lineage_2024")]
+    [InlineData("aasimar_mpmm", null)]
+    [InlineData("githyanki_mpmm", null)]
+    public async Task RaceWithFixedSpellsAndAnAbilityToPick_OffersIntelligenceWisdomOrCharisma(string raceId, string? subraceId)
+    {
+        // Act
+        var race = await ReadRaceAsync(raceId);
+
+        // Assert
+        var options = subraceId == null ? race.SpellcastingAbilityOptions : race.Subraces.Single(s => s.Id == subraceId).SpellcastingAbilityOptions;
+        options.Should().Equal("INT", "WIS", "CHA");
+    }
+
+    [Fact]
+    public async Task Races_AskForASpellcastingAbilityOnlyForSpellsWithNoFixedOne()
+    {
+        // Act
+        var races = await SeedFile.ReadListAsync<RaceSeedRow>(Path.Combine(SeedService.DataPath, "Races.json"), TestContext.Current.CancellationToken);
+
+        // Assert - an ability to pick has spells to cast with it, and never stands beside a fixed one
+        races.Where(r => r.SpellcastingAbilityOptions.Count > 0 && (r.SpellcastingAbility != null || r.Spells.Count == 0))
+            .Select(r => r.Id).Should().BeEmpty();
+        races.SelectMany(r => r.Subraces)
+            .Where(s => s.SpellcastingAbilityOptions.Count > 0 && (s.SpellcastingAbility != null || (s.Spells.Count == 0 && s.SpellChoice == null)))
+            .Select(s => s.Id).Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Races_PickSpellsOnlyAsTheBooksSay()
     {

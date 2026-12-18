@@ -244,6 +244,7 @@ public class CharacterSheetPdfRendererTests
             SubraceId: null,
             SubclassId: null,
             FeatIds: [],
+            FeatureIds: [],
             UnarmoredArmorClasses: [],
             SpellSlots: spellSlots,
             SpellcastingSources: spellcasting,

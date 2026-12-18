@@ -75,10 +75,26 @@ public class CharacterStatsInputTests
         input.SpellcastingSources.Should().Equal(new SpellcastingSource("Wizard", "INT"), new SpellcastingSource("Magic Initiate", "WIS"));
     }
 
+    [Fact]
+    public void For_TakesTheIdsOfTheClassFeaturesTheLevelHasReached()
+    {
+        // Arrange - a class with a feature at level 2 and one at level 5, built at level 2
+        var bard = Fighter();
+        bard.Features =
+        [
+            new Feature { Id = "bard-2-jack-of-all-trades", Name = "Jack of All Trades", Description = "x", Level = 2, ClassId = "fighter", Type = "class" },
+            new Feature { Id = "bard-5-later", Name = "Later", Description = "x", Level = 5, ClassId = "fighter", Type = "class" },
+        ];
+
+        var input = Build(@class: bard, level: 2);
+
+        // Assert
+        input.FeatureIds.Should().Equal("bard-2-jack-of-all-trades");
+    }
     private static CharacterStatsInput Build(
-        Subrace? subrace = null, IEnumerable<string>? featSavingThrows = null, Class? @class = null, IEnumerable<SpellcastingSource>? bonusSpellcasting = null) =>
+        Subrace? subrace = null, IEnumerable<string>? featSavingThrows = null, Class? @class = null, IEnumerable<SpellcastingSource>? bonusSpellcasting = null, int level = 1) =>
         CharacterStatsInput.For(
-            level: 1,
+            level: level,
             abilityScores: new Dictionary<string, int> { ["STR"] = 15, ["CON"] = 14 },
             proficiencyIds: [],
             hitDieResults: new Dictionary<int, int>(),

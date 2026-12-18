@@ -43,5 +43,7 @@ section for the area you are changing. Ability keys, language ids and proficienc
   string: comparing with `"Skill"` against the data's `"skill"` locked half-elves out.
 - Per-level hit point bonuses (Dwarven Toughness, Draconic Resilience, Tough) are found by id in
   `HitPointBonuses`; `SeedDataIntegrityTests` fails when the data has one that list doesn't name.
+- Check and initiative bonuses (Jack of All Trades, Remarkable Athlete, Alert) are found by id in
+  `CheckBonuses`; `SeedDataIntegrityTests` fails when the data has one that list doesn't name.
 - A pick the race, background, class or another pick already gives is refused, in the step
   handler and again at finalize (`DraftCompletenessChecker`); keep both in step.

@@ -9,7 +9,8 @@ namespace CharacterCreatorApp.Domain.Services;
 /// what the class or subclass gives instead (a barbarian's Unarmored Defense) when that is higher.
 /// Spell slots come from the class's or subclass's spell table, a warlock's Pact Magic apart, and
 /// a spell save DC and attack bonus for each ability the character casts spells with, and an
-/// attacks table row for each damaging cantrip.
+/// attacks table row for each damaging cantrip. Skills without proficiency and initiative add what
+/// <see cref="CheckBonuses"/> gives.
 /// </summary>
 public static class CharacterStatsCalculator
 {
@@ -48,7 +49,8 @@ public static class CharacterStatsCalculator
             .Select(skill =>
             {
                 var isProficient = proficientSkillIds.Contains(skill.Id);
-                var modifier = GetModifier(scores, skill.AbilityId) + (isProficient ? proficiencyBonus : 0);
+                var modifier = GetModifier(scores, skill.AbilityId)
+                    + (isProficient ? proficiencyBonus : CheckBonuses.ForUnproficientCheck(skill.AbilityId, proficiencyBonus, input.FeatureIds));
 
                 return new SkillStat(skill.Id, skill.Name, skill.AbilityId, modifier, isProficient);
             })
@@ -61,7 +63,7 @@ public static class CharacterStatsCalculator
             ProficiencyBonus: proficiencyBonus,
             MaxHitPoints: GetMaxHitPoints(input, GetModifier(scores, AbilityScore.CON.Id)),
             ArmorClass: GetArmorClass(input.UnarmoredArmorClasses, abilities, dexterityModifier),
-            Initiative: dexterityModifier,
+            Initiative: dexterityModifier + CheckBonuses.ForInitiative(proficiencyBonus, input.FeatureIds, input.FeatIds),
             Speed: input.Speed,
             HitDice: $"{input.Level}{NormalizeHitDie(input.HitDie)}",
             PassivePerception: 10 + perception.Modifier,

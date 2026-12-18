@@ -1,3 +1,5 @@
+using CharacterCreatorApp.Domain.ValueObjects;
+
 namespace CharacterCreatorApp.Domain.Services;
 
 /// <summary>
@@ -28,7 +30,7 @@ public static class CheckBonuses
 
         // The two features don't stack: a character takes the better of them.
         var jack = ids.Exists(JackOfAllTradesFeatureIds.Contains) ? proficiencyBonus / 2 : 0;
-        var athlete = ids.Exists(RemarkableAthleteFeatureIds.Contains) && abilityId is "STR" or "DEX" or "CON"
+        var athlete = ids.Exists(RemarkableAthleteFeatureIds.Contains) && (abilityId == AbilityScore.STR.Id || abilityId == AbilityScore.DEX.Id || abilityId == AbilityScore.CON.Id)
             ? (proficiencyBonus + 1) / 2
             : 0;
 
@@ -47,6 +49,6 @@ public static class CheckBonuses
             _ => 0,
         };
 
-        return alert + ForUnproficientCheck("DEX", proficiencyBonus, featureIds);
+        return alert + ForUnproficientCheck(AbilityScore.DEX.Id, proficiencyBonus, featureIds);
     }
 }

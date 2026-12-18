@@ -42,27 +42,20 @@ jobs:
             Directory.Packages.props
             **/*.csproj
 
-      # Through the test projects rather than the solution: the solution holds
-      # docker-compose.dcproj, which the dotnet CLI cannot build, and the test projects between
-      # them reference every other project. A new test project is picked up without editing this.
+      # The whole solution, restored and built once; every step after Build reuses its output. Only
+      # docker-compose.dcproj, which the dotnet CLI cannot build, is taken out of this checkout's copy.
       - name: Restore
         shell: bash
         run: |
           set -euo pipefail
-          for project in tests/*/*.csproj; do
-            dotnet restore "$project"
-          done
+          dotnet sln CharacterCreatorApp.sln remove docker-compose.dcproj
+          dotnet restore CharacterCreatorApp.sln
 
       # TreatWarningsAsErrors and the analyzers come from Directory.Build.props, so a red Build
       # here is the same failure as locally: the code does not compile or an analyzer objects
       - name: Build
         id: build
-        shell: bash
-        run: |
-          set -euo pipefail
-          for project in tests/*/*.csproj; do
-            dotnet build "$project" --configuration Release --no-restore
-          done
+        run: dotnet build CharacterCreatorApp.sln --configuration Release --no-restore
 
       # global.json runs dotnet test on Microsoft.Testing.Platform (xunit.v3 4): a project is
       # passed with --project, and xunit writes its own .trx. Each project also writes Cobertura
@@ -87,19 +80,41 @@ jobs:
         run: tests/CharacterCreatorApp.Client.IntegrationTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
       # Runs when the unit tests failed too, so one run shows both; not when nothing was built.
-      # PostgreSQL starts through Testcontainers on the runner's Docker.
+      # PostgreSQL starts through Testcontainers on the runner's Docker. The projects run side by
+      # side, each with its own containers, and each one's output is printed whole when it is done.
+      # The step's own time limit makes a hung run a failure, so its logs are still uploaded.
       - name: Integration tests
         if: (success() || failure()) && steps.build.outcome == 'success'
+        timeout-minutes: 15
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p TestResults
+          names=()
+          pids=()
           for project in tests/*.IntegrationTests/*.csproj; do
             name="$(basename "$project" .csproj)"
             dotnet test --project "$project" --configuration Release --no-build --results-directory TestResults \
               --report-xunit-trx --report-xunit-trx-filename "$name.trx" \
               --coverage --coverage-output-format cobertura --coverage-output "$name.cobertura.xml" \
-              --coverage-settings "$PWD/coverage.settings.xml"
+              --coverage-settings "$PWD/coverage.settings.xml" > "TestResults/$name.log" 2>&1 &
+            names+=("$name")
+            pids+=("$!")
           done
+
+          failed=0
+          for i in "${!pids[@]}"; do
+            if wait "${pids[$i]}"; then
+              echo "::group::${names[$i]}: passed"
+              cat "TestResults/${names[$i]}.log"
+              echo "::endgroup::"
+            else
+              echo "::error::${names[$i]} failed"
+              cat "TestResults/${names[$i]}.log"
+              failed=1
+            fi
+          done
+          exit "$failed"
 
       # The numbers per project, and the floors for Domain and Application (set in the script).
       # Runs when a test step failed too, on whatever was written.
@@ -109,22 +124,27 @@ jobs:
         run: scripts/Check-Coverage.ps1 -Path TestResults
 
       # Restore's own audit did not fail this job for a high-severity advisory that failed the
-      # Docker build's restore of the same package, so the check is made explicitly
+      # Docker build's restore of the same package, so the check is made explicitly. Four projects
+      # at a time, on what the Restore step resolved: the check's own restore would have them
+      # write the same files at once. A project that could not be checked fails the step too.
       - name: No vulnerable packages
         if: success() || failure()
         shell: bash
         run: |
-          set -uo pipefail
-          found=0
-          for project in src/*/*.csproj tools/*/*.csproj tests/*/*.csproj; do
-            output=$(dotnet list "$project" package --vulnerable --include-transitive 2>&1)
-            if grep -q "has the following vulnerable packages" <<< "$output"; then
-              echo "::error file=$project::vulnerable packages"
-              echo "$output"
-              found=1
+          set -euo pipefail
+          check() {
+            local output
+            if ! output=$(dotnet list "$1" package --vulnerable --include-transitive --no-restore 2>&1); then
+              printf '::error file=%s::could not be checked for vulnerable packages\n%s\n' "$1" "$output"
+              return 1
             fi
-          done
-          exit $found
+            if grep -q "has the following vulnerable packages" <<< "$output"; then
+              printf '::error file=%s::vulnerable packages\n%s\n' "$1" "$output"
+              return 1
+            fi
+          }
+          export -f check
+          printf '%s\0' src/*/*.csproj tools/*/*.csproj tests/*/*.csproj | xargs -0 -n 1 -P 4 bash -c 'check "$1"' _
 
       - name: Keep the test results
         if: failure()

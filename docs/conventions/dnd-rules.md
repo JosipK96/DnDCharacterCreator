@@ -15,7 +15,7 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   `CreatedAt`. A level-up starts from the same copy, and `CharacterDraft.LevelUp` raises it one
   level keeping every pick (`SetNameAndLevel` clears the picks a level changes, which suits the
   wizard). What the new level brings is `Class.ChoicesGainedAt`, from the class and subclass
-  data: a subclass, an improvement or Fighting Style, spells. With the hit points it becomes
+  data: a subclass, a language, an improvement, Fighting Style or expertise, spells. With the hit points it becomes
   `LevelUpChoices`, the only steps the wizard shows. Finalize checks every count against the new
   level, as for any draft, so a skipped choice is refused. A first subclass keeps the spells and
   Fighting Styles (`SetSubclass`); only another subclass in its place clears them.
@@ -261,7 +261,7 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   says to check with the DM. The background's feat choice is not checked. Classes, subclasses, their
   features, races, backgrounds, spells and feats are generated from 5etools; Tasha's optional
   class features, and the choices the app does not ask for yet (a 2014 House Agent's set of
-  tools, Skill Expert's expertise), are left out.
+  tools), are left out.
 - The skills or tools a feat lets the player pick are its `Choice` (`FeatChoice.IsProficiencyPick`:
   `skills`, Keen Mind's one of five, or `skills_tools`, Skilled's three; `FeatChoice.Allows`
   checks a pick, `Skill.IsSkill` for a skills one). They are picked in the improvements step,
@@ -269,6 +269,28 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   `CharacterDraft.FeatProficiencyPicks`, one per such feat: the background's feat, then
   `SelectedFeatIds`, so Skilled taken twice has two. Another background feat or set of feats clears them, and a pick
   the race, background, class or another pick gives is refused as other proficiency picks are.
+- Expertise counts the proficiency bonus twice on a skill the character is proficient in. A class
+  gives it from a level (`Class.ExpertiseGrants`, a `jsonb` column): a rogue two at 1 and 6, a bard
+  two at 3 and 10 (2014) or 2 and 9 (2024), a 2024 ranger one at 2 and two at 9, a 2024 wizard one
+  of six skills at 2 (Scholar). `Class.ExpertiseChoiceAt` adds them up to one choice for the level.
+  A feat gives one skill (`Feat.ExpertiseCount`: Prodigy, Skill Expert, Boon of Skill, Echoing
+  Soul). A 2014 rogue may take thieves' tools; a tool has no number on the sheet, so it is only marked.
+  The generator's `ClassExpertiseParser` reads the classes' from the feature text, and
+  `ClassSeedDataTests` and `FeatSeedDataTests` pin who gives it. A subclass's expertise is not
+  read yet (the Knowledge cleric's is #178).
+- The picks are made in the improvements step, the first one after every skill and where the feats
+  that give one are taken, and kept in `CharacterDraft.ExpertisePicks`, one per class or feat by
+  its id (`ExpertisePick.SourceId`). `ExpertisePicks.FindInvalidPick` refuses a pick without the
+  proficiency or that has expertise already, in `ChooseExpertise` and at finalize alike; an earlier
+  step may take the skill back afterwards. Another class clears the picks, and a feat no longer
+  taken takes its own with it; another level keeps them and finalize refuses a count that no longer
+  fits. The character keeps them merged in `Character.ExpertiseIds`.
+- A character saved before expertise was asked for has no picks: its edit and level-up mark the
+  improvements step (`CharacterDraft.AskForMissingExpertise`, called by `CharacterEditStarter`),
+  so a level-up that brings no pick of its own still has the step finalize needs.
+- Jack of All Trades and Remarkable Athlete apply only without proficiency, so they never add to expertise.
+- A known limit: a feat's fixed expertise (Boon of Terror's Intimidation) and the 2024 Keen Mind's
+  and Observant's, which give it for a skill the character already has, are not applied yet.
 - Tools, instruments and gaming sets a race, background or class lets the player pick (a 2014
   dwarf's artisan's tools, a Criminal's gaming set, a bard's three instruments) are
   `ToolChoice`s on `Race`, `Background` and `Class`; a kind ("any gaming set") is every

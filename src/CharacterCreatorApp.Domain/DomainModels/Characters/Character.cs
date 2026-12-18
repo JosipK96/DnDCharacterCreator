@@ -33,6 +33,13 @@ public class Character : Entity<Guid>, IAuditable
     public Dictionary<string, int> AbilityScores { get; private set; } = [];
     public List<string> ProficiencyIds { get; private set; } = [];
     public List<string> LanguageIds { get; private set; } = [];
+
+    /// <summary>
+    /// The proficiencies the character has expertise in, which count the proficiency bonus twice.
+    /// Empty for a character made before they were asked for, until its next edit or level-up.
+    /// </summary>
+    public List<string> ExpertiseIds { get; private set; } = [];
+
     public List<string> SpellIds { get; private set; } = [];
 
     /// <summary>
@@ -135,6 +142,7 @@ public class Character : Entity<Guid>, IAuditable
         BackgroundId = rebuilt.BackgroundId;
         AbilityScores = new Dictionary<string, int>(rebuilt.AbilityScores);
         ProficiencyIds = [.. rebuilt.ProficiencyIds];
+        ExpertiseIds = [.. rebuilt.ExpertiseIds];
         LanguageIds = [.. rebuilt.LanguageIds];
         SpellIds = [.. rebuilt.SpellIds];
         FeatIds = [.. rebuilt.FeatIds];
@@ -246,6 +254,12 @@ public class Character : Entity<Guid>, IAuditable
     public void SetProficiencies(IEnumerable<string> proficiencyIds)
     {
         ProficiencyIds = proficiencyIds.Distinct().ToList();
+    }
+
+    /// <summary>The proficiencies picked for expertise, by the class and by feats alike.</summary>
+    public void SetExpertise(IEnumerable<string> proficiencyIds)
+    {
+        ExpertiseIds = proficiencyIds.Distinct().ToList();
     }
 
     public void SetSpells(IEnumerable<string> spellIds)

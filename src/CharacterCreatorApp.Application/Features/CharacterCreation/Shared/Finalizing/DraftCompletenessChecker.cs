@@ -159,6 +159,7 @@ public static class DraftCompletenessChecker
         // The spells step checks the same, but a draft whose level, class, subclass or scores
         // changed afterwards, or that never reached that step, still holds the old picks or none
         return FindMissingFeatChoice(draft, sources, raceName, level)
+            ?? FindInvalidExpertise(draft, sources, level)
             ?? SpellChoice.FindInvalidPick(
                 draft.SelectedSpellIds,
                 sources.ChoosableSpells,
@@ -175,6 +176,21 @@ public static class DraftCompletenessChecker
                 draft.FeatSpells,
                 sources.BonusSpellLists);
     }
+
+    // A rogue's two skills: a character made before they were asked for has none, and a skill
+    // picked again in an earlier step may have taken the proficiency from under one
+    private static Error? FindInvalidExpertise(CharacterDraft draft, CharacterSources sources, int level) =>
+        ExpertisePicks.FindInvalidPick(
+            draft.ExpertisePicks,
+            ExpertisePicks.ChoicesFor(sources.Class, level, sources.Feats),
+            CharacterBuilder.ProficiencyIds(
+                draft,
+                sources.Race,
+                sources.Subrace,
+                sources.Background,
+                sources.Class,
+                sources.Feats,
+                draft.FeatProficiencyPicks.SelectMany(pick => pick.ProficiencyIds)));
 
     // A level-up adds its hit points, and every result kept is for a level the character has and
     // one its die rolls: an edit may have lowered the level, or a reseed changed the die

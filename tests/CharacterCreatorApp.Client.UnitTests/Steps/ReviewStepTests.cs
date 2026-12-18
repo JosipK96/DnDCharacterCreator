@@ -75,6 +75,30 @@ public class ReviewStepTests : WizardStepTestBase
     }
 
     [Fact]
+    public void Render_WithExpertise_MarksTheSkillAndListsAToolApart()
+    {
+        // Arrange - thieves' tools have no modifier of their own to mark
+        var preview = Preview([]);
+        Api.Get(DraftPath("preview"), preview with
+        {
+            Proficiencies = [Skill("stealth", "Stealth"), Skill("insight", "Insight"), new("thieves-tools", "Thieves' Tools", "tools")],
+            ExpertiseIds = ["stealth", "thieves-tools"],
+            Stats = preview.Stats with
+            {
+                Skills = [new("stealth", "Stealth", "DEX", 7, true, true), new("insight", "Insight", "WIS", 3, true, false)],
+            },
+        });
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        var text = Squash(cut.Find("section, div").TextContent);
+        text.Should().Contain("Stealth (expertise)").And.Contain("Expertise with Thieves' Tools");
+        text.Should().NotContain("Insight (expertise)").And.NotContain("Expertise with Stealth");
+    }
+
+    [Fact]
     public void Render_WithABlockingIssue_SaysWhatIsMissingAndKeepsCreateDisabled()
     {
         // Arrange
@@ -146,7 +170,7 @@ public class ReviewStepTests : WizardStepTestBase
     }
 
     private static CharacterPreviewApiResponse Preview(List<SpellcastingStatApiResponse> spellcasting) => new(
-        "Elminster", 1, "2014", "Human", null, "Wizard", null, "Sage", "Medium", [], [], [], [], [],
+        "Elminster", 1, "2014", "Human", null, "Wizard", null, "Sage", "Medium", [], [], [], [], [], [],
         new CharacterStatsApiResponse(2, 8, 12, 2, 30, "1d6", 11, [], [], [], [], null, spellcasting, []),
         null);
 }

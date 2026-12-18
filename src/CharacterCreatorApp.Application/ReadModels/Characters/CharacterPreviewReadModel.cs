@@ -26,6 +26,9 @@ public sealed class CharacterPreviewReadModel
     public required string Size { get; init; }
 
     public List<ProficiencyReadModel> Proficiencies { get; set; } = [];
+
+    /// <summary>The proficiencies the character has expertise in, by id; the skills among them also say so in Stats.</summary>
+    public List<string> ExpertiseIds { get; set; } = [];
     public List<LanguageReadModel> Languages { get; set; } = [];
     public List<FeatureReadModel> Features { get; set; } = [];
     public List<SpellReadModel> Spells { get; set; } = [];

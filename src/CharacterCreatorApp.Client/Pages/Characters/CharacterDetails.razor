@@ -106,7 +106,7 @@
                                 <li class="sheet-row" data-testid="skill">
                                     <span class="prof-dot" data-proficient="@Proficient(skill.IsProficient)"></span>
                                     <span class="flex-1" data-testid="name">
-                                        @skill.Name <span class="text-xs text-pencil">@skill.AbilityId</span>
+                                        @skill.Name <span class="text-xs text-pencil">@skill.AbilityId@(skill.HasExpertise ? " · expertise" : string.Empty)</span>
                                     </span>
                                     <span class="font-semibold tabular-nums">@Signed(skill.Modifier)</span>
                                 </li>
@@ -165,7 +165,7 @@
                             {
                                 <li class="sheet-row justify-between">
                                     <span>@proficiency.Name</span>
-                                    <span class="text-sm text-pencil">@TypeLabel(proficiency.Type)</span>
+                                    <span class="text-sm text-pencil">@TypeLabel(proficiency.Type)@(character.ExpertiseIds.Contains(proficiency.Id) ? " · expertise" : string.Empty)</span>
                                 </li>
                             }
                         </ul>

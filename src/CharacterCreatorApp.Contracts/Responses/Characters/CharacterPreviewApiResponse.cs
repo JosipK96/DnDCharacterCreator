@@ -20,6 +20,7 @@ public record CharacterPreviewApiResponse(
     string BackgroundName,
     string Size,
     List<ProficiencyApiResponse> Proficiencies,
+    List<string> ExpertiseIds,
     List<LanguageApiResponse> Languages,
     List<FeatureApiResponse> Features,
     List<SpellApiResponse> Spells,

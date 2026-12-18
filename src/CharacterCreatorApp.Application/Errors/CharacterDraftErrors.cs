@@ -34,6 +34,7 @@ public static class CharacterDraftErrors
         public const string ToolPicksRequired = "CharacterDraft.ToolPicksRequired";
         public const string SpellIdsRequired = "CharacterDraft.SpellIdsRequired";
         public const string FightingStyleIdsRequired = "CharacterDraft.FightingStyleIdsRequired";
+        public const string ExpertisePicksRequired = "CharacterDraft.ExpertisePicksRequired";
         public const string BonusSpellsRequired = "CharacterDraft.BonusSpellsRequired";
         public const string BooksRequired = "CharacterDraft.BooksRequired";
         public const string ImprovementsRequired = "CharacterDraft.ImprovementsRequired";
@@ -245,6 +246,18 @@ public static class CharacterDraftErrors
     /// <summary>A feat's skill or tool pick of the wrong count, with a repeat, or with one the feat does not offer.</summary>
     public static Error InvalidFeatProficiencyPick(string featName, int count, IEnumerable<string> options) =>
         Error.Validation("CharacterDraft.InvalidFeatProficiencyPick", $"{featName} offers {count} different pick(s) from {string.Join(", ", options)}.");
+
+    // --- Expertise ---
+
+    /// <summary>A class's or feat's expertise pick of the wrong count, with a repeat, or with one it does not offer.</summary>
+    public static Error InvalidExpertisePick(string offeredBy, int count, IEnumerable<string> options) =>
+        Error.Validation("CharacterDraft.InvalidExpertisePick", $"{offeredBy} gives expertise in {count} different proficiencies from {string.Join(", ", options)}.");
+
+    public static Error ExpertiseNotProficient(string offeredBy, string proficiencyId) =>
+        Error.Validation("CharacterDraft.ExpertiseNotProficient", $"{offeredBy} gives expertise only in what the character is proficient in, and it is not in {proficiencyId}.");
+
+    public static Error ExpertiseAlreadyPicked(string offeredBy, string proficiencyId) =>
+        Error.Validation("CharacterDraft.ExpertiseAlreadyPicked", $"The character has expertise in {proficiencyId} already; pick another for {offeredBy}.");
 
     // --- Size and the background's feat ---
     public static Error SizeNotOffered(string raceName, string size, IEnumerable<string> sizes) =>

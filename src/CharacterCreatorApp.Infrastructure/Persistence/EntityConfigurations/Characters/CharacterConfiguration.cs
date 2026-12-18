@@ -72,6 +72,10 @@ public class CharacterConfiguration : IEntityTypeConfiguration<Character>
             .HasColumnType("jsonb")
             .HasJsonConversion();
 
+        builder.Property(c => c.ExpertiseIds)
+            .HasColumnType("jsonb")
+            .HasJsonConversion();
+
         builder.Property(c => c.LanguageIds)
             .HasColumnType("jsonb")
             .HasJsonConversion();

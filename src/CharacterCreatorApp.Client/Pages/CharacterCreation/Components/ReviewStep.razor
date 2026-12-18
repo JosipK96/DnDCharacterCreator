@@ -74,13 +74,19 @@
                     <dl class="text-sm">
                         @foreach (var skill in preview.Stats.Skills.Where(s => s.IsProficient))
                         {
-                            <KeyFact Label="@skill.Name">@Signed(skill.Modifier)</KeyFact>
+                            <KeyFact Label="@(skill.HasExpertise ? $"{skill.Name} (expertise)" : skill.Name)">@Signed(skill.Modifier)</KeyFact>
                         }
                     </dl>
 
                     @if (!preview.Stats.Skills.Any(s => s.IsProficient))
                     {
                         <p class="text-sm text-pencil">No skill proficiencies.</p>
+                    }
+
+                    @* A 2014 rogue's thieves' tools: no skill, so no modifier of their own above *@
+                    @foreach (var tool in preview.Proficiencies.Where(p => preview.ExpertiseIds.Contains(p.Id) && preview.Stats.Skills.All(s => s.SkillId != p.Id)))
+                    {
+                        <p class="text-sm">Expertise with @tool.Name</p>
                     }
 
                     <p class="mt-2 border-t-2 border-ink pt-2 text-sm text-pencil">

@@ -60,6 +60,23 @@ public class FeatSeedDataTests
         skilled.Choice.Options.Should().Contain(["athletics", "thieves-tools"]);
     }
 
+    [Fact]
+    public async Task Feats_OnlyTheOnesGivingExpertiseInAnySkillAskForAPick()
+    {
+        // Act
+        var feats = await ReadFeatsAsync();
+
+        // Assert - one skill the character is proficient in, for each
+        feats.Where(f => f.ExpertiseCount > 0).ToDictionary(f => f.Id, f => f.ExpertiseCount).Should().BeEquivalentTo(new Dictionary<string, int>
+        {
+            ["boon_of_skill"] = 1,
+            ["echoing_soul"] = 1,
+            ["prodigy"] = 1,
+            ["skill_expert_2014"] = 1,
+            ["skill_expert_2024"] = 1,
+        });
+    }
+
     [Theory]
     [InlineData("resilient_2014")]
     [InlineData("resilient_2024")]

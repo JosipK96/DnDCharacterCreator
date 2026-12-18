@@ -119,6 +119,23 @@ public class CharacterDraftService(HttpClient http)
         PutAsync(draftId, "fighting-styles", new ChooseFightingStylesApiRequest(featIds));
 
     /// <summary>
+    /// The expertise the class and feats let the character pick, with what it is proficient in to
+    /// pick from, for the feats the improvements step has now and the skills picked for them.
+    /// </summary>
+    public async Task<List<ExpertiseChoiceApiResponse>> GetExpertiseChoicesAsync(
+        Guid draftId, IEnumerable<string> featIds, IEnumerable<string> featProficiencyIds)
+    {
+        var query = string.Join("&", featIds.Select(id => $"feat={Uri.EscapeDataString(id)}")
+            .Concat(featProficiencyIds.Select(id => $"proficiency={Uri.EscapeDataString(id)}")));
+        var response = await _http.GetAsync($"/api/character-drafts/{draftId}/expertise-choices{(query.Length == 0 ? string.Empty : "?" + query)}");
+        return await response.ReadAsync<List<ExpertiseChoiceApiResponse>>();
+    }
+
+    /// <summary>One pick for the class and for each feat GetExpertiseChoicesAsync lists.</summary>
+    public Task ChooseExpertiseAsync(Guid draftId, List<ExpertisePickApiModel> picks) =>
+        PutAsync(draftId, "expertise", new ChooseExpertiseApiRequest(picks));
+
+    /// <summary>
     /// What the draft's race, class, background and level owe the player to pick: the
     /// improvements, the race's feats, the background's feat, the languages and the hit die.
     /// </summary>

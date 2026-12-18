@@ -27,8 +27,8 @@ public sealed record AbilityStat(string AbilityId, int Score, int Modifier);
 /// <summary>A saving throw, including the proficiency bonus when the class is proficient.</summary>
 public sealed record SavingThrowStat(string AbilityId, int Modifier, bool IsProficient);
 
-/// <summary>A skill check, including the proficiency bonus when the character is proficient.</summary>
-public sealed record SkillStat(string SkillId, string Name, string AbilityId, int Modifier, bool IsProficient);
+/// <summary>A skill check, including the proficiency bonus when the character is proficient, and twice with expertise.</summary>
+public sealed record SkillStat(string SkillId, string Name, string AbilityId, int Modifier, bool IsProficient, bool HasExpertise);
 
 /// <summary>The slots of one spell level the character has, back on a long rest.</summary>
 public sealed record SpellSlotStat(int SpellLevel, int Slots);

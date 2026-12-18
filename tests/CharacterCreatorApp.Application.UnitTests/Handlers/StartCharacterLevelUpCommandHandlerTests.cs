@@ -23,6 +23,7 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
     private readonly Mock<IRaceRepository> _raceRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IClassRepository> _classRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IBackgroundRepository> _backgroundRepositoryMock = new(MockBehavior.Strict);
+    private readonly Mock<IFeatRepository> _featRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new(MockBehavior.Strict);
     private readonly Mock<IUserContext> _userContextMock = new(MockBehavior.Strict);
     private readonly FakeTimeProvider _timeProvider = new(new DateTimeOffset(2026, 10, 23, 9, 0, 0, TimeSpan.Zero));
@@ -58,6 +59,7 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
             _raceRepositoryMock.Object,
             _classRepositoryMock.Object,
             _backgroundRepositoryMock.Object,
+            _featRepositoryMock.Object,
             _unitOfWorkMock.Object,
             _userContextMock.Object,
             _timeProvider);
@@ -127,6 +129,28 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
         result.IsSuccess.Should().BeTrue();
         _created!.Level.Should().Be(6);
         _created.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Languages);
+    }
+
+    [Fact]
+    public async Task Handle_WithABuildThatNeverPickedItsClassesExpertise_AsksForTheImprovementsStepToo()
+    {
+        // Arrange - made before the class asked; level 6 alone brings this wizard no pick
+        var character = Mirabel(level: 5);
+        var wizard = Wizard();
+        wizard.ExpertiseGrants = [new ClassExpertiseGrant { Level = 2, Count = 1, Options = ["arcana"] }];
+        _characterRepositoryMock.Setup(r => r.GetByIdAsync(character.Id, _userId, _cts.Token)).ReturnsAsync(character);
+        _draftRepositoryMock.Setup(r => r.GetEditAsync(character.Id, _userId, _cts.Token)).ReturnsAsync((CharacterDraft?)null);
+        _draftRepositoryMock.Setup(r => r.GetBuildAsync(character.Id, _userId, _cts.Token)).ReturnsAsync(Build(level: 5));
+        _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("wizard", _cts.Token)).ReturnsAsync(wizard);
+        _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(wizard);
+
+        // Act
+        var result = await _sut.Handle(new StartCharacterLevelUpCommand(character.Id), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _created!.Level.Should().Be(6);
+        _created.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements);
     }
 
     [Fact]

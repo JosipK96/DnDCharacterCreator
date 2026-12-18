@@ -34,6 +34,9 @@ public sealed record ClassSeedRow
 
     /// <summary>The languages the class's features give and from which level; see Class.LanguageGrants.</summary>
     public List<ClassLanguageGrant> LanguageGrants { get; init; } = [];
+
+    /// <summary>The expertise the class's features let the player pick and from which level; see Class.ExpertiseGrants.</summary>
+    public List<ClassExpertiseGrant> ExpertiseGrants { get; init; } = [];
 }
 
 public sealed record ProficiencyChoiceSeedRow

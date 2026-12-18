@@ -883,6 +883,67 @@ public class CharacterStatsCalculatorTests
         stats.Speed.Should().Be(55);
     }
 
+    [Theory]
+    // Twice the proficiency bonus (+2 at 1, +3 at 5, +4 at 9, +6 at 17) on Dexterity 16 (+3)
+    [InlineData(1, 7)]
+    [InlineData(5, 9)]
+    [InlineData(9, 11)]
+    [InlineData(17, 15)]
+    public void Calculate_WithExpertiseInASkill_AddsTwiceTheProficiencyBonus(int level, int expected)
+    {
+        // Arrange
+        var input = Input(level: level, scores: Flat(dexterity: 16), proficiencies: ["stealth", "acrobatics"], expertise: ["stealth"]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        var stealth = stats.Skills.Single(s => s.SkillId == Skill.Stealth.Id);
+        stealth.Modifier.Should().Be(expected);
+        (stealth.IsProficient, stealth.HasExpertise).Should().Be((true, true));
+
+        var acrobatics = stats.Skills.Single(s => s.SkillId == Skill.Acrobatics.Id);
+        acrobatics.Modifier.Should().Be(3 + GetBonus(level));
+        acrobatics.HasExpertise.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Calculate_WithExpertiseInPerception_CountsItInPassivePerception()
+    {
+        // Arrange - 10, Wisdom 10 (+0) and twice +2
+        var input = Input(scores: Flat(), proficiencies: ["perception"], expertise: ["perception"]);
+
+        // Act & Assert
+        CharacterStatsCalculator.Calculate(input).PassivePerception.Should().Be(14);
+    }
+
+    [Fact]
+    public void Calculate_WithExpertiseAndJackOfAllTrades_AddsNoHalfBonusOnTop()
+    {
+        // Arrange - a level 5 bard (+3): 6 with expertise, and half of 3 only where it has no proficiency
+        var input = Input(level: 5, scores: Flat(), proficiencies: ["stealth"], expertise: ["stealth"], features: [CheckBonuses.JackOfAllTradesFeatureIds[0]]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Skills.Single(s => s.SkillId == Skill.Stealth.Id).Modifier.Should().Be(6);
+        stats.Skills.Single(s => s.SkillId == Skill.Arcana.Id).Modifier.Should().Be(1);
+    }
+
+    [Fact]
+    public void Calculate_WithExpertiseInASkillItIsNotProficientIn_DoublesNothing()
+    {
+        // Arrange
+        var input = Input(scores: Flat(), expertise: ["stealth"]);
+
+        // Act
+        var stealth = CharacterStatsCalculator.Calculate(input).Skills.Single(s => s.SkillId == Skill.Stealth.Id);
+
+        // Assert
+        (stealth.Modifier, stealth.HasExpertise).Should().Be((0, false));
+    }
+
     private static int GetBonus(int level) => CharacterStatsCalculator.GetProficiencyBonus(level);
 
     private static Dictionary<string, int> Flat(int dexterity = 10) => Scores(strength: 10, dexterity: dexterity, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10);
@@ -903,7 +964,8 @@ public class CharacterStatsCalculatorTests
         SpellSlots? spellSlots = null,
         Dictionary<int, int>? hitDieResults = null,
         SpellcastingSource[]? spellcasting = null,
-        AttackCantrip[]? attackCantrips = null) =>
-        new(level, scores ?? Scores(), proficiencies ?? [], hitDie, hitDieResults ?? [], savingThrows ?? [], speed, raceId, subraceId, subclassId, feats ?? [], features ?? [],
+        AttackCantrip[]? attackCantrips = null,
+        string[]? expertise = null) =>
+        new(level, scores ?? Scores(), proficiencies ?? [], expertise ?? [], hitDie, hitDieResults ?? [], savingThrows ?? [], speed, raceId, subraceId, subclassId, feats ?? [], features ?? [],
             unarmoredArmorClasses ?? [], armorClassBonus, spellSlots ?? SpellSlots.None, spellcasting ?? [], attackCantrips ?? []);
 }

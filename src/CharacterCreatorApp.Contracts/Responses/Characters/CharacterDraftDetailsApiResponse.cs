@@ -1,4 +1,5 @@
 using CharacterCreatorApp.Contracts.Responses.Feats;
+using CharacterCreatorApp.Contracts.Responses.Proficiencies;
 
 namespace CharacterCreatorApp.Contracts.Responses.Characters;
 
@@ -57,6 +58,9 @@ public class CharacterDraftDetailsApiResponse
     /// background's feat first, then SelectedFeatIds' in order.
     /// </summary>
     public List<FeatProficiencyPickApiModel> FeatProficiencyPicks { get; set; } = [];
+
+    /// <summary>The expertise picked, one entry for the class and for each feat that gives some.</summary>
+    public List<ExpertisePickApiModel> ExpertisePicks { get; set; } = [];
 
     /// <summary>The Fighting Style feats picked for the class's Fighting Style features.</summary>
     public List<string> FightingStyleIds { get; set; } = [];

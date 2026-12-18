@@ -311,7 +311,8 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "barbarian",
@@ -360,7 +361,8 @@
     "Spellcasting": null,
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "bard",
@@ -726,7 +728,57 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": [
+      {
+        "Level": 3,
+        "Count": 2,
+        "Options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival"
+        ]
+      },
+      {
+        "Level": 10,
+        "Count": 2,
+        "Options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival"
+        ]
+      }
+    ]
   },
   {
     "Id": "cleric",
@@ -1061,7 +1113,8 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "druid",
@@ -1417,7 +1470,8 @@
         ],
         "ChoiceCount": 0
       }
-    ]
+    ],
+    "ExpertiseGrants": []
   },
   {
     "Id": "fighter",
@@ -1466,7 +1520,8 @@
     "Spellcasting": null,
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "monk",
@@ -1545,7 +1600,8 @@
     "Spellcasting": null,
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "paladin",
@@ -1825,7 +1881,8 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "ranger",
@@ -2122,7 +2179,8 @@
         "Languages": [],
         "ChoiceCount": 1
       }
-    ]
+    ],
+    "ExpertiseGrants": []
   },
   {
     "Id": "rogue",
@@ -2181,6 +2239,58 @@
           "Thieves' Cant"
         ],
         "ChoiceCount": 0
+      }
+    ],
+    "ExpertiseGrants": [
+      {
+        "Level": 1,
+        "Count": 2,
+        "Options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival",
+          "thieves-tools"
+        ]
+      },
+      {
+        "Level": 6,
+        "Count": 2,
+        "Options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival",
+          "thieves-tools"
+        ]
       }
     ]
   },
@@ -2519,7 +2629,8 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "warlock",
@@ -2726,7 +2837,8 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "wizard",
@@ -3063,7 +3175,8 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "artificer-2024",
@@ -3377,7 +3490,8 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "barbarian-2024",
@@ -3426,7 +3540,8 @@
     "Spellcasting": null,
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "bard-2024",
@@ -3797,7 +3912,57 @@
         "Level": 20
       }
     ],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": [
+      {
+        "Level": 2,
+        "Count": 2,
+        "Options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival"
+        ]
+      },
+      {
+        "Level": 9,
+        "Count": 2,
+        "Options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival"
+        ]
+      }
+    ]
   },
   {
     "Id": "cleric-2024",
@@ -4132,7 +4297,8 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "druid-2024",
@@ -4487,7 +4653,8 @@
         ],
         "ChoiceCount": 0
       }
-    ]
+    ],
+    "ExpertiseGrants": []
   },
   {
     "Id": "fighter-2024",
@@ -4537,7 +4704,8 @@
     "Spellcasting": null,
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "monk-2024",
@@ -4616,7 +4784,8 @@
     "Spellcasting": null,
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "paladin-2024",
@@ -4915,7 +5084,8 @@
         "Level": 5
       }
     ],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "ranger-2024",
@@ -5217,6 +5387,56 @@
         "Languages": [],
         "ChoiceCount": 2
       }
+    ],
+    "ExpertiseGrants": [
+      {
+        "Level": 2,
+        "Count": 1,
+        "Options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival"
+        ]
+      },
+      {
+        "Level": 9,
+        "Count": 2,
+        "Options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival"
+        ]
+      }
     ]
   },
   {
@@ -5272,6 +5492,56 @@
           "Thieves' Cant"
         ],
         "ChoiceCount": 1
+      }
+    ],
+    "ExpertiseGrants": [
+      {
+        "Level": 1,
+        "Count": 2,
+        "Options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival"
+        ]
+      },
+      {
+        "Level": 6,
+        "Count": 2,
+        "Options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival"
+        ]
       }
     ]
   },
@@ -5606,7 +5876,8 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "warlock-2024",
@@ -5818,7 +6089,8 @@
         "Level": 9
       }
     ],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": []
   },
   {
     "Id": "wizard-2024",
@@ -6152,6 +6424,20 @@
       }
     ],
     "AlwaysPreparedSpells": [],
-    "LanguageGrants": []
+    "LanguageGrants": [],
+    "ExpertiseGrants": [
+      {
+        "Level": 2,
+        "Count": 1,
+        "Options": [
+          "arcana",
+          "history",
+          "investigation",
+          "medicine",
+          "nature",
+          "religion"
+        ]
+      }
+    ]
   }
 ]

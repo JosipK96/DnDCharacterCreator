@@ -191,7 +191,7 @@ public class CreateCharacterTests : WizardStepTestBase
         ArrangeALevelUp();
         Api.Put(DraftPath("hit-points"));
         Api.Get(DraftPath("preview"), new CharacterPreviewApiResponse(
-            "Tordek", 5, "2014", "Dwarf", null, "Fighter", null, "Soldier", "Medium", [], [], [], [], [],
+            "Tordek", 5, "2014", "Dwarf", null, "Fighter", null, "Soldier", "Medium", [], [], [], [], [], [],
             new CharacterStatsApiResponse(3, 44, 16, 1, 25, "5d10", 11, [], [], [], [], null, [], []),
             null));
         Api.Post("/api/characters", CharacterId);

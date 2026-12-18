@@ -50,9 +50,9 @@ There are two overloads in `ModelBuilderExtensions`, and both set a
 `ValueComparer`, so every such column is change-tracked by content: the
 `Dictionary<string, int>` one compares entries, and the generic one compares the JSON.
 It serves `Character`'s lists (`ProficiencyIds`, `LanguageIds`, `SpellIds`, `FeatIds`,
-`FeatSavingThrowAbilityIds`), its `FeatSpells` and `HitDieResults`, and the draft's
+`FeatSavingThrowAbilityIds`, `ExpertiseIds`), its `FeatSpells` and `HitDieResults`, and the draft's
 choices (`AbilityScoreImprovements`, `RaceAbilityIncreases`, `BackgroundAbilityIncreases`,
-`FeatAbilityIncreases`, `FeatProficiencyPicks`, `FeatSpells`, `ToolPicks`,
+`FeatAbilityIncreases`, `FeatProficiencyPicks`, `ExpertisePicks`, `FeatSpells`, `ToolPicks`,
 `HitDieResults`); the full list is in `CharacterConfiguration` and
 `CharacterDraftConfiguration`. A character's features are not stored: `CharacterFeatures`
 works them out.

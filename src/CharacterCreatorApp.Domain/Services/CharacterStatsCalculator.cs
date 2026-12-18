@@ -9,8 +9,8 @@ namespace CharacterCreatorApp.Domain.Services;
 /// what the class or subclass gives instead (a barbarian's Unarmored Defense) when that is higher.
 /// Spell slots come from the class's or subclass's spell table, a warlock's Pact Magic apart, and
 /// a spell save DC and attack bonus for each ability the character casts spells with, and an
-/// attacks table row for each damaging cantrip. Skills without proficiency and initiative add what
-/// <see cref="CheckBonuses"/> gives.
+/// attacks table row for each damaging cantrip. A skill with expertise adds the proficiency bonus
+/// twice; skills without proficiency and initiative add what <see cref="CheckBonuses"/> gives.
 /// </summary>
 public static class CharacterStatsCalculator
 {
@@ -24,6 +24,8 @@ public static class CharacterStatsCalculator
         var proficientSkillIds = input.ProficiencyIds
             .Where(Skill.IsSkill)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var expertIds = input.ExpertiseIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var proficientSaves = input.SavingThrowAbilityIds
             .Select(id => AbilityScore.TryNormalize(id, out var normalized) ? normalized : null)
@@ -49,10 +51,14 @@ public static class CharacterStatsCalculator
             .Select(skill =>
             {
                 var isProficient = proficientSkillIds.Contains(skill.Id);
-                var modifier = GetModifier(scores, skill.AbilityId)
-                    + (isProficient ? proficiencyBonus : CheckBonuses.ForUnproficientCheck(skill.AbilityId, proficiencyBonus, input.FeatureIds));
 
-                return new SkillStat(skill.Id, skill.Name, skill.AbilityId, modifier, isProficient);
+                // Expertise doubles the bonus of a proficiency; without one there is nothing to double
+                var hasExpertise = isProficient && expertIds.Contains(skill.Id);
+                var bonus = isProficient
+                    ? proficiencyBonus * (hasExpertise ? 2 : 1)
+                    : CheckBonuses.ForUnproficientCheck(skill.AbilityId, proficiencyBonus, input.FeatureIds);
+
+                return new SkillStat(skill.Id, skill.Name, skill.AbilityId, GetModifier(scores, skill.AbilityId) + bonus, isProficient, hasExpertise);
             })
             .ToList();
 

@@ -33,6 +33,17 @@ public class CharacterStatsInputTests
     }
 
     [Fact]
+    public void For_KeepsTheExpertiseApartFromTheProficiencies()
+    {
+        // Arrange
+        var input = Build();
+
+        // Assert
+        input.ProficiencyIds.Should().Equal("stealth", "perception");
+        input.ExpertiseIds.Should().Equal("stealth");
+    }
+
+    [Fact]
     public void For_WithoutASubraceOrSubclass_LeavesTheirIdsOutAndWalksTheRacesSpeed()
     {
         // Arrange
@@ -124,7 +135,8 @@ public class CharacterStatsInputTests
         CharacterStatsInput.For(
             level: level,
             abilityScores: new Dictionary<string, int> { ["STR"] = 15, ["CON"] = 14 },
-            proficiencyIds: [],
+            proficiencyIds: ["stealth", "perception"],
+            expertiseIds: ["stealth"],
             hitDieResults: new Dictionary<int, int>(),
             featIds: [],
             featSavingThrowAbilityIds: featSavingThrows ?? [],

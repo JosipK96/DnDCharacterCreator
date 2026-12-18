@@ -11,6 +11,7 @@ namespace CharacterCreatorApp.Domain.Services;
 /// classes are the race's, class's and subclass's (Class.UnarmoredArmorClassesWith), the armour class bonus the race's, and the spell slots
 /// the class's or subclass's table row for the level (Class.SpellSlotsAt). The hit die results
 /// are the levels a level-up rolled for, or took the fixed value of (Character.HitDieResults).
+/// The expertise ids are the proficiencies that count the proficiency bonus twice (Character.ExpertiseIds).
 /// The spellcasting sources are what the character casts spells with, the class's first
 /// (Class.SpellcastingAt), then its race's and feats' spell picks. The attack cantrips are the
 /// character's damaging cantrips, each with the ability it is cast with. Nothing has a default, so a caller cannot leave a part out without the compiler saying so.
@@ -19,6 +20,7 @@ public sealed record CharacterStatsInput(
     int Level,
     IReadOnlyDictionary<string, int> AbilityScores,
     IReadOnlyCollection<string> ProficiencyIds,
+    IReadOnlyCollection<string> ExpertiseIds,
     string HitDie,
     IReadOnlyDictionary<int, int> HitDieResults,
     IReadOnlyCollection<string> SavingThrowAbilityIds,
@@ -45,6 +47,7 @@ public sealed record CharacterStatsInput(
         int level,
         IReadOnlyDictionary<string, int> abilityScores,
         IReadOnlyCollection<string> proficiencyIds,
+        IReadOnlyCollection<string> expertiseIds,
         IReadOnlyDictionary<int, int> hitDieResults,
         IReadOnlyCollection<string> featIds,
         IEnumerable<string> featSavingThrowAbilityIds,
@@ -58,6 +61,7 @@ public sealed record CharacterStatsInput(
             Level: level,
             AbilityScores: abilityScores,
             ProficiencyIds: proficiencyIds,
+            ExpertiseIds: expertiseIds,
             HitDie: @class.HitDie,
             HitDieResults: hitDieResults,
             SavingThrowAbilityIds: @class.SavingThrowAbilityIds.Concat(featSavingThrowAbilityIds).Distinct().ToList(),

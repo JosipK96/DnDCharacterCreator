@@ -131,6 +131,10 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                         .HasMaxLength(4)
                         .HasColumnType("character varying(4)");
 
+                    b.Property<string>("ExpertiseIds")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("FeatIds")
                         .IsRequired()
                         .HasColumnType("jsonb");
@@ -276,6 +280,10 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                         .HasMaxLength(4)
                         .HasColumnType("character varying(4)");
 
+                    b.Property<string>("ExpertisePicks")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("FeatAbilityIncreases")
                         .IsRequired()
                         .HasColumnType("jsonb");
@@ -396,6 +404,10 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(4)
                         .HasColumnType("character varying(4)");
+
+                    b.Property<string>("ExpertiseGrants")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("HitDie")
                         .IsRequired()
@@ -627,6 +639,9 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(4)
                         .HasColumnType("character varying(4)");
+
+                    b.Property<int>("ExpertiseCount")
+                        .HasColumnType("integer");
 
                     b.PrimitiveCollection<List<string>>("GrantedLanguageIds")
                         .IsRequired()

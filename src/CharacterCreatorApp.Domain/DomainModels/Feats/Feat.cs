@@ -38,6 +38,12 @@ namespace CharacterCreatorApp.Domain.DomainModels.Feats
 
         public FeatChoice? Choice { get; set; }
 
+        /// <summary>
+        /// How many of the skills the character is proficient in the player picks for expertise:
+        /// one for Skill Expert, Prodigy and a few more, 0 for every other feat.
+        /// </summary>
+        public int ExpertiseCount { get; set; }
+
         /// <summary>The spells the player picks from a class list: Magic Initiate's two cantrips and a 1st-level spell.</summary>
         public BonusSpellChoice? SpellChoice { get; set; }
     }

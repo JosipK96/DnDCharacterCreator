@@ -152,6 +152,9 @@ internal sealed class FeatImporter(FiveEToolsSource source, EntryRenderer render
             GrantedLanguageIds = GrantedLanguages(feat),
             GrantedSpellIds = GrantedSpells(feat, spellIdsByKey),
             Choice = Choice(feat),
+
+            // Named skills ({"perception": true}) are not a pick, and are left out until they are modelled
+            ExpertiseCount = feat.Objects("expertise").Sum(e => e.Int("anyProficientSkill") ?? 0),
             SpellChoice = AdditionalSpells.Choice(feat.Objects("additionalSpells").ToList(), edition),
         };
     }

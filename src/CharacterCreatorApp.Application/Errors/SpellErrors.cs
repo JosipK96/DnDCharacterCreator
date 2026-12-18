@@ -1,4 +1,4 @@
-using CharacterCreatorApp.Domain.Common.Results;
+﻿using CharacterCreatorApp.Domain.Common.Results;
 
 namespace CharacterCreatorApp.Application.Errors;
 

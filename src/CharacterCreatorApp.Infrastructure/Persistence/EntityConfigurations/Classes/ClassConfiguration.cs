@@ -1,4 +1,4 @@
-using CharacterCreatorApp.Domain.DomainModels.Classes;
+﻿using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
 using CharacterCreatorApp.Infrastructure.Persistence.Extensions;
 

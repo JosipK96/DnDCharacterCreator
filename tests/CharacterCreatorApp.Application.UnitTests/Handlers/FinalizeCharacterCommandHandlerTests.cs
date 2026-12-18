@@ -963,7 +963,7 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
     [Fact]
     public async Task Handle_AddsTheSpellsTheClassAlwaysHasPreparedByTheCharactersLevel()
     {
-        // Arrange - like a 2024 paladin's Divine Smite from 2 and Find Steed from 5, at level 1 only the first is out of reach
+        // Arrange - a spell given from level 1 and one from level 2, as a 2024 paladin's Find Steed comes later than its Divine Smite; at level 1 only the second is out of reach
         var draft = CreateWizardDraft(["fire_bolt", "light", "shield", "magic_missile"]);
         var wizard = Wizard();
         wizard.AlwaysPreparedSpells =

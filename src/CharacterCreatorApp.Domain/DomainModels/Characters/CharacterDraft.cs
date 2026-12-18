@@ -310,8 +310,13 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             }
 
             Level = level + 1;
+
+            // A spell picked before the class or subclass gave it (a ranger's Hunter's Mark, as 2024 data now has it prepared) is refused at finalize, so the step
+            // that swaps it must be on the way even when the level changes no count
+            var picksAPreparedSpell = SelectedSpellIds.Intersect(@class.AlwaysPreparedSpellIdsAt(level + 1, subclass)).Any();
             LevelUpChoices = @class.ChoicesGainedAt(level + 1, subclass, abilityScores)
                 .Prepend(DraftChoice.HitPoints)
+                .Concat(picksAPreparedSpell ? [DraftChoice.Spells] : [])
                 .Concat(ChoicesNeeded)
                 .Distinct()
                 .ToList();

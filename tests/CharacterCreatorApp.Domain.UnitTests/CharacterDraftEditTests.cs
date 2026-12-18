@@ -238,6 +238,25 @@ public class CharacterDraftEditTests
         edit.ChoicesNeeded.Should().Equal(DraftChoice.HitPoints);
     }
 
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(6, false)]
+    public void LevelUp_ASpellPickedBeforeTheClassGaveItAsAlwaysPrepared_AsksForTheSpellsToSwapIt(int givenFromLevel, bool asksForSpells)
+    {
+        // Arrange - Cure Wounds was picked, then the class data came to prepare it; no spell count changes at 5,
+        // so without this the level-up would offer no step to swap it and finalize would refuse it
+        var edit = CharacterDraft.StartEdit(CompletedBuild(), FakeTimeProvider);
+        var cleric = Cleric();
+        cleric.AlwaysPreparedSpells = [new ClassSpell { SpellId = "cure_wounds", Level = givenFromLevel }];
+
+        // Act
+        edit.LevelUp(cleric, Life(), StandardArray());
+
+        // Assert - a spell given only from a later level is still an ordinary pick
+        edit.LevelUpChoices.Contains(DraftChoice.Spells).Should().Be(asksForSpells);
+        edit.ChoicesNeeded.Contains(DraftChoice.Spells).Should().Be(asksForSpells);
+    }
+
     [Fact]
     public void LevelUp_ALevelWithAnImprovement_AsksForTheHitPointsAndTheImprovement()
     {

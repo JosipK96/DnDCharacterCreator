@@ -57,12 +57,14 @@ jobs:
           date -u +%T > out/end.txt
           echo "ERR_NETWORK_CHANGED lines: $(grep -c ERR_NETWORK_CHANGED out/tests.log || true)"
           tail -n 6 out/tests.log
-          exit $code      - uses: actions/upload-artifact@v7
+          exit $code
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: repro-${{ matrix.churn }}
           path: out
           retention-days: 3
+
 
 
 

@@ -86,9 +86,9 @@ public class Race
     public string? SpellcastingAbility { get; set; }
 
     /// <summary>
-    /// The abilities the player picks the race's own spells' one from, by canonical id, where the
-    /// race has spells but no spell pick to ask it with: a Monsters of the Multiverse
-    /// githyanki's INT, WIS or CHA. Empty when the ability is fixed or there are no spells.
+    /// The abilities the player picks the race's own spells' one from, by canonical id, whether or
+    /// not it has a spell pick as well: a Monsters of the Multiverse githyanki's INT, WIS or CHA.
+    /// Empty when the ability is fixed or there are no spells.
     /// </summary>
     public List<string> SpellcastingAbilityOptions { get; set; } = [];
 

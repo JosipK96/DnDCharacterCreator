@@ -47,5 +47,7 @@ section for the area you are changing. Ability keys, language ids and proficienc
   `CheckBonuses`; `SeedDataIntegrityTests` fails when the data has one that list doesn't name.
 - Speed bonuses (Unarmored Movement, Fast Movement, Roving, Superior Mobility, Mobile, Speedy,
   Squat Nimbleness, Boon of Speed) are found by id in `SpeedBonuses`, guarded the same way.
+- A race's natural armour and armour class bonus are read from the entity (`Race.UnarmoredArmorClass`,
+  `Race.ArmorClassBonus`) and reach the calculator through `CharacterStatsInput.For`; never by race id.
 - A pick the race, background, class or another pick already gives is refused, in the step
   handler and again at finalize (`DraftCompletenessChecker`); keep both in step.

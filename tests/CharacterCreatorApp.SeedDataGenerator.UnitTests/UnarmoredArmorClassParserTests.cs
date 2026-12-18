@@ -46,6 +46,35 @@ public class UnarmoredArmorClassParserTests
             new UnarmoredArmorClass { Base = @base, AbilityId = abilityId, AllowsShield = allowsShield }, feature);
     }
 
+    [Theory]
+    [InlineData("2014 lizardfolk", "You have tough, scaly skin. When you aren't wearing armor, your AC is 13 + your Dexterity modifier. A shield's benefits apply as normal while you use your natural armor.", 13, null, true)]
+    [InlineData("loxodon", "You have thick, leathery skin. When you aren't wearing armor, your AC is 12 + your Constitution modifier. A shield's benefits apply as normal while you use your natural armor.", 12, "CON", false)]
+    [InlineData("thri-kreen", "While you aren't wearing armor, your carapace gives you a base Armor Class of 13 + your Dexterity modifier.", 13, null, true)]
+    [InlineData("PSZ goblin", "In addition, when you are wearing no armor, your AC is equal to 11 + your Dexterity modifier.", 11, null, true)]
+    [InlineData("tortle", "Your shell provides you a base AC of 17 (your Dexterity modifier doesn't affect this number). You can't wear light, medium, or heavy armor, but if you are using a shield, you can apply the shield's bonus as normal.", 17, null, false)]
+    public void ParseRace_ANaturalArmorTrait_ReadsItsFormula(string race, string text, int @base, string? abilityId, bool addsDexterity)
+    {
+        // Act
+        var armorClass = UnarmoredArmorClassParser.ParseRace(text);
+
+        // Assert
+        armorClass.Should().BeEquivalentTo(
+            new UnarmoredArmorClass { Base = @base, AbilityId = abilityId, AddsDexterity = addsDexterity, AllowsShield = true }, race);
+    }
+
+    [Theory]
+    [InlineData("You gain a +1 bonus to Armor Class.", 1)]
+    [InlineData("While shifted, you have a +1 bonus to your Armor Class.", 0)]
+    [InlineData("You gain a +4 bonus to your AC while in your shell.", 0)]
+    public void ParseRaceBonus_ReadsOnlyAPermanentBonus(string text, int expected)
+    {
+        // Act
+        var bonus = UnarmoredArmorClassParser.ParseRaceBonus(text);
+
+        // Assert
+        bonus.Should().Be(expected);
+    }
+
     [Fact]
     public void Parse_AFeatureWhoseShieldRuleIsInItsParent_ReadsTheShieldFromThere()
     {

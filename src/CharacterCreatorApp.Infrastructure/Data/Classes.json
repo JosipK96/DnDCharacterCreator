@@ -332,6 +332,7 @@
     "UnarmoredArmorClass": {
       "Base": 10,
       "AbilityId": "CON",
+      "AddsDexterity": true,
       "AllowsShield": true
     },
     "ProficiencyIds": [
@@ -1468,6 +1469,7 @@
     "UnarmoredArmorClass": {
       "Base": 10,
       "AbilityId": "WIS",
+      "AddsDexterity": true,
       "AllowsShield": false
     },
     "ProficiencyIds": [
@@ -3338,6 +3340,7 @@
     "UnarmoredArmorClass": {
       "Base": 10,
       "AbilityId": "CON",
+      "AddsDexterity": true,
       "AllowsShield": true
     },
     "ProficiencyIds": [
@@ -4461,6 +4464,7 @@
     "UnarmoredArmorClass": {
       "Base": 10,
       "AbilityId": "WIS",
+      "AddsDexterity": true,
       "AllowsShield": false
     },
     "ProficiencyIds": [

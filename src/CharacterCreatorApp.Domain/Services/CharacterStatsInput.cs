@@ -8,7 +8,7 @@ namespace CharacterCreatorApp.Domain.Services;
 /// throws and speed come from the chosen class and race, which the character stores only by id.
 /// Race, subrace, subclass and feats are here for the hit points they add (see HitPointBonuses),
 /// and the class and subclass feature ids for the check bonuses they give (see CheckBonuses); speed is the race's with its subrace's change (Race.SpeedWith), to which the calculator adds what SpeedBonuses gives. The unarmoured armour
-/// classes are the class's and subclass's (Class.UnarmoredArmorClassesWith), and the spell slots
+/// classes are the race's, class's and subclass's (Class.UnarmoredArmorClassesWith), the armour class bonus the race's, and the spell slots
 /// the class's or subclass's table row for the level (Class.SpellSlotsAt). The hit die results
 /// are the levels a level-up rolled for, or took the fixed value of (Character.HitDieResults).
 /// The spellcasting sources are what the character casts spells with, the class's first
@@ -29,6 +29,7 @@ public sealed record CharacterStatsInput(
     IReadOnlyCollection<string> FeatIds,
     IReadOnlyCollection<string> FeatureIds,
     IReadOnlyCollection<UnarmoredArmorClass> UnarmoredArmorClasses,
+    int ArmorClassBonus,
     SpellSlots SpellSlots,
     IReadOnlyList<SpellcastingSource> SpellcastingSources,
     IReadOnlyList<AttackCantrip> AttackCantrips)
@@ -66,7 +67,8 @@ public sealed record CharacterStatsInput(
             SubclassId: subclass?.Id,
             FeatIds: featIds,
             FeatureIds: CharacterFeatures.ClassFeaturesFor(@class, subclass, level).Select(f => f.Id).ToList(),
-            UnarmoredArmorClasses: @class.UnarmoredArmorClassesWith(subclass),
+            UnarmoredArmorClasses: new[] { race.UnarmoredArmorClass }.OfType<UnarmoredArmorClass>().Concat(@class.UnarmoredArmorClassesWith(subclass)).ToList(),
+            ArmorClassBonus: race.ArmorClassBonus,
             SpellSlots: @class.SpellSlotsAt(level, subclass),
             SpellcastingSources: new[] { @class.SpellcastingAt(level, subclass) }.OfType<SpellcastingSource>().Concat(bonusSpellcasting).ToList(),
             AttackCantrips: attackCantrips.ToList());

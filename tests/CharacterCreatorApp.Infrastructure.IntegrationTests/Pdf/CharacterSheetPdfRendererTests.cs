@@ -246,6 +246,7 @@ public class CharacterSheetPdfRendererTests
             FeatIds: [],
             FeatureIds: [],
             UnarmoredArmorClasses: [],
+            ArmorClassBonus: 0,
             SpellSlots: spellSlots,
             SpellcastingSources: spellcasting,
             AttackCantrips: attackCantrips ?? [])),

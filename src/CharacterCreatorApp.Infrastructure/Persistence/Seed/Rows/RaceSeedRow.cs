@@ -1,3 +1,4 @@
+using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
 using CharacterCreatorApp.Domain.DomainModels.Spells;
 
@@ -57,6 +58,12 @@ public sealed record RaceSeedRow
 
     /// <summary>The abilities the player picks its own spells' one from; see Race.SpellcastingAbilityOptions.</summary>
     public List<string> SpellcastingAbilityOptions { get; init; } = [];
+
+    /// <summary>A lizardfolk's or tortle's natural armour; see Race.UnarmoredArmorClass.</summary>
+    public UnarmoredArmorClass? UnarmoredArmorClass { get; init; }
+
+    /// <summary>A warforged's +1; see Race.ArmorClassBonus.</summary>
+    public int ArmorClassBonus { get; init; }
 
     public List<ToolChoice> ToolChoices { get; init; } = [];
 

@@ -1,4 +1,5 @@
-﻿using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
+using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
 using CharacterCreatorApp.Domain.DomainModels.Spells;
 using CharacterCreatorApp.Domain.ValueObjects;
 
@@ -67,6 +68,12 @@ public class Race
 
     /// <summary>The tools the player picks for the race: a 2014 dwarf's smith's tools, brewer's supplies or mason's tools.</summary>
     public List<ToolChoice> ToolChoices { get; set; } = [];
+
+    /// <summary>The armour class the race gives without armour (a lizardfolk's 13 + DEX, a tortle's 17); null for most.</summary>
+    public UnarmoredArmorClass? UnarmoredArmorClass { get; set; }
+
+    /// <summary>A bonus to armour class on top of whichever way it is worked out: a warforged's +1.</summary>
+    public int ArmorClassBonus { get; set; }
 
     public ICollection<RaceLanguage> RaceLanguages { get; set; } = [];
     public ICollection<RaceAbilityBonus> AbilityBonuses { get; set; } = [];

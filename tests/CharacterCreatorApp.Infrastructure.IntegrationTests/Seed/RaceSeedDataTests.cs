@@ -1,3 +1,4 @@
+using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.ValueObjects;
 using CharacterCreatorApp.Infrastructure.Persistence.Seed;
 using CharacterCreatorApp.Infrastructure.Persistence.Seed.Rows;
@@ -417,6 +418,42 @@ public class RaceSeedDataTests
             .Where(r => r.AbilityBonuses.Count != 0 || r.AbilityChoiceCount != 0)
             .Select(r => r.Id)
             .Should().BeEmpty();
+    }
+
+    [Theory]
+    // Each book's own wording: "your AC is 13 + your Dexterity modifier", "12 + your Constitution
+    // modifier" (no Dexterity), "a base AC of 17 (your Dexterity modifier doesn't affect this number)"
+    [InlineData("lizardfolk_vgm", 13, null, true)]
+    [InlineData("lizardfolk_mpmm", 13, null, true)]
+    [InlineData("locathah_lr", 12, null, true)]
+    [InlineData("autognome_aag", 13, null, true)]
+    [InlineData("thri_kreen_aag", 13, null, true)]
+    [InlineData("goblin_psz", 11, null, true)]
+    [InlineData("loxodon_ggr", 12, "CON", false)]
+    [InlineData("tortle_mpmm", 17, null, false)]
+    [InlineData("tortle_ttp", 17, null, false)]
+    public async Task Race_HasTheNaturalArmorOfItsBook(string raceId, int @base, string? abilityId, bool addsDexterity)
+    {
+        // Act
+        var race = await ReadRaceAsync(raceId);
+
+        // Assert
+        race.UnarmoredArmorClass.Should().BeEquivalentTo(
+            new UnarmoredArmorClass { Base = @base, AbilityId = abilityId, AddsDexterity = addsDexterity, AllowsShield = true });
+    }
+
+    [Fact]
+    public async Task OnlyTheRacesWithNaturalArmor_HaveAnArmorClassFromTheirRace()
+    {
+        // Act - the other way round: a race the book gives no natural armour must not get one, and
+        // the warforged's +1 (Integrated Protection) is the only bonus; a shifter's and a Simic hybrid's apply only at times
+        var races = await SeedFile.ReadListAsync<RaceSeedRow>(Path.Combine(SeedService.DataPath, "Races.json"), TestContext.Current.CancellationToken);
+
+        // Assert
+        races.Where(r => r.UnarmoredArmorClass != null).Select(r => r.Id).Should().BeEquivalentTo(
+            "lizardfolk_vgm", "lizardfolk_mpmm", "locathah_lr", "autognome_aag", "thri_kreen_aag", "goblin_psz", "loxodon_ggr", "tortle_mpmm", "tortle_ttp");
+        races.Where(r => r.ArmorClassBonus != 0).Select(r => (r.Id, r.ArmorClassBonus)).Should().BeEquivalentTo(
+            [("warforged_erlw", 1), ("warforged_efa_2024", 1)]);
     }
 
     [Fact]

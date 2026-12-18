@@ -1590,6 +1590,7 @@
     "UnarmoredArmorClass": {
       "Base": 13,
       "AbilityId": null,
+      "AddsDexterity": true,
       "AllowsShield": true
     }
   },
@@ -2050,6 +2051,7 @@
     "UnarmoredArmorClass": {
       "Base": 10,
       "AbilityId": "CHA",
+      "AddsDexterity": true,
       "AllowsShield": false
     }
   },
@@ -2848,6 +2850,7 @@
     "UnarmoredArmorClass": {
       "Base": 10,
       "AbilityId": "CHA",
+      "AddsDexterity": true,
       "AllowsShield": true
     }
   },
@@ -3237,6 +3240,7 @@
     "UnarmoredArmorClass": {
       "Base": 10,
       "AbilityId": "CHA",
+      "AddsDexterity": true,
       "AllowsShield": true
     }
   },

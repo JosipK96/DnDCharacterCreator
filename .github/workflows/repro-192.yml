@@ -1,4 +1,4 @@
-# Temporary, for issue 192: shows whether containers coming and going on the runner make the
+﻿# Temporary, for issue 192: shows whether containers coming and going on the runner make the
 # browser tests fail. Deleted before the pull request merges.
 name: Repro 192
 
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        churn: [none, containers, none2, containers2]
+        churn: [a, b, c, d, e, f, g, h]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -30,30 +30,31 @@ jobs:
       - name: Build
         run: |
           dotnet sln CharacterCreatorApp.sln remove docker-compose.dcproj
-          dotnet build tests/CharacterCreatorApp.Client.IntegrationTests/CharacterCreatorApp.Client.IntegrationTests.csproj --configuration Release
+          dotnet build CharacterCreatorApp.sln --configuration Release
       - name: Install Chromium
         shell: pwsh
         run: tests/CharacterCreatorApp.Client.IntegrationTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
-      - name: Browser tests, with ${{ matrix.churn }}
+      - name: All integration tests, replica ${{ matrix.churn }}
         shell: bash
         run: |
           mkdir -p out
           docker events --format '{{.Time}} {{.Type}} {{.Action}} {{.Actor.Attributes.name}}' > out/docker-events.log &
-          ip monitor link > out/ip-monitor.log 2>&1 &
-          if [[ "${{ matrix.churn }}" == containers* ]]; then
-            ( for i in $(seq 1 60); do docker run --rm alpine:3 true; sleep 1; done ) > out/churn.log 2>&1 &
-          fi
+          ip monitor > out/ip-monitor.log 2>&1 &
           date -u +%T > out/start.txt
-          code=0
-          dotnet test --project tests/CharacterCreatorApp.Client.IntegrationTests/CharacterCreatorApp.Client.IntegrationTests.csproj \
-            --configuration Release --no-build --results-directory out > out/tests.log 2>&1 || code=$?
+          for project in tests/*.IntegrationTests/*.csproj; do
+            name="$(basename "$project" .csproj)"
+            dotnet test --project "$project" --configuration Release --no-build --results-directory out > "out/$name.log" 2>&1 &
+          done
+          wait || true
           date -u +%T > out/end.txt
-          grep -E "ERR_NETWORK_CHANGED" -c out/tests.log || true
-          tail -n 5 out/tests.log
-          exit $code
+          grep -c "ERR_NETWORK_CHANGED" out/*.log || true
+          grep -E "failed|passed" out/*.log | tail -n 6
+          grep -q " failed" out/CharacterCreatorApp.Client.IntegrationTests.log && exit 1
+          exit 0
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: repro-${{ matrix.churn }}
           path: out
           retention-days: 3
+

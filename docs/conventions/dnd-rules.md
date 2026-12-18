@@ -190,8 +190,9 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   tortle's flat 17 (`UnarmoredArmorClass.AddsDexterity` off). A warforged's +1 (`Race.
   ArmorClassBonus`) is no way of its own: it is added to whichever applies. The generator reads
   both from the trait text (`UnarmoredArmorClassParser.ParseRace`, `ParseRaceBonus`), not from
-  5etools data, which only tags the trait; `RaceSeedDataTests` pins each race. A shifter's and a
-  Simic hybrid's +1 applies only at times, so it is left out until armour and conditions exist.
+  5etools data, which only tags the trait; `RaceSeedDataTests` pins each race. A shifter's +1
+  applies only while shifted, so it is left out. A Simic hybrid's +1 (Carapace) is one of the
+  level 5 Animal Enhancement picks, which the app does not ask for, so it is left out too.
 - Hit points are the hit die's maximum at level 1, then for each later level the die's result
   the player kept (`CharacterDraft.HitDieResults`, `Character.HitDieResults`: rolled, in the app
   or with real dice, or the fixed value taken) or else the fixed value, the die's average rounded

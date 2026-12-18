@@ -446,7 +446,7 @@ public class RaceSeedDataTests
     public async Task OnlyTheRacesWithNaturalArmor_HaveAnArmorClassFromTheirRace()
     {
         // Act - the other way round: a race the book gives no natural armour must not get one, and
-        // the warforged's +1 (Integrated Protection) is the only bonus; a shifter's and a Simic hybrid's apply only at times
+        // the warforged's +1 (Integrated Protection) is the only bonus; a shifter's applies only while shifted and a Simic hybrid's Carapace is a pick the app does not ask for
         var races = await SeedFile.ReadListAsync<RaceSeedRow>(Path.Combine(SeedService.DataPath, "Races.json"), TestContext.Current.CancellationToken);
 
         // Assert

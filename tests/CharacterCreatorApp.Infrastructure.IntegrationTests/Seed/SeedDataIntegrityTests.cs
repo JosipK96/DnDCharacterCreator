@@ -1,3 +1,4 @@
+using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
 using CharacterCreatorApp.Domain.Services;
 using CharacterCreatorApp.Domain.ValueObjects;
@@ -146,7 +147,8 @@ public partial class SeedDataIntegrityTests
         var feats = await ReadAsync<FeatRow>("Feats.json");
 
         // Act
-        var references = classes.SelectMany(c => (c.ProficiencyIds ?? []).Concat(c.ProficiencyChoices?.Options ?? []).Concat(ToolOptions(c.ToolChoices)).Select(id => $"class {c.Id}: {id}"))
+        var references = classes.SelectMany(c => (c.ProficiencyIds ?? []).Concat(c.ProficiencyChoices?.Options ?? []).Concat(ToolOptions(c.ToolChoices))
+                .Concat((c.ExpertiseGrants ?? []).SelectMany(g => g.Options)).Select(id => $"class {c.Id}: {id}"))
             .Concat(backgrounds.SelectMany(b => (b.ProficiencyIds ?? []).Concat(ToolOptions(b.ToolChoices)).Select(id => $"background {b.Id}: {id}")))
             .Concat(races.SelectMany(r => r.ProficiencyIds.Concat(r.SkillChoiceOptions).Concat(ToolOptions(r.ToolChoices)).Select(id => $"race {r.Id}: {id}")))
             .Concat(races.SelectMany(r => r.Subraces).SelectMany(s => s.ProficiencyIds.Select(id => $"subrace {s.Id}: {id}")))
@@ -459,7 +461,8 @@ public partial class SeedDataIntegrityTests
 
     private sealed record ProficiencyRow(string Id, string Name, string Type);
 
-    private sealed record ClassRow(string Id, List<string>? ProficiencyIds, ProficiencyChoiceRow? ProficiencyChoices, List<ToolChoice>? ToolChoices);
+    private sealed record ClassRow(
+        string Id, List<string>? ProficiencyIds, ProficiencyChoiceRow? ProficiencyChoices, List<ToolChoice>? ToolChoices, List<ClassExpertiseGrant>? ExpertiseGrants);
 
     private sealed record ProficiencyChoiceRow(List<string>? Options);
 

@@ -220,6 +220,23 @@ public sealed class ClassImporterTests : IDisposable
     }
 
     [Fact]
+    public async Task Import_FeaturesThatGiveExpertise_AreReadFromTheirTextWithTheirLevels()
+    {
+        // Arrange
+        var @class = Class("Testclass");
+        @class["classFeatures"]!.AsArray().Add("Expertise|Testclass||1");
+        @class["classFeatures"]!.AsArray().Add("Plain Feature|Testclass||2");
+        var expertise = Feature("Expertise", "Testclass", 1);
+        expertise["entries"] = Node("""["You gain Expertise in two of your skill proficiencies of your choice."]""");
+
+        // Act
+        var row = (await ImportAsync(File([@class], features: [expertise, Feature("Plain Feature", "Testclass", 2)]))).Classes.Single();
+
+        // Assert
+        row.ExpertiseGrants.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Level = 1, Count = 2 });
+    }
+
+    [Fact]
     public async Task Import_AFeature_IsDescribedByItsSrdTextOrItsBookReference()
     {
         // Arrange

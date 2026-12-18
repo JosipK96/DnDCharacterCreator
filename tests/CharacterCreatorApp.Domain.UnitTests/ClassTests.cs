@@ -1,5 +1,6 @@
 using CharacterCreatorApp.Domain.DomainModels.Characters;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
 using CharacterCreatorApp.Domain.DomainModels.Spells;
 using CharacterCreatorApp.Domain.Services;
 using CharacterCreatorApp.Domain.ValueObjects;
@@ -708,6 +709,77 @@ public class ClassTests
 
         // Act & Assert
         ranger.LanguageChoiceCountAt(level).Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(5, false)]
+    [InlineData(6, true)]
+    [InlineData(7, false)]
+    public void ChoicesGainedAt_AClassWithExpertiseToPick_AsksForTheImprovementsStepOnlyAtItsLevels(int level, bool asks)
+    {
+        // Arrange
+        var rogue = Rogue();
+
+        // Act
+        var choices = rogue.ChoicesGainedAt(level, subclass: null, NoScores);
+
+        // Assert
+        choices.Should().Equal(asks ? [DraftChoice.Improvements] : []);
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(5, 2)]
+    [InlineData(6, 4)]
+    [InlineData(20, 4)]
+    public void ExpertiseChoiceAt_ARogue_AddsTwoMoreAtSix(int level, int expected)
+    {
+        // Act
+        var choice = Rogue().ExpertiseChoiceAt(level);
+
+        // Assert - one choice, not one per level
+        choice!.Count.Should().Be(expected);
+        (choice.SourceId, choice.OfferedBy).Should().Be(("rogue", Rogue().Name));
+        choice.Options.Should().Equal("stealth", "thieves-tools");
+    }
+
+    [Fact]
+    public void ExpertiseChoiceAt_BeforeTheFirstGrant_IsNull()
+    {
+        // Arrange - a 2014 bard has none until 3
+        var bard = Class("bard");
+        bard.ExpertiseGrants = [new ClassExpertiseGrant { Level = 3, Count = 2, Options = ["stealth"] }];
+
+        // Act & Assert
+        bard.ExpertiseChoiceAt(2).Should().BeNull();
+        bard.ExpertiseChoiceAt(3).Should().NotBeNull();
+    }
+
+    [Theory]
+    [InlineData(new[] { "stealth", "insight" }, true)]
+    [InlineData(new[] { "stealth" }, false)]
+    [InlineData(new[] { "stealth", "insight", "arcana" }, false)]
+    [InlineData(new[] { "stealth", "stealth" }, false)]
+    [InlineData(new[] { "stealth", "light-armor" }, false)]
+    public void Allows_OnlyAsManyDifferentOptionsAsTheChoiceGives(string[] picks, bool allowed)
+    {
+        // Arrange
+        var choice = new ExpertiseChoice("rogue", "Rogue", 2, ["stealth", "insight", "arcana"]);
+
+        // Act & Assert
+        choice.Allows(picks).Should().Be(allowed);
+    }
+
+    private static Class Rogue()
+    {
+        var rogue = Class("rogue");
+        rogue.SubclassLevel = 20;
+        rogue.ExpertiseGrants =
+        [
+            new ClassExpertiseGrant { Level = 1, Count = 2, Options = ["stealth", "thieves-tools"] },
+            new ClassExpertiseGrant { Level = 6, Count = 2, Options = ["stealth", "thieves-tools"] },
+        ];
+        return rogue;
     }
 
     [Fact]

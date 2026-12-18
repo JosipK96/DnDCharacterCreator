@@ -1,6 +1,7 @@
 using CharacterCreatorApp.Api.Infrastructure.ApiProblemDetails;
 using CharacterCreatorApp.Api.Mapping;
 using CharacterCreatorApp.Application.Features.CharacterCreation.ChooseBonusSpells;
+using CharacterCreatorApp.Application.Features.CharacterCreation.ChooseExpertise;
 using CharacterCreatorApp.Application.Features.CharacterCreation.ChooseFightingStyles;
 using CharacterCreatorApp.Application.Features.CharacterCreation.ChooseLanguages;
 using CharacterCreatorApp.Application.Features.CharacterCreation.ChooseProficiencies;
@@ -13,6 +14,7 @@ using CharacterCreatorApp.Application.Features.CharacterCreation.GetBonusSpells;
 using CharacterCreatorApp.Application.Features.CharacterCreation.GetToolChoices;
 using CharacterCreatorApp.Application.Features.CharacterCreation.GetDraft;
 using CharacterCreatorApp.Application.Features.CharacterCreation.GetDraftChoicesOwed;
+using CharacterCreatorApp.Application.Features.CharacterCreation.GetExpertiseChoices;
 using CharacterCreatorApp.Application.Features.CharacterCreation.GetFeatEligibility;
 using CharacterCreatorApp.Application.Features.CharacterCreation.GetFightingStyles;
 using CharacterCreatorApp.Application.Features.CharacterCreation.GetIncompleteDraft;
@@ -245,6 +247,44 @@ namespace CharacterCreatorApp.Api.Controllers
             var response = await _sender.Send(new GetFightingStylesQuery(draftId), cancellationToken);
 
             return OkOrProblem(response, styles => styles.ToResponse());
+        }
+
+        /// <summary>
+        /// The proficiencies picked for expertise, one pick for the class and for each feat that
+        /// gives some, saved after the improvements step's feats.
+        /// </summary>
+        [HttpPut("{draftId:guid}/expertise")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(CustomProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(CustomProblemDetails), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> ChooseExpertise(Guid draftId, [FromBody] ChooseExpertiseApiRequest request, CancellationToken cancellationToken)
+        {
+            var picks = request.Picks.ConvertAll(pick => new ExpertisePick { SourceId = pick.SourceId, ProficiencyIds = pick.ProficiencyIds });
+            var response = await _sender.Send(new ChooseExpertiseCommand(draftId, picks), cancellationToken);
+
+            return NoContentOrProblem(response);
+        }
+
+        /// <summary>
+        /// The expertise the draft's class (a rogue's, a bard's) and feats (Skill Expert) let the
+        /// player pick, the class's first, each with the proficiencies the character has to pick
+        /// from; empty when none do. Each feat is one the improvements step has now, and each
+        /// proficiency one picked for a feat there (?feat=prodigy&amp;proficiency=stealth), since the
+        /// step asks before it saves them. The save still checks every pick.
+        /// </summary>
+        [HttpGet("{draftId:guid}/expertise-choices")]
+        [ProducesResponseType(typeof(List<ExpertiseChoiceApiResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(CustomProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(CustomProblemDetails), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetExpertiseChoices(
+            Guid draftId,
+            [FromQuery(Name = "feat")] List<string>? featIds,
+            [FromQuery(Name = "proficiency")] List<string>? featProficiencyIds,
+            CancellationToken cancellationToken)
+        {
+            var response = await _sender.Send(new GetExpertiseChoicesQuery(draftId, featIds ?? [], featProficiencyIds ?? []), cancellationToken);
+
+            return OkOrProblem(response, choices => choices.Select(choice => choice.ToResponse()).ToList());
         }
 
         /// <summary>

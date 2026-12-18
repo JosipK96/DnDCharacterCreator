@@ -510,6 +510,7 @@ public class CharacterTests
             userId, "New Name", 2, RulesEdition.Edition2014, "elf", "elf_high", "wizard", null, "sage",
             new Dictionary<string, int> { ["INT"] = 17 }, later);
         rebuilt.SetProficiencies(["arcana"]);
+        rebuilt.SetExpertise(["arcana"]);
         rebuilt.SetLanguages(["elvish-phb"]);
         rebuilt.SetSpells(["fire_bolt"]);
         rebuilt.SetFeats(["alert_2014"]);

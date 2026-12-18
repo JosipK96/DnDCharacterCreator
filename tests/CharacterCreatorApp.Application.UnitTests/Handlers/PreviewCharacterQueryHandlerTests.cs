@@ -360,6 +360,53 @@ public class PreviewCharacterQueryHandlerTests : IDisposable
         result.Errors[0].Code.Should().Be("CharacterDraft.Invalid");
     }
 
+    [Fact]
+    public async Task Handle_WithExpertisePicked_ShowsItWithTwiceTheProficiencyBonus()
+    {
+        // Arrange - level 1 (+2) with Dexterity 14 (+2)
+        ArrangeExpertFighterDraft().ChooseExpertise([new ExpertisePick { SourceId = "fighter", ProficiencyIds = ["stealth"] }]);
+
+        // Act
+        var result = await _sut.Handle(new PreviewCharacterQuery(_draftId), _cts.Token);
+
+        // Assert
+        result.Value.BlockingIssue.Should().BeNull();
+        result.Value.ExpertiseIds.Should().Equal("stealth");
+        var stealth = result.Value.Stats.Skills.Single(s => s.SkillId == "stealth");
+        (stealth.Modifier, stealth.HasExpertise).Should().Be((6, true));
+    }
+
+    [Fact]
+    public async Task Handle_WithoutTheExpertiseTheClassGives_SaysSoAsFinalizeWould()
+    {
+        // Arrange
+        ArrangeExpertFighterDraft();
+
+        // Act
+        var result = await _sut.Handle(new PreviewCharacterQuery(_draftId), _cts.Token);
+
+        // Assert
+        result.Value.BlockingIssue.Should().Contain("expertise");
+    }
+
+    // A level 1 fighter whose class gives stealth, and expertise in one skill as a rogue's does
+    private CharacterDraft ArrangeExpertFighterDraft()
+    {
+        var draft = ArrangeDraft(level: 1);
+        _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("fighter", _cts.Token)).ReturnsAsync(new Class
+        {
+            Id = "fighter",
+            Name = "Fighter",
+            Edition = RulesEdition.Edition2014,
+            Source = "PHB",
+            HitDie = "1d10",
+            SubclassLevel = 3,
+            ClassProficiencies = [new ClassProficiency { ClassId = "fighter", ProficiencyId = "stealth" }],
+            ExpertiseGrants = [new ClassExpertiseGrant { Level = 1, Count = 1, Options = ["stealth", "arcana"] }],
+        });
+        return draft;
+    }
+
     // A level 4 fighter whose improvement went on Resilient for Wisdom
     private void ArrangeResilientDraft()
     {

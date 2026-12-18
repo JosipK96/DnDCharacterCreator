@@ -186,6 +186,13 @@ internal sealed class CharacterSheetDocument(CharacterDetailsReadModel character
                             skills.Item().Element(c => CheckLine(c, skill.IsProficient, skill.Modifier, $"{skill.Name} ({Abbreviation(skill.AbilityId)})"));
                         }
 
+                        var expertise = Stats.Skills.Where(s => s.HasExpertise).Select(s => s.Name).ToList();
+
+                        if (expertise.Count > 0)
+                        {
+                            skills.Item().PaddingTop(2).Text($"Expertise: {string.Join(", ", expertise)}").FontSize(7);
+                        }
+
                         Title(skills.Item().PaddingTop(3), "Skills");
                     });
                 });
@@ -315,7 +322,9 @@ internal sealed class CharacterSheetDocument(CharacterDetailsReadModel character
 
                     foreach (var heading in ProficiencyHeadings)
                     {
-                        ListGroup(list, heading, others.Where(p => ProficiencyHeading(p.Type) == heading).Select(p => p.Name));
+                        ListGroup(list, heading, others
+                            .Where(p => ProficiencyHeading(p.Type) == heading)
+                            .Select(p => _character.ExpertiseIds.Contains(p.Id) ? $"{p.Name} (expertise)" : p.Name));
                     }
                 });
                 Title(box.Item(), "Other proficiencies & languages");

@@ -486,6 +486,50 @@ public class ClassSeedDataTests
     }
 
     [Fact]
+    public async Task Classes_OnlyTheBooksOnesGiveExpertiseAtTheirLevels()
+    {
+        // Act - Expertise (a 2024 bard's and rogue's too), Deft Explorer and the 2024 ranger's
+        // Expertise, and the 2024 wizard's Scholar
+        var classes = await ReadAsync<ClassSeedRow>("Classes.json");
+
+        // Assert - no other class, in either edition, gives any
+        classes.Where(c => c.ExpertiseGrants.Count > 0)
+            .ToDictionary(c => c.Id, c => c.ExpertiseGrants.Select(g => (g.Level, g.Count)).ToList())
+            .Should().BeEquivalentTo(new Dictionary<string, List<(int, int)>>
+            {
+                ["bard"] = [(3, 2), (10, 2)],
+                ["bard-2024"] = [(2, 2), (9, 2)],
+                ["ranger-2024"] = [(2, 1), (9, 2)],
+                ["rogue"] = [(1, 2), (6, 2)],
+                ["rogue-2024"] = [(1, 2), (6, 2)],
+                ["wizard-2024"] = [(2, 1)],
+            });
+    }
+
+    [Fact]
+    public async Task Classes_OfferExpertiseInAnySkillExceptTheRoguesToolsAndTheScholarsList()
+    {
+        // Arrange
+        var skills = Skill.All.Select(s => s.Id).ToList();
+
+        // Act
+        var classes = (await ReadAsync<ClassSeedRow>("Classes.json")).Where(c => c.ExpertiseGrants.Count > 0);
+
+        // Assert - every grant of a class offers the same, so Class.ExpertiseChoiceAt can add them up
+        foreach (var @class in classes)
+        {
+            string[] expected = @class.Id switch
+            {
+                "rogue" => [.. skills, "thieves-tools"],
+                "wizard-2024" => ["arcana", "history", "investigation", "medicine", "nature", "religion"],
+                _ => [.. skills],
+            };
+
+            @class.ExpertiseGrants.Should().AllSatisfy(g => g.Options.Should().BeEquivalentTo(expected), @class.Id);
+        }
+    }
+
+    [Fact]
     public async Task Classes_EveryLanguageTheyNameIsInTheirEditionsHandbook()
     {
         // Act

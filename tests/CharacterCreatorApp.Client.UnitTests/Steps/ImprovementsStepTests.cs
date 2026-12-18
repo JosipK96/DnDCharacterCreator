@@ -22,6 +22,7 @@ public class ImprovementsStepTests : WizardStepTestBase
 {
     private static readonly string ImprovementsRoute = SaveRoute("ability-score-improvements");
     private static readonly string StylesRoute = SaveRoute("fighting-styles");
+    private static readonly string ExpertiseRoute = SaveRoute("expertise");
 
     private static readonly ClassApiResponse Fighter = Class("fighter-phb", "Fighter", 4, 6, 8, 12, 14, 16, 19);
     private static readonly FeatApiResponse Alert = Feat("alert-phb", "Alert");
@@ -441,6 +442,186 @@ public class ImprovementsStepTests : WizardStepTestBase
         Button(cut, "Athlete").QuerySelector("[data-testid=feat-needs]")!.TextContent.Should().Be("Needs: Strength 13");
     }
 
+    [Fact]
+    public void Next_ForALevel1Rogue_WaitsForBothPicksThenSavesThemAfterTheImprovements()
+    {
+        // Arrange
+        ArrangeLoad(Draft(level: 1), [Alert], expertise: [RogueExpertise(2)]);
+        Api.Put(DraftPath("ability-score-improvements"));
+        Api.Put(DraftPath("expertise"));
+        var cut = RenderStep();
+        cut.FindAll("h2.room-title").Select(h => h.TextContent.Trim()).Should().Equal("Expertise");
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+
+        // Act
+        cut.FindAll("select")[0].Change("stealth");
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+        cut.FindAll("select")[1].Change("history");
+        Button(cut, "Next: Spells").Click();
+
+        // Assert
+        Api.Requests.TakeLast(2).Should().Equal(ImprovementsRoute, ExpertiseRoute);
+        Api.BodyOf<ChooseExpertiseApiRequest>(ExpertiseRoute).Picks.Should().ContainSingle()
+            .Which.Should().BeEquivalentTo(new ExpertisePickApiModel { SourceId = "rogue", ProficiencyIds = ["stealth", "history"] });
+        _movedOn.Should().Be(1);
+    }
+
+    [Fact]
+    public void Render_WithASkillPickedForExpertise_LeavesItOutOfEveryOtherSelect()
+    {
+        // Arrange - the class's two and Skill Expert's one
+        ArrangeLoad(Draft(level: 1), [Alert], expertise: [RogueExpertise(2), new("skill-expert-tce", "Skill Expert", 1, Skills)]);
+        var cut = RenderStep();
+
+        // Act
+        cut.FindAll("select")[0].Change("stealth");
+
+        // Assert
+        OptionValues(cut.FindAll("select")[0]).Should().Equal("arcana", "history", "stealth");
+        OptionValues(cut.FindAll("select")[1]).Should().Equal("arcana", "history");
+        OptionValues(cut.FindAll("select")[2]).Should().Equal("arcana", "history");
+    }
+
+    [Fact]
+    public void Render_ALevelUpWithMoreExpertise_KeepsTheEarlierPicksAndWaitsForTheNewOnes()
+    {
+        // Arrange - a rogue reaching 6 picks two more beside its two from level 1
+        var draft = Draft(level: 1);
+        draft.ExpertisePicks = [new ExpertisePickApiModel { SourceId = "rogue", ProficiencyIds = ["stealth", "arcana"] }];
+        ArrangeLoad(draft, [Alert], expertise: [RogueExpertise(3)]);
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        cut.FindAll("select").Select(s => s.GetAttribute("value") ?? string.Empty).Should().Equal("stealth", "arcana", string.Empty);
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+    }
+
+    [Fact]
+    public void Render_WithASavedPickTheCharacterIsNoLongerProficientIn_AsksForItAgain()
+    {
+        // Arrange - an edit took Religion back in an earlier step, so the API no longer offers it
+        var draft = Draft(level: 1);
+        draft.ExpertisePicks = [new ExpertisePickApiModel { SourceId = "rogue", ProficiencyIds = ["religion", "arcana"] }];
+        ArrangeLoad(draft, [Alert], expertise: [RogueExpertise(2)]);
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        cut.FindAll("select").Select(s => s.GetAttribute("value") ?? string.Empty).Should().Equal("arcana", string.Empty);
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+    }
+
+    [Fact]
+    public void PickFeat_ThatGivesExpertise_AsksAgainWithItAndKeepsTheClassesPicks()
+    {
+        // Arrange
+        var prodigy = Feat("prodigy", "Prodigy");
+        ArrangeLoad(Draft(), [prodigy], expertise: [RogueExpertise(2)]);
+        Api.Get($"{DraftPath("expertise-choices")}?feat=prodigy", new List<ExpertiseChoiceApiResponse> { RogueExpertise(2), new("prodigy", "Prodigy", 1, Skills) });
+        var cut = RenderStep();
+        cut.FindAll("select")[0].Change("stealth");
+        cut.FindAll("select")[1].Change("arcana");
+
+        // Act
+        ModeButton(cut, "Feat").Click();
+        Button(cut, "Prodigy").Click();
+
+        // Assert
+        cut.WaitForAssertion(() => cut.FindAll("[data-testid=expertise] legend").Select(l => l.TextContent.Trim()).Should().Equal("Rogue: pick 2", "Prodigy: pick 1"));
+        cut.FindAll("[data-testid=expertise] select").Select(s => s.GetAttribute("value") ?? string.Empty).Should().Equal("stealth", "arcana", string.Empty);
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+
+        // Act - taking the feat back takes its pick with it
+        ModeButton(cut, "Ability Scores").Click();
+
+        // Assert
+        cut.WaitForAssertion(() => cut.FindAll("[data-testid=expertise]").Should().ContainSingle());
+    }
+
+    [Fact]
+    public void PickProficiency_ForAFeat_AsksAgainWithTheSkillItGives()
+    {
+        // Arrange
+        ArrangeLoad(Draft(), [Skilled], expertise: [RogueExpertise(1)]);
+        var cut = RenderStep();
+        ModeButton(cut, "Feat").Click();
+        Button(cut, "Skilled").Click();
+
+        // Act
+        cut.FindAll("select")[0].Change("stealth");
+
+        // Assert
+        Api.Requests[^1].Should().Be($"GET {DraftPath("expertise-choices")}?feat=skilled-phb&proficiency=stealth");
+    }
+
+    [Fact]
+    public void Next_WhileTheExpertiseOfAFeatIsStillChecked_IsDisabled()
+    {
+        // Arrange - the answer may ask for one more pick
+        ArrangeLoad(Draft(), [Alert]);
+        Api.Get($"{DraftPath("expertise-choices")}?feat=alert-phb", new List<ExpertiseChoiceApiResponse>());
+        var answer = Api.Hold($"{DraftPath("expertise-choices")}?feat=alert-phb");
+        var cut = RenderStep();
+        ModeButton(cut, "Feat").Click();
+
+        // Act
+        Button(cut, "Alert").Click();
+
+        // Assert
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+        answer.SetResult();
+        cut.WaitForAssertion(() => Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeFalse());
+    }
+
+    [Fact]
+    public void Next_AfterTheExpertiseCheckOfAFeatFailed_IsDisabledUntilOneSucceeds()
+    {
+        // Arrange - Prodigy gives a pick the step could not learn of
+        ArrangeLoad(Draft(), [Feat("prodigy", "Prodigy")]);
+        Api.Unreachable("GET", $"{DraftPath("expertise-choices")}?feat=prodigy");
+        var cut = RenderStep();
+        ModeButton(cut, "Feat").Click();
+
+        // Act
+        Button(cut, "Prodigy").Click();
+
+        // Assert
+        cut.WaitForAssertion(() => cut.Find("[role=alert]").TextContent.Should().Contain("Failed to check the expertise you can pick"));
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+
+        // Act - the API is back when the player picks the feat again
+        Api.Get($"{DraftPath("expertise-choices")}?feat=prodigy", new List<ExpertiseChoiceApiResponse> { new("prodigy", "Prodigy", 1, Skills) });
+        Button(cut, "Prodigy").Click();
+        Button(cut, "Prodigy").Click();
+        cut.WaitForElement("[data-testid=expertise] select").Change("stealth");
+
+        // Assert
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeFalse();
+    }
+
+    [Fact]
+    public void Next_WhenTheServerRefusesTheExpertise_ShowsItsMessageAndStays()
+    {
+        // Arrange
+        ArrangeLoad(Draft(level: 1), [Alert], expertise: [RogueExpertise(1)]);
+        Api.Put(DraftPath("ability-score-improvements"));
+        Api.RefusePut(DraftPath("expertise"), "The character has expertise in stealth already");
+        var cut = RenderStep();
+        cut.Find("select").Change("stealth");
+
+        // Act
+        Button(cut, "Next: Spells").Click();
+
+        // Assert
+        cut.Find("[role=alert] p").TextContent.Should().Contain("The character has expertise in stealth already");
+        _movedOn.Should().Be(0);
+    }
+
+    private static ExpertiseChoiceApiResponse RogueExpertise(int count) => new("rogue", "Rogue", count, Skills);
+
     private static CharacterDraftDetailsApiResponse Draft(int level = 4, string? raceId = null, string? subraceId = null, string? backgroundId = null) => new()
     {
         Id = DraftId,
@@ -471,7 +652,8 @@ public class ImprovementsStepTests : WizardStepTestBase
         List<RaceApiResponse>? races = null,
         BackgroundApiResponse? background = null,
         List<FeatEligibilityApiResponse>? eligibility = null,
-        int bonusFeats = 0)
+        int bonusFeats = 0,
+        List<ExpertiseChoiceApiResponse>? expertise = null)
     {
         Api.Get(DraftPath(), draft);
 
@@ -487,6 +669,9 @@ public class ImprovementsStepTests : WizardStepTestBase
         Api.Get("/api/feats?edition=2014&sources=PHB", feats);
         Api.Get("/api/proficiencies", Skills);
         Api.Get(DraftPath("fighting-styles"), new FightingStylesApiResponse(stylesOwed, styles ?? []));
+
+        // The same expertise, or none, whatever feats are picked, unless a test says otherwise
+        Api.GetAnyQuery(DraftPath("expertise-choices"), expertise ?? []);
 
         if (races is not null)
         {

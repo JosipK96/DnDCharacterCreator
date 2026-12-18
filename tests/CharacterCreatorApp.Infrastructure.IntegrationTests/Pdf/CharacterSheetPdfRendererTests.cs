@@ -176,10 +176,40 @@ public class CharacterSheetPdfRendererTests
         text.Should().Contain("Fire Bolt +8 2d10 fire").And.Contain("Acid Splash DC 16 DEX 2d6 acid");
     }
 
+    [Fact]
+    public void Render_ExpertiseInASkillAndATool_NamesBothOnTheFirstPage()
+    {
+        // Arrange - level 1 (+2) with Strength 16 (+3): Athletics is +7, and armor stands in for a tool
+        var fighter = Fighter(["athletics", "light_armor"]);
+
+        // Act
+        var pdf = _renderer.Render(fighter, SheetPaper.A4);
+
+        // Assert
+        using var document = PdfDocument.Open(pdf);
+        var words = WordsOf(document, 1);
+        var text = string.Join(' ', words);
+
+        text.Should().Contain("Expertise: Athletics").And.Contain("(expertise)");
+        words.Should().Contain("+7");
+        document.NumberOfPages.Should().Be(2, "the line fits the skills box");
+    }
+
+    [Fact]
+    public void Render_WithoutExpertise_HasNoLineForIt()
+    {
+        // Act
+        var pdf = _renderer.Render(Fighter(), SheetPaper.A4);
+
+        // Assert
+        using var document = PdfDocument.Open(pdf);
+        string.Join(' ', WordsOf(document, 1)).Should().NotContainEquivalentOf("expertise");
+    }
+
     private static List<string> WordsOf(PdfDocument document, int pageNumber) =>
         document.GetPage(pageNumber).GetWords().Select(w => w.Text).ToList();
 
-    private static CharacterDetailsReadModel Fighter() => Character(
+    private static CharacterDetailsReadModel Fighter(List<string>? expertiseIds = null) => Character(
         name: "Bruenor",
         className: "Fighter",
         classId: "fighter",
@@ -188,7 +218,8 @@ public class CharacterSheetPdfRendererTests
         features: [Feature("second_wind", "Second Wind", 1, "fighter"), Feature("fighting_style", "Fighting Style", 1, "fighter")],
         spells: [],
         spellSlots: SpellSlots.None,
-        spellcasting: []);
+        spellcasting: [],
+        expertiseIds: expertiseIds);
 
     // Long descriptions, so the spells and features take several pages, each ending in a word
     // of its own
@@ -208,7 +239,7 @@ public class CharacterSheetPdfRendererTests
         string name, string className, string classId, int level, Dictionary<string, int> scores,
         List<FeatureReadModel> features, List<SpellReadModel> spells, SpellSlots spellSlots,
         List<SpellcastingSource> spellcasting,
-        List<AttackCantrip>? attackCantrips = null) => new()
+        List<AttackCantrip>? attackCantrips = null, List<string>? expertiseIds = null) => new()
     {
         Id = Guid.CreateVersion7(),
         Name = name,
@@ -223,6 +254,7 @@ public class CharacterSheetPdfRendererTests
         Size = "Medium",
         AbilityScores = scores,
         ProficiencyIds = ["athletics", "perception"],
+        ExpertiseIds = expertiseIds ?? [],
         Proficiencies =
         [
             new ProficiencyReadModel { Id = "athletics", Name = "Athletics", Type = "skill" },
@@ -236,6 +268,7 @@ public class CharacterSheetPdfRendererTests
             Level: level,
             AbilityScores: scores,
             ProficiencyIds: ["athletics", "perception"],
+            ExpertiseIds: expertiseIds ?? [],
             HitDie: "d10",
             HitDieResults: new Dictionary<int, int>(),
             SavingThrowAbilityIds: ["STR", "CON"],

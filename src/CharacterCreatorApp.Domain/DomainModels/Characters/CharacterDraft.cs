@@ -3,6 +3,7 @@
 using CharacterCreatorApp.Domain.Common;
 using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
 using CharacterCreatorApp.Domain.DomainModels.Races;
 using CharacterCreatorApp.Domain.ValueObjects;
 
@@ -107,6 +108,14 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         /// twice has two. Another background feat or another set of feats clears it.
         /// </summary>
         public List<FeatProficiencyPick> FeatProficiencyPicks { get; private set; } = [];
+
+        /// <summary>
+        /// The proficiencies picked for the expertise the class (Class.ExpertiseChoiceAt) and each
+        /// feat that gives some let the player pick, one entry per class or feat, kept by its id so
+        /// a level-up or another feat moves no other pick. Another race, class, level or background
+        /// clears them, and a feat no longer taken takes its own with it.
+        /// </summary>
+        public List<ExpertisePick> ExpertisePicks { get; private set; } = [];
 
         /// <summary>
         /// The Fighting Style feats picked for the class's Fighting Style features
@@ -231,6 +240,11 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             draft.FeatProficiencyPicks = build.FeatProficiencyPicks.ConvertAll(pick => new FeatProficiencyPick
             {
                 FeatId = pick.FeatId,
+                ProficiencyIds = [.. pick.ProficiencyIds],
+            });
+            draft.ExpertisePicks = build.ExpertisePicks.ConvertAll(pick => new ExpertisePick
+            {
+                SourceId = pick.SourceId,
                 ProficiencyIds = [.. pick.ProficiencyIds],
             });
             draft.FightingStyleIds = [.. build.FightingStyleIds];
@@ -401,6 +415,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             SelectedFeatIds = [];
             FeatAbilityIncreases = [];
             FeatProficiencyPicks = [];
+            ExpertisePicks = [];
             FightingStyleIds = [];
             FeatSpells = [];
             SelectedSpellIds = [];
@@ -489,6 +504,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
                 ToolPicks = [];
                 FeatSpells = [];
                 FeatProficiencyPicks = [];
+                ExpertisePicks = [];
             }
 
             if (BackgroundFeatId != null && IsFeatRemoved(BackgroundFeatId))
@@ -496,6 +512,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
                 BackgroundFeatId = null;
                 FeatSpells = [];
                 FeatProficiencyPicks = [];
+                ExpertisePicks = [];
             }
 
             if (SelectedFeatIds.Exists(IsFeatRemoved))
@@ -661,9 +678,11 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
 
             if (BackgroundId != backgroundId || BackgroundFeatId != featId)
             {
-                // The background's feat comes first among the feats whose spells and proficiencies are picked
+                // The background's feat comes first among the feats whose spells and proficiencies
+                // are picked, and its skills are among the ones expertise is picked from
                 FeatSpells = [];
                 FeatProficiencyPicks = [];
+                ExpertisePicks = [];
             }
 
             BackgroundId = backgroundId;
@@ -743,6 +762,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
 
             FeatAbilityIncreases = abilityIncreases?.ConvertAll(increase => Canonical(increase)) ?? featIds.ConvertAll(_ => new Dictionary<string, int>());
             FeatProficiencyPicks = proficiencyPicks ?? [];
+            ExpertisePicks = ExpertisePicks.FindAll(pick => featIds.Contains(pick.SourceId) || !SelectedFeatIds.Contains(pick.SourceId));
             SelectedFeatIds = featIds;
             Made(DraftChoice.Improvements);
         }
@@ -771,6 +791,15 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             }
 
             FightingStyleIds = featIds;
+            Made(DraftChoice.Improvements);
+        }
+
+        /// <summary>Sets the expertise picked for the class and each feat that gives some; the caller checks every one owed is filled.</summary>
+        public void ChooseExpertise(List<ExpertisePick> picks)
+        {
+            ArgumentNullException.ThrowIfNull(picks);
+
+            ExpertisePicks = picks;
             Made(DraftChoice.Improvements);
         }
 
@@ -812,6 +841,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             SelectedFeatIds = [];
             FeatAbilityIncreases = [];
             FeatProficiencyPicks = [];
+            ExpertisePicks = [];
             FeatSpells = [];
         }
 
@@ -856,6 +886,24 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
                 && !ChoicesNeeded.Contains(DraftChoice.Languages))
             {
                 ChoicesNeeded = [.. ChoicesNeeded, DraftChoice.Languages];
+            }
+        }
+
+        /// <summary>
+        /// Marks the Improvements step of an edit whose build has no pick, or one of another count,
+        /// for expertise its class or feats give: a rogue made before it was asked for. Finalize
+        /// refuses the draft without it, and a level-up would otherwise skip the step.
+        /// </summary>
+        public void AskForMissingExpertise(IEnumerable<ExpertiseChoice> owed)
+        {
+            ArgumentNullException.ThrowIfNull(owed);
+
+            var isMissing = owed.Any(choice =>
+                !ExpertisePicks.Exists(pick => pick.SourceId == choice.SourceId && pick.ProficiencyIds.Count == choice.Count));
+
+            if (isMissing && !ChoicesNeeded.Contains(DraftChoice.Improvements))
+            {
+                ChoicesNeeded = [.. ChoicesNeeded, DraftChoice.Improvements];
             }
         }
 

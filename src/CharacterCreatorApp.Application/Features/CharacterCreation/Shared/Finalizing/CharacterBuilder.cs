@@ -3,7 +3,9 @@ using CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Loaders;
 using CharacterCreatorApp.Application.ReadModels.Feats;
 using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Characters;
+using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Feats;
+using CharacterCreatorApp.Domain.DomainModels.Races;
 
 namespace CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Finalizing;
 
@@ -48,7 +50,7 @@ public static class CharacterBuilder
         ApplyFeatAbilityIncreases(character, draft, sources.Feats);
 
         // The background's feat (a 2024 origin feat), the Fighting Styles, and those taken for improvements
-        character.SetFeats(BackgroundFeatIds(sources.Background, draft).Concat(draft.FightingStyleIds).Concat(draft.SelectedFeatIds));
+        character.SetFeats(FeatIds(sources.Background, draft));
         character.SetFeatSpells(draft.FeatSpells);
         character.SetRaceSpellAbility(draft.RaceSpellAbilityId);
         character.SetFeatSavingThrows(FeatSavingThrowAbilityIds(draft, sources.Feats));
@@ -59,17 +61,15 @@ public static class CharacterBuilder
 
         character.SetLanguages(ResolveLanguageIds(draft, sources));
 
-        character.SetProficiencies(sources.Race.RaceProficiencies
-            .Select(p => p.ProficiencyId)
-            .Concat(sources.Subrace?.SubraceProficiencies.Select(p => p.ProficiencyId) ?? [])
-            .Concat(sources.Background.BackgroundProficiencies.Select(p => p.ProficiencyId))
-            .Concat(sources.Class.ClassProficiencies.Select(p => p.ProficiencyId))
-            .Concat(draft.SelectedClassProficiencyIds)
-            .Concat(draft.SelectedRaceSkillIds)
-            .Concat(draft.ToolPicks.SelectMany(pick => pick))
-            .Concat(draft.FeatProficiencyPicks.SelectMany(pick => pick.ProficiencyIds))
-            .Concat(sources.Feats.SelectMany(f => f.GrantedProficiencyIds))
-            .Distinct());
+        character.SetProficiencies(ProficiencyIds(
+            draft,
+            sources.Race,
+            sources.Subrace,
+            sources.Background,
+            sources.Class,
+            sources.Feats,
+            draft.FeatProficiencyPicks.SelectMany(pick => pick.ProficiencyIds)));
+        character.SetExpertise(draft.ExpertisePicks.SelectMany(pick => pick.ProficiencyIds));
 
         // What the player picked, for the class, the race (a high elf's cantrip) and feats (Magic
         // Initiate's), what feats grant, what the class and subclass always have prepared at this level (a
@@ -114,6 +114,41 @@ public static class CharacterBuilder
         var featId = background.FeatIdWith(draft.BackgroundFeatId);
         return featId is null ? [] : [featId];
     }
+
+    /// <summary>
+    /// Every feat the character has, in the order it keeps them: the background's (a 2024 origin
+    /// feat), the Fighting Styles, then the race's and those taken for improvements.
+    /// </summary>
+    public static IEnumerable<string> FeatIds(Background? background, CharacterDraft draft) =>
+        (background is null ? [] : BackgroundFeatIds(background, draft))
+            .Concat(draft.FightingStyleIds)
+            .Concat(draft.SelectedFeatIds);
+
+    /// <summary>
+    /// Every proficiency the character ends up with: what the race, subrace, background, class and
+    /// feats give, and what the player picked for them. The expertise step picks from these before
+    /// the character is built, so it passes the feats and their picks as the step has them, and
+    /// null for what is not chosen yet.
+    /// </summary>
+    public static List<string> ProficiencyIds(
+        CharacterDraft draft,
+        Race? race,
+        Subrace? subrace,
+        Background? background,
+        Class @class,
+        IEnumerable<FeatReadModel> feats,
+        IEnumerable<string> featProficiencyIds) =>
+        (race?.RaceProficiencies.Select(p => p.ProficiencyId) ?? [])
+            .Concat(subrace?.SubraceProficiencies.Select(p => p.ProficiencyId) ?? [])
+            .Concat(background?.BackgroundProficiencies.Select(p => p.ProficiencyId) ?? [])
+            .Concat(@class.ClassProficiencies.Select(p => p.ProficiencyId))
+            .Concat(draft.SelectedClassProficiencyIds)
+            .Concat(draft.SelectedRaceSkillIds)
+            .Concat(draft.ToolPicks.SelectMany(pick => pick))
+            .Concat(featProficiencyIds)
+            .Concat(feats.SelectMany(f => f.GrantedProficiencyIds))
+            .Distinct()
+            .ToList();
 
     // Resilient adds the saving throw of the ability it raises, so the save follows that pick
     private static IEnumerable<string> FeatSavingThrowAbilityIds(CharacterDraft draft, IReadOnlyList<FeatReadModel> feats)

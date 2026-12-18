@@ -83,6 +83,7 @@ public class PreviewCharacterQueryHandler(
             character.Level,
             character.AbilityScores,
             character.ProficiencyIds,
+            character.ExpertiseIds,
             character.HitDieResults,
             character.FeatIds,
             character.FeatSavingThrowAbilityIds,
@@ -107,6 +108,7 @@ public class PreviewCharacterQueryHandler(
             Stats = stats,
             Feats = content.Feats,
             Proficiencies = content.Proficiencies,
+            ExpertiseIds = character.ExpertiseIds,
             Features = content.Features,
             Spells = content.Spells,
             Languages = content.Languages

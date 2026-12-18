@@ -1,0 +1,51 @@
+@* The expertise the class and feats give: one select per pick, each offering what no other has *@
+
+<Room Title="Expertise">
+    <p class="mb-4 text-sm text-pencil">
+        Expertise counts your proficiency bonus twice. Pick from what you are proficient in, each once.
+    </p>
+
+    @foreach (var slot in Slots)
+    {
+        <fieldset class="mb-4" data-testid="expertise">
+            <legend class="mb-2 text-sm font-medium">@slot.Choice.OfferedBy: pick @slot.Choice.Count</legend>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                @for (var p = 0; p < slot.Picks.Count; p++)
+                {
+                    var pickIndex = p;
+                    <select class="field" aria-label="@($"{slot.Choice.OfferedBy} expertise {pickIndex + 1}")"
+                            value="@slot.Picks[pickIndex]" @onchange="e => Pick(slot, pickIndex, e.Value?.ToString())">
+                        <option value="">Choose...</option>
+                        @foreach (var option in OptionsFor(slot, slot.Picks[pickIndex]))
+                        {
+                            <option value="@option.Id">@option.Name</option>
+                        }
+                    </select>
+                }
+            </div>
+        </fieldset>
+    }
+</Room>
+
+@code {
+    /// <summary>One slot for the class and for each feat that gives expertise; the picks are set on them.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ExpertiseSlot> Slots { get; set; } = [];
+
+    /// <summary>Called after a pick, so the step can tell whether every one is made.</summary>
+    [Parameter]
+    public EventCallback OnPick { get; set; }
+
+    private IEnumerable<ProficiencyApiResponse> OptionsFor(ExpertiseSlot slot, string? current)
+    {
+        var taken = Slots.SelectMany(s => s.Picks).Where(id => id != current).ToHashSet();
+
+        return slot.Choice.Options.Where(option => !taken.Contains(option.Id));
+    }
+
+    private async Task Pick(ExpertiseSlot slot, int index, string? proficiencyId)
+    {
+        slot.Picks[index] = string.IsNullOrEmpty(proficiencyId) ? null : proficiencyId;
+        await OnPick.InvokeAsync();
+    }
+}

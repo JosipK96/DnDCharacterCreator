@@ -82,6 +82,10 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.EntityConfigurations.Ch
                 .HasColumnType("jsonb")
                 .HasJsonConversion();
 
+            builder.Property(x => x.ExpertisePicks)
+                .HasColumnType("jsonb")
+                .HasJsonConversion();
+
             builder.Property(x => x.AbilityScoreImprovements)
                 .HasColumnType("jsonb")
                 .HasJsonConversion();

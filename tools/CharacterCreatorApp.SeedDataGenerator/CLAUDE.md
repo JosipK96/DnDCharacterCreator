@@ -24,6 +24,8 @@ data feeds in `docs/conventions/dnd-rules.md`.
   dice; `SeedDataIntegrityTests` checks every other damaging cantrip has them.
 - `SpellImporter` also reads a class's own `additionalSpells` ("prepared" blocks without a name) into `Class.AlwaysPreparedSpells`, so `Classes.json` is written after the spells, from `ClassImport.ClassData`.
 - `ClassLanguageParser` reads the languages a class feature names and lets the player pick from its text
-  into `Class.LanguageGrants`, as 5etools has no field for them.
+  into `Class.LanguageGrants`, as 5etools has no field for them; `ClassExpertiseParser` reads the
+  expertise it lets the player pick into `Class.ExpertiseGrants` the same way. A feat's is in its data
+  (`Feat.ExpertiseCount`).
 - A new book needs its title in `SourceBooks`, which stops the run on one it does not know.
 - After a run, run `SeedDataIntegrityTests` (Infrastructure tests, no database).

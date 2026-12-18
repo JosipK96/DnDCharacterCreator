@@ -23,7 +23,8 @@ public record AbilityStatApiResponse(string AbilityId, int Score, int Modifier);
 
 public record SavingThrowStatApiResponse(string AbilityId, int Modifier, bool IsProficient);
 
-public record SkillStatApiResponse(string SkillId, string Name, string AbilityId, int Modifier, bool IsProficient);
+/// <summary>A skill check; HasExpertise when the modifier counts the proficiency bonus twice.</summary>
+public record SkillStatApiResponse(string SkillId, string Name, string AbilityId, int Modifier, bool IsProficient, bool HasExpertise);
 
 /// <summary>The slots of one spell level, back on a long rest.</summary>
 public record SpellSlotStatApiResponse(int SpellLevel, int Slots);

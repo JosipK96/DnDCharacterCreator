@@ -19,6 +19,7 @@ public class StartCharacterLevelUpCommandHandler(
     IRaceRepository raceRepository,
     IClassRepository classRepository,
     IBackgroundRepository backgroundRepository,
+    IFeatRepository featRepository,
     IUnitOfWork unitOfWork,
     IUserContext userContext,
     TimeProvider timeProvider) : ICommandHandler<StartCharacterLevelUpCommand, Response<Guid>>
@@ -29,7 +30,7 @@ public class StartCharacterLevelUpCommandHandler(
     private readonly IUserContext _userContext = userContext;
 
     private readonly CharacterEditStarter _editStarter = new(
-        characterDraftRepository, raceRepository, classRepository, backgroundRepository, timeProvider);
+        characterDraftRepository, raceRepository, classRepository, backgroundRepository, featRepository, timeProvider);
 
     public async Task<Response<Guid>> Handle(StartCharacterLevelUpCommand command, CancellationToken cancellationToken)
     {

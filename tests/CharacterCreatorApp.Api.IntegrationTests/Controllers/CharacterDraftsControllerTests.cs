@@ -1747,6 +1747,12 @@ public class CharacterDraftsControllerTests : IAsyncLifetime
         await SignInAsync();
         var draftId = await CreateRhwHumanFighterAsync(backgroundId, pickedFeatId);
 
+        if (pickedFeatId == "echoing_soul")
+        {
+            // It gives expertise in a skill the character has, and an Investigator has insight
+            await PutStepAsync(draftId, "expertise", new ChooseExpertiseApiRequest([new() { SourceId = pickedFeatId, ProficiencyIds = ["insight"] }]));
+        }
+
         // Act
         var preview = await _client.GetFromJsonAsync<CharacterPreviewApiResponse>($"/api/character-drafts/{draftId}/preview", cancellationToken);
         var finalizeResponse = await _client.PostAsJsonAsync("/api/characters", new CreateCharacterApiRequest(draftId), cancellationToken);
@@ -2108,6 +2114,53 @@ public class CharacterDraftsControllerTests : IAsyncLifetime
         preview.SpellSlots.Should().BeEmpty();
         sheet.PactMagic.Should().Be(preview.PactMagic);
         sheet.SpellSlots.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CompleteWorkflow_WithALevel1Rogue_CountsItsExpertiseTwiceOnThePreviewAndTheSheet()
+    {
+        // Arrange - a dwarf rogue acolyte with Dexterity 15 (+2), and proficiency +2
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await SignInAsync();
+        var draftId = await CreateDraftAsync();
+        await PutStepAsync(draftId, "name-and-level", new SetNameAndLevelApiRequest { Name = "Vex", Level = 1, Edition = RulesEdition.Edition2014 });
+        await PutStepAsync(draftId, "race", new SetRaceApiRequest { RaceId = "dwarf", SubraceId = "hill_dwarf" });
+        await PutStepAsync(draftId, "class", new SetClassApiRequest { ClassId = "rogue" });
+        await PutStepAsync(draftId, "background", new SetBackgroundApiRequest { BackgroundId = "acolyte" });
+        await PutStepAsync(draftId, "languages", new ChooseLanguagesApiRequest(["celestial-phb", "elvish-phb"]));
+        await PutStepAsync(draftId, "tools", new ChooseToolsApiRequest([["smith_tools"]]));
+        await PutStepAsync(draftId, "ability-scores", new SetAbilityScoresApiRequest
+        {
+            Scores = new Dictionary<string, int> { ["STR"] = 8, ["DEX"] = 15, ["CON"] = 14, ["INT"] = 10, ["WIS"] = 12, ["CHA"] = 13 },
+            Method = "standard-array"
+        });
+        await PutStepAsync(draftId, "proficiencies", new ChooseProficienciesApiRequest(["acrobatics", "deception", "perception", "stealth"]));
+
+        // Act
+        var choices = await _client.GetFromJsonAsync<List<ExpertiseChoiceApiResponse>>($"/api/character-drafts/{draftId}/expertise-choices", cancellationToken);
+        var refused = await _client.PutAsJsonAsync(
+            $"/api/character-drafts/{draftId}/expertise",
+            new ChooseExpertiseApiRequest([new() { SourceId = "rogue", ProficiencyIds = ["stealth", "arcana"] }]),
+            cancellationToken);
+        var unpicked = await _client.PostAsJsonAsync("/api/characters", new CreateCharacterApiRequest(draftId), cancellationToken);
+        await PutStepAsync(draftId, "expertise", new ChooseExpertiseApiRequest([new() { SourceId = "rogue", ProficiencyIds = ["stealth", "thieves-tools"] }]));
+        var draft = await GetDraftAsync(draftId);
+        var (preview, sheet) = await PreviewAndFinalizeStatsAsync(draftId);
+
+        // Assert - the rogue's and the acolyte's skills and the thieves' tools, by name
+        var choice = choices.Should().ContainSingle().Subject;
+        (choice.SourceId, choice.OfferedBy, choice.Count).Should().Be(("rogue", "Rogue", 2));
+        choice.Options.Select(o => o.Id).Should().Equal("acrobatics", "deception", "insight", "perception", "religion", "stealth", "thieves-tools");
+        await refused.ShouldFailWithAsync(HttpStatusCode.BadRequest, "CharacterDraft.ExpertiseNotProficient");
+        await unpicked.ShouldFailWithAsync(HttpStatusCode.BadRequest, "Character.ExpertiseIncomplete");
+        draft.ExpertisePicks.Should().ContainSingle().Which.ProficiencyIds.Should().Equal("stealth", "thieves-tools");
+
+        foreach (var stats in new[] { preview, sheet })
+        {
+            stats.Skills.Where(s => s.HasExpertise).Should().ContainSingle()
+                .Which.Should().Be(new SkillStatApiResponse("stealth", "Stealth", "DEX", 6, IsProficient: true, HasExpertise: true));
+            stats.Skills.Single(s => s.SkillId == "acrobatics").Modifier.Should().Be(4);
+        }
     }
 
     // The armour class the review step shows, then the one the saved sheet shows

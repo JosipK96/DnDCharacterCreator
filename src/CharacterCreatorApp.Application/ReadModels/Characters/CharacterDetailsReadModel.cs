@@ -35,6 +35,9 @@ public sealed class CharacterDetailsReadModel
     public Dictionary<string, int> AbilityScores { get; set; } = [];
     public List<string> ProficiencyIds { get; init; } = [];
     public List<ProficiencyReadModel> Proficiencies { get; set; } = [];
+
+    /// <summary>The proficiencies the character has expertise in, by id; the skills among them also say so in Stats.</summary>
+    public List<string> ExpertiseIds { get; init; } = [];
     public List<string> LanguageIds { get; set; } = [];
     public List<LanguageReadModel> Languages { get; set; } = [];
     public List<FeatureReadModel> Features { get; set; } = [];

@@ -153,6 +153,22 @@ public sealed class FeatImporterTests : IDisposable
         feat.Choice.Should().BeEquivalentTo(new FeatChoice { Type = type, Count = count, Options = options });
     }
 
+    [Theory]
+    [InlineData("""[{"anyProficientSkill": 1}]""", 1)]
+    // Aberrant Anatomy's Perception is fixed, not picked
+    [InlineData("""[{"perception": true}]""", 0)]
+    public async Task Import_Expertise_CountsOnlyWhatThePlayerPicks(string expertise, int expected)
+    {
+        // Arrange
+        WithFeats($$"""{"name": "Test Feat", "source": "PHB", "expertise": {{expertise}}}""");
+
+        // Act
+        var feat = (await ImporterAsync()).Import(new Dictionary<string, string>(), new RaceNames()).Single();
+
+        // Assert
+        feat.ExpertiseCount.Should().Be(expected);
+    }
+
     [Fact]
     public async Task Import_AChoiceFromAList_IsThatList()
     {

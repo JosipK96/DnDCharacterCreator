@@ -1,3 +1,5 @@
+using CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Choices;
+using CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Finalizing;
 using CharacterCreatorApp.Application.Persistence;
 using CharacterCreatorApp.Domain.DomainModels.Characters;
 
@@ -14,12 +16,14 @@ public class CharacterEditStarter(
     IRaceRepository raceRepository,
     IClassRepository classRepository,
     IBackgroundRepository backgroundRepository,
+    IFeatRepository featRepository,
     TimeProvider timeProvider)
 {
     private readonly ICharacterDraftRepository _characterDraftRepository = characterDraftRepository;
     private readonly IRaceRepository _raceRepository = raceRepository;
     private readonly IClassRepository _classRepository = classRepository;
     private readonly IBackgroundRepository _backgroundRepository = backgroundRepository;
+    private readonly IFeatRepository _featRepository = featRepository;
     private readonly TimeProvider _timeProvider = timeProvider;
 
     public async Task<CharacterDraft> StartAsync(Character character, CancellationToken cancellationToken)
@@ -34,7 +38,7 @@ public class CharacterEditStarter(
             ? CharacterDraft.StartEdit(build, _timeProvider)
             : CharacterDraft.StartEdit(character, await BooksOfAsync(character, cancellationToken), _timeProvider);
 
-        // Without a build the Spells and Languages steps are marked already
+        // Without a build the Spells, Languages and Improvements steps are marked already
         if (build != null)
         {
             await AskForMissingPicksAsync(character, draft, cancellationToken);
@@ -63,6 +67,14 @@ public class CharacterEditStarter(
         if (@class != null && background != null)
         {
             draft.AskForMissingLanguages(race, background, @class);
+        }
+
+        if (@class != null && draft.Level is { } level)
+        {
+            var featIds = CharacterBuilder.FeatIds(background, draft).Distinct().ToList();
+            var feats = featIds.Count == 0 ? [] : await _featRepository.GetByIdsAsync(featIds, cancellationToken);
+
+            draft.AskForMissingExpertise(ExpertisePicks.ChoicesFor(@class, level, feats));
         }
     }
 

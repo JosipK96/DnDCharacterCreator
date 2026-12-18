@@ -2,6 +2,7 @@ using CharacterCreatorApp.Application.Common.Interfaces;
 using CharacterCreatorApp.Application.Features.CharacterManagement.EditCharacter;
 using CharacterCreatorApp.Application.Persistence;
 using CharacterCreatorApp.Application.ReadModels.Backgrounds;
+using CharacterCreatorApp.Application.ReadModels.Feats;
 using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Characters;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
@@ -23,6 +24,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
     private readonly Mock<IRaceRepository> _raceRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IClassRepository> _classRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IBackgroundRepository> _backgroundRepositoryMock = new(MockBehavior.Strict);
+    private readonly Mock<IFeatRepository> _featRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new(MockBehavior.Strict);
     private readonly Mock<IUserContext> _userContextMock = new(MockBehavior.Strict);
     private readonly FakeTimeProvider _timeProvider = new(new DateTimeOffset(2026, 10, 23, 9, 0, 0, TimeSpan.Zero));
@@ -59,6 +61,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
             _raceRepositoryMock.Object,
             _classRepositoryMock.Object,
             _backgroundRepositoryMock.Object,
+            _featRepositoryMock.Object,
             _unitOfWorkMock.Object,
             _userContextMock.Object,
             _timeProvider);
@@ -118,6 +121,55 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
         // Assert
         result.IsSuccess.Should().BeTrue();
         _created!.ChoicesNeeded.Should().Equal(DraftChoice.Languages);
+    }
+
+    [Fact]
+    public async Task Handle_WithABuildThatNeverPickedItsClassesExpertise_MarksTheImprovementsStep()
+    {
+        // Arrange - a wizard made before Scholar was asked for
+        var wizard = Wizard();
+        wizard.ExpertiseGrants = [new ClassExpertiseGrant { Level = 2, Count = 1, Options = ["arcana"] }];
+        _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(Build());
+        _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(wizard);
+
+        // Act
+        var result = await _sut.Handle(new StartCharacterEditCommand(_character.Id), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _created!.ChoicesNeeded.Should().Equal(DraftChoice.Improvements);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Handle_WithABuildWhoseFeatGivesExpertise_MarksTheImprovementsStepOnlyWithoutThePick(bool isPicked)
+    {
+        // Arrange
+        var build = Build(draft =>
+        {
+            draft.SetFeats(["skill_expert_2014"]);
+
+            if (isPicked)
+            {
+                draft.ChooseExpertise([new ExpertisePick { SourceId = "skill_expert_2014", ProficiencyIds = ["arcana"] }]);
+            }
+        });
+        var skillExpert = new FeatReadModel
+        {
+            Id = "skill_expert_2014", Name = "Skill Expert", Description = "A feat.", Edition = RulesEdition.Edition2014, Source = "TCE", ExpertiseCount = 1,
+        };
+        _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(build);
+        _featRepositoryMock
+            .Setup(r => r.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { skillExpert.Id })), _cts.Token))
+            .ReturnsAsync([skillExpert]);
+
+        // Act
+        var result = await _sut.Handle(new StartCharacterEditCommand(_character.Id), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _created!.ChoicesNeeded.Should().Equal(isPicked ? [] : [DraftChoice.Improvements]);
     }
 
     [Theory]
@@ -306,7 +358,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
     private static Background Sage() => new() { Id = "sage", Name = "Sage", Edition = RulesEdition.Edition2014, Source = "PHB" };
 
     // The completed draft Mirabel was made from
-    private CharacterDraft Build()
+    private CharacterDraft Build(Action<CharacterDraft>? choose = null)
     {
         var build = CharacterDraft.CreateEmpty(_userId, _timeProvider);
         build.ChooseEdition(RulesEdition.Edition2014);
@@ -318,6 +370,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
             new Dictionary<string, int> { ["STR"] = 8, ["DEX"] = 15, ["CON"] = 14, ["INT"] = 15, ["WIS"] = 12, ["CHA"] = 10 },
             AbilityScoreMethod.PointBuy);
         build.SetSpells(["fire_bolt", "shield"]);
+        choose?.Invoke(build);
         build.MarkAsCompleted(_character.Id);
         return build;
     }

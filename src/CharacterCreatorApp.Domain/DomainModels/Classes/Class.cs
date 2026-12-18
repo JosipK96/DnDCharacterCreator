@@ -88,6 +88,23 @@ public class Class
     /// <summary>The languages the class itself teaches by this level, by display name: a druid's Druidic.</summary>
     public IEnumerable<string> NamedLanguagesAt(int level) => LanguageGrants.Where(g => g.Level <= level).SelectMany(g => g.Languages);
 
+    /// <summary>The expertise the class's own features let the player pick, from the level each is given. A subclass's is not read.</summary>
+    public List<ClassExpertiseGrant> ExpertiseGrants { get; set; } = [];
+
+    /// <summary>
+    /// The expertise the class lets a character of this level pick in all, or null when it gives
+    /// none yet: a rogue's two at 1, four at 6. A class's grants share their options, which
+    /// ClassSeedDataTests pins, so they add up to one choice.
+    /// </summary>
+    public ExpertiseChoice? ExpertiseChoiceAt(int level)
+    {
+        var reached = ExpertiseGrants.FindAll(g => g.Level <= level);
+
+        return reached.Count == 0
+            ? null
+            : new ExpertiseChoice(Id, Name, reached.Sum(g => g.Count), reached.SelectMany(g => g.Options).Distinct().ToList());
+    }
+
     /// <summary>The unarmoured armour classes a character of this class and subclass has: the class's, the subclass's, or neither.</summary>
     public IReadOnlyList<UnarmoredArmorClass> UnarmoredArmorClassesWith(Subclass? subclass) =>
         new[] { UnarmoredArmorClass, subclass?.UnarmoredArmorClass }.OfType<UnarmoredArmorClass>().ToList();
@@ -160,8 +177,8 @@ public class Class
     /// <summary>
     /// The choices a character of this class gains on reaching this level from the one before,
     /// as DraftChoice names: a subclass from SubclassLevel on, a language a feature lets the player
-    /// pick, an improvement at one of AsiLevels
-    /// or a Fighting Style a feature gives, and spells when the spell table, the prepared count
+    /// pick, the improvements step for an improvement at one of AsiLevels, or a Fighting Style or
+    /// expertise a feature gives, and spells when the spell table, the prepared count
     /// or the subclass's own spells change. A subclass picked at this level may be any of the
     /// class's, so what any of them would bring counts. The scores are the character's final
     /// ones, which a 2014 cleric's prepared count follows.
@@ -187,7 +204,9 @@ public class Class
         var gainsImprovement = AsiLevels.Contains(level);
         var stylesBefore = CharacterFeatures.FightingStylesOwed(this, subclass, level - 1);
 
-        if (gainsImprovement || subclassesAfter.Any(s => CharacterFeatures.FightingStylesOwed(this, s, level) > stylesBefore))
+        if (gainsImprovement
+            || ExpertiseGrants.Exists(g => g.Level == level)
+            || subclassesAfter.Any(s => CharacterFeatures.FightingStylesOwed(this, s, level) > stylesBefore))
         {
             choices.Add(DraftChoice.Improvements);
         }

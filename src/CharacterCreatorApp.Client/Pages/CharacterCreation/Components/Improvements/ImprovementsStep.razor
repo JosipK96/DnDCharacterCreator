@@ -26,7 +26,7 @@
             {
                 <Room Title="@($"Background Feat: {backgroundFeat.Name}")">
                     <FeatProficiencySelects Choice="@backgroundChoice" Picks="@backgroundFeatPicks" ProficiencyNames="@proficiencyNames"
-                                            OptionsFor="@ProficiencyOptionsFor" OnPick="pick => backgroundFeatPicks[pick.Index] = pick.ProficiencyId" />
+                                            OptionsFor="@ProficiencyOptionsFor" OnPick="PickForBackgroundFeatAsync" />
                 </Room>
             }
 
@@ -37,7 +37,7 @@
                                       OnPick="pick => chosenStyles[pick.Index] = pick.StyleId" />
             }
 
-            @if (slots.Count == 0 && chosenStyles.Count == 0)
+            @if (slots.Count == 0 && chosenStyles.Count == 0 && expertiseSlots.Count == 0)
             {
                 <Room Title="No Improvements">
                     <p>No Ability Score Improvements available at this level.</p>
@@ -89,9 +89,9 @@
                         {
                             <FeatPicker Slot="@slot" Feats="@FeatsFor(slot)" Picked="@FeatOf(slot)" Eligibility="@eligibility"
                                         ProficiencyNames="@proficiencyNames" ProficiencyOptionsFor="@ProficiencyOptionsFor"
-                                        OnPickFeat="featId => slot.ToggleFeat(featId, feats.FirstOrDefault(f => f.Id == featId))"
+                                        OnPickFeat="featId => ToggleFeatAsync(slot, featId)"
                                         OnPickAbility="abilityId => slot.FeatAbility = abilityId"
-                                        OnPickProficiency="pick => slot.ProficiencyPicks[pick.Index] = pick.ProficiencyId" />
+                                        OnPickProficiency="pick => PickForFeatAsync(slot, pick)" />
                         }
                     </Room>
                 }
@@ -102,6 +102,12 @@
                     <HiddenOptionsNote List="feats" Edition="@draftEdition" Sources="@draftSources" OnChangeBooks="@OnChangeBooks"
                                        Category="@(slots.Where(s => s.TakesFeat).All(s => s.IsRaceFeat) ? bonusFeatCategory : null)" />
                 }
+            }
+
+            @* Last: a feat above may give the skill, or the expertise itself *@
+            @if (expertiseSlots.Count > 0)
+            {
+                <ExpertisePicker Slots="@expertiseSlots" OnPick="StateHasChanged" />
             }
         </div>
     }
@@ -138,6 +144,13 @@
     // The class's Fighting Style features: the styles it offers, and one pick per style owed
     private List<FeatApiResponse> fightingStyleOptions = [];
     private List<string?> chosenStyles = [];
+
+    // The expertise the class and feats give, as the API answered for the feats and skills picked
+    // so far; a reply to an earlier request is dropped
+    private List<ExpertiseSlot> expertiseSlots = [];
+    private int expertiseRequest;
+    private int expertiseChecks;
+    private bool isExpertiseUnknown;
 
     // The background's feat when it asks for skills or tools (a Noble's Skilled), and its picks
     private FeatApiResponse? backgroundFeat;
@@ -222,7 +235,15 @@
         chosenStyles = Enumerable.Range(0, fightingStyles.Owed)
             .Select(i => i < draft.FightingStyleIds.Count ? draft.FightingStyleIds[i] : null)
             .ToList();
+
+        expertiseSlots = ExpertiseSlot.Restore(await GetExpertiseChoicesAsync(), draft.ExpertisePicks);
     }
+
+    private Task<List<ExpertiseChoiceApiResponse>> GetExpertiseChoicesAsync() =>
+        DraftService.GetExpertiseChoicesAsync(
+            DraftId,
+            slots.Where(s => s.TakesFeat).Select(s => s.FeatId).OfType<string>(),
+            AllProficiencyPicks().Where(id => id.Length > 0));
 
     // A feat's options less what the character has from elsewhere or picked in another select
     private IEnumerable<string> ProficiencyOptionsFor(FeatChoiceApiResponse choice, string? current)
@@ -247,10 +268,35 @@
 
     private async Task SwitchToAsync(AsiSlot slot, bool takesFeat)
     {
+        var hadFeat = slot.FeatId != null;
+
         if (slot.SwitchTo(takesFeat))
         {
             await RefreshEligibilityAsync();
         }
+
+        if (hadFeat && slot.FeatId == null)
+        {
+            await RefreshExpertiseAsync();
+        }
+    }
+
+    private async Task ToggleFeatAsync(AsiSlot slot, string featId)
+    {
+        slot.ToggleFeat(featId, feats.FirstOrDefault(f => f.Id == featId));
+        await RefreshExpertiseAsync();
+    }
+
+    private async Task PickForFeatAsync(AsiSlot slot, (int Index, string? ProficiencyId) pick)
+    {
+        slot.ProficiencyPicks[pick.Index] = pick.ProficiencyId;
+        await RefreshExpertiseAsync();
+    }
+
+    private async Task PickForBackgroundFeatAsync((int Index, string? ProficiencyId) pick)
+    {
+        backgroundFeatPicks[pick.Index] = pick.ProficiencyId;
+        await RefreshExpertiseAsync();
     }
 
     private async Task RaiseAsync(AsiSlot slot, string abilityId)
@@ -285,11 +331,39 @@
         }
     }
 
+    // A feat may give a skill to have expertise in, or expertise of its own
+    private async Task RefreshExpertiseAsync()
+    {
+        var request = ++expertiseRequest;
+        List<ExpertiseChoiceApiResponse> answer = [];
+
+        var answered = await RunAsync(
+            async () => answer = await GetExpertiseChoicesAsync(),
+            busy => expertiseChecks += busy ? 1 : -1,
+            "Failed to check the expertise you can pick");
+
+        if (request != expertiseRequest)
+        {
+            return;
+        }
+
+        // Without an answer the slots shown may miss a pick the new feat gives
+        isExpertiseUnknown = !answered;
+
+        if (answered)
+        {
+            expertiseSlots = ExpertiseSlot.Restore(answer, expertiseSlots.ConvertAll(slot => slot.ToPick()));
+        }
+    }
+
     // A feat the character can't take blocks the save, as does a check still on its way. So does
     // the load: before it ends there is nothing to fill in, and a save then sent no Fighting Style
     private bool CanProceed() =>
         !IsLoading
         && eligibilityChecks == 0
+        && expertiseChecks == 0
+        && !isExpertiseUnknown
+        && expertiseSlots.TrueForAll(slot => slot.IsComplete)
         && chosenStyles.All(id => !string.IsNullOrEmpty(id))
         && backgroundFeatPicks.All(id => !string.IsNullOrEmpty(id))
         && slots.All(slot => slot.IsComplete(FeatOf(slot), slot.FeatId == null ? null : eligibility.GetValueOrDefault(slot.FeatId)));
@@ -303,8 +377,10 @@
 
         var toSave = DraftImprovements.ToSave(slots, feats, backgroundFeat, backgroundFeatPicks);
         var styleIds = chosenStyles.OfType<string>().ToList();
+        var expertisePicks = expertiseSlots.ConvertAll(slot => slot.ToPick());
 
-        // The improvements first: the styles are checked against the feats they take
+        // The improvements first: the styles are checked against the feats they take, and the
+        // expertise against the feats and the skills picked for them
         if (await SaveAsync(
                 async () =>
                 {
@@ -313,6 +389,11 @@
                     if (chosenStyles.Count > 0)
                     {
                         await DraftService.ChooseFightingStylesAsync(DraftId, styleIds);
+                    }
+
+                    if (expertisePicks.Count > 0)
+                    {
+                        await DraftService.ChooseExpertiseAsync(DraftId, expertisePicks);
                     }
                 },
                 "Failed to save improvements"))

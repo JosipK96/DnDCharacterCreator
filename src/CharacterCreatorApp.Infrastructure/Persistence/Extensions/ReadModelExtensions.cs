@@ -267,6 +267,7 @@ public static class ReadModelExtensions
             GrantedLanguageIds = feat.GrantedLanguageIds?.AsReadOnly() ?? new List<string>().AsReadOnly(),
             GrantedSpellIds = feat.GrantedSpellIds?.AsReadOnly() ?? new List<string>().AsReadOnly(),
             Choice = feat.Choice,
+            ExpertiseCount = feat.ExpertiseCount,
             SpellChoice = feat.SpellChoice,
         };
     }
@@ -317,6 +318,7 @@ public static class ReadModelExtensions
             // they were left off here every skill came out without the proficiency bonus.
             AbilityScores = character.AbilityScores,
             ProficiencyIds = character.ProficiencyIds,
+            ExpertiseIds = character.ExpertiseIds,
             LanguageIds = character.LanguageIds,
             SpellIds = character.SpellIds,
             FeatIds = character.FeatIds,
@@ -358,6 +360,7 @@ public static class ReadModelExtensions
             SelectedFeatIds = draft.SelectedFeatIds,
             FeatAbilityIncreases = draft.FeatAbilityIncreases,
             FeatProficiencyPicks = draft.FeatProficiencyPicks,
+            ExpertisePicks = draft.ExpertisePicks,
             FightingStyleIds = draft.FightingStyleIds,
             SelectedSpellIds = draft.SelectedSpellIds,
             FeatSpells = draft.FeatSpells,

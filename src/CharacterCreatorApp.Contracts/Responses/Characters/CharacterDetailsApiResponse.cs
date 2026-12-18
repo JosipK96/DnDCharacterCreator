@@ -29,6 +29,7 @@ public record CharacterDetailsApiResponse(
     // Character data
     Dictionary<string, int> AbilityScores,
     List<ProficiencyApiResponse> Proficiencies,
+    List<string> ExpertiseIds,
     List<string> LanguageIds,
     List<LanguageApiResponse> Languages,
     List<FeatureApiResponse> Features,

@@ -43,7 +43,9 @@
   point buy's budget and costs from `GET api/ability-scores/rules` (`AbilityScoreRulesApiResponse`);
   and the improvements step leaves a feat out by `FeatApiResponse.CanBeTakenForImprovement`, never by its name (#165).
 - The improvements step asks the API which feats the character can take (`GET feat-eligibility`),
-  again after every point it spends or takes back, and compares no score itself (#140).
+  again after every point it spends or takes back, and compares no score itself (#140). What
+  expertise there is to pick, and from which skills, is `GET expertise-choices`, asked again after a feat or
+  its skill is picked (#177); the picks are saved last, once the feats they rest on are.
 - Under each list the draft's books filter (race, class, subclass, background, feats, spells),
   `Components/HiddenOptionsNote.razor` says what the unticked books hold, counted by the API
   (`LookupService.GetHiddenOptionsAsync`; the spells step passes the count `GET spell-allowance`
@@ -110,7 +112,7 @@
 - The sheet (`Pages/Characters/CharacterDetails.razor`) is rooms in `sheet-columns` (three wide,
   two on a tablet, one on a phone), its combat numbers `Shared/CombatNumber.razor`, its ability
   scores `score-box` with the modifier in a `modifier-tab`, and its saving throws and skills
-  `sheet-row` rows with a `prof-dot` (`data-proficient`). The list is a room per character with
+  `sheet-row` rows with a `prof-dot` (`data-proficient`), a skill with expertise saying so beside its name. The list is a room per character with
   `field` filters and `pager` page numbers (`aria-current="page"` filled Ink). Both draw Edit,
   Level up and Delete with one component, `Pages/Characters/CharacterActions.razor` (#88; its
   Compact parameter for the list's labels): it disables them while an edit or level-up starts,

@@ -306,6 +306,27 @@ public class CharacterDetailsTests : WizardStepTestBase
     }
 
     [Fact]
+    public void Render_WithExpertise_MarksTheSkillAndTheToolThatHaveIt()
+    {
+        // Arrange
+        Api.Get($"/api/characters/{CharacterId}", Character(Stats(
+            skills: [new("stealth", "Stealth", "DEX", 5, true, true), new("insight", "Insight", "WIS", 3, true, false)])) with
+        {
+            Proficiencies = [new("thieves-tools", "Thieves' Tools", "tools"), new("light-armor", "Light Armor", "armor")],
+            ExpertiseIds = ["stealth", "thieves-tools"],
+        });
+
+        // Act
+        var cut = Render<CharacterDetails>(parameters => parameters.Add(p => p.Id, CharacterId));
+
+        // Assert
+        var rows = cut.FindAll("section.room li, section.room .sheet-row").Select(row => Squash(row.TextContent)).Distinct().ToList();
+        rows.Where(row => row.Contains("expertise", StringComparison.Ordinal)).Should().HaveCount(2)
+            .And.Contain(row => row.Contains("Stealth", StringComparison.Ordinal))
+            .And.Contain(row => row.Contains("Thieves' Tools", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Render_ACharacterThatIsGone_SaysSoAndOffersToTryAgain()
     {
         // Arrange
@@ -345,7 +366,8 @@ public class CharacterDetailsTests : WizardStepTestBase
             .Select(li => Squash(li.TextContent))
             .ToList();
     private static CharacterStatsApiResponse Stats(
-        List<SpellcastingStatApiResponse>? spellcasting = null, List<SpellAttackStatApiResponse>? attacks = null) => new(
+        List<SpellcastingStatApiResponse>? spellcasting = null, List<SpellAttackStatApiResponse>? attacks = null,
+        List<SkillStatApiResponse>? skills = null) => new(
         ProficiencyBonus: 2,
         MaxHitPoints: 12,
         ArmorClass: 13,
@@ -355,7 +377,7 @@ public class CharacterDetailsTests : WizardStepTestBase
         PassivePerception: 11,
         Abilities: [new("STR", 16, 3), new("DEX", 12, 1)],
         SavingThrows: [new("STR", 5, true), new("DEX", 1, false)],
-        Skills: [new("athletics", "Athletics", "STR", 5, true), new("stealth", "Stealth", "DEX", 1, false)],
+        Skills: skills ?? [new("athletics", "Athletics", "STR", 5, true, false), new("stealth", "Stealth", "DEX", 1, false, false)],
         SpellSlots: [],
         PactMagic: null,
         Spellcasting: spellcasting ?? [],
@@ -364,5 +386,5 @@ public class CharacterDetailsTests : WizardStepTestBase
     private static CharacterDetailsApiResponse Character(CharacterStatsApiResponse? stats = null) => new(
         CharacterId, "Bruenor", 1, "2014", "dwarf", null, "fighter", null, "soldier",
         "Dwarf", null, "Fighter", null, "Soldier", "Medium",
-        [], [], [], [], [], [], [], stats);
+        [], [], [], [], [], [], [], [], stats);
 }

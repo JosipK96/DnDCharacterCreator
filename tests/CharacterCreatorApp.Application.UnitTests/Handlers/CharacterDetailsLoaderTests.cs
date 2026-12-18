@@ -107,6 +107,25 @@ public class CharacterDetailsLoaderTests : IDisposable
         result.Value.Stats!.Spellcasting.Should().Equal(new SpellcastingStat("Eldritch Knight", "INT", SaveDc: 11, AttackBonus: 3));
     }
 
+    [Theory]
+    // Strength 15 (+2) and proficiency +2, counted twice with expertise
+    [InlineData(false, 4)]
+    [InlineData(true, 6)]
+    public async Task LoadAsync_WithOrWithoutExpertise_CountsTheProficiencyBonusByIt(bool hasExpertise, int expected)
+    {
+        // Arrange
+        ArrangeCharacter(expertiseIds: hasExpertise ? ["athletics"] : []);
+        ArrangeSources();
+        ArrangeLists();
+
+        // Act
+        var result = await _sut.LoadAsync(_characterId, _userId, _cts.Token);
+
+        // Assert
+        var athletics = result.Value.Stats!.Skills.Single(s => s.SkillId == "athletics");
+        (athletics.Modifier, athletics.HasExpertise).Should().Be((expected, hasExpertise));
+    }
+
     [Fact]
     public async Task LoadAsync_ANonCaster_HasNoSpellcastingNumbers()
     {
@@ -267,7 +286,7 @@ public class CharacterDetailsLoaderTests : IDisposable
         Subclasses = [new Subclass { Source = "PHB", Id = "champion", ClassId = "fighter", Name = "Champion", Features = [] }]
     };
 
-    private void ArrangeCharacter(string raceId = "dwarf", string? subraceId = null, string? subclassId = null, int level = 1)
+    private void ArrangeCharacter(string raceId = "dwarf", string? subraceId = null, string? subclassId = null, int level = 1, List<string>? expertiseIds = null)
     {
         _characterRepositoryMock
             .Setup(r => r.GetByIdWithDetailsAsync(_characterId, _userId, _cts.Token))
@@ -291,6 +310,7 @@ public class CharacterDetailsLoaderTests : IDisposable
                     ["CHA"] = 8
                 },
                 ProficiencyIds = ["athletics"],
+                ExpertiseIds = expertiseIds ?? [],
                 LanguageIds = ["common-phb"],
                 FeatIds = ["tough"],
             });

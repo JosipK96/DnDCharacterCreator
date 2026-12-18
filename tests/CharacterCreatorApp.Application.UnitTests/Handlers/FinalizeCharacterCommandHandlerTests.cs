@@ -1432,6 +1432,135 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task Handle_ALevel1RogueWithItsExpertisePicked_SavesIt()
+    {
+        // Arrange
+        var draft = CreateRogueDraft(level: 1, "stealth", "thieves-tools");
+
+        // Act
+        var created = await ArrangeAndFinalize(_draftId, _userId, draft, @class: Rogue());
+
+        // Assert
+        created.ExpertiseIds.Should().Equal("stealth", "thieves-tools");
+        created.ProficiencyIds.Should().Contain(["stealth", "thieves-tools"]);
+    }
+
+    [Theory]
+    [InlineData(new string[0], "Character.ExpertiseIncomplete")]
+    [InlineData(new[] { "stealth" }, "CharacterDraft.InvalidExpertisePick")]
+    [InlineData(new[] { "stealth", "stealth" }, "CharacterDraft.InvalidExpertisePick")]
+    // A skill taken back after the expertise was picked leaves the rogue not proficient
+    [InlineData(new[] { "stealth", "arcana" }, "CharacterDraft.ExpertiseNotProficient")]
+    public async Task Handle_ARogueWithoutItsExpertiseOrWithAPickItCannotMake_ReturnsWhy(string[] picks, string expectedCode)
+    {
+        // Arrange
+        var draft = CreateRogueDraft(level: 1, picks);
+
+        // Act & Assert
+        await AssertRogueIsRefused(draft, expectedCode);
+    }
+
+    [Fact]
+    public async Task Handle_ARogueWhoseFeatRepeatsItsExpertise_ReturnsExpertiseAlreadyPicked()
+    {
+        // Arrange
+        var draft = CreateRogueDraft(level: 4);
+        draft.SetAbilityScoreImprovements([]);
+        draft.SetFeats(["skill_expert_2014"]);
+        draft.ChooseExpertise(
+        [
+            new ExpertisePick { SourceId = "rogue", ProficiencyIds = ["stealth", "insight"] },
+            new ExpertisePick { SourceId = "skill_expert_2014", ProficiencyIds = ["insight"] },
+        ]);
+        var skillExpert = new FeatReadModel
+        {
+            Id = "skill_expert_2014", Name = "Skill Expert", Description = "A feat.", Edition = RulesEdition.Edition2014, Source = "PHB", ExpertiseCount = 1,
+        };
+        _featRepositoryMock
+            .Setup(r => r.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { skillExpert.Id })), _cts.Token))
+            .ReturnsAsync([skillExpert]);
+
+        // Act & Assert
+        await AssertRogueIsRefused(draft, "CharacterDraft.ExpertiseAlreadyPicked");
+    }
+
+    [Theory]
+    // A 2014 bard's level 3 and a 2024 bard's level 2
+    [InlineData(3, false)]
+    [InlineData(3, true)]
+    [InlineData(2, false)]
+    [InlineData(2, true)]
+    public async Task Handle_ABardsLevelUpToItsExpertise_AsksForThePicksAndNeedsThem(int grantLevel, bool isPicked)
+    {
+        // Arrange - the rogue's data with the bard's level for the picks
+        var bard = Rogue();
+        bard.ExpertiseGrants = [new ClassExpertiseGrant { Level = grantLevel, Count = 2, Options = ["stealth", "insight", "arcana"] }];
+        var (saved, build, levelUp) = LevelUpOf(CreateRogueDraft(level: grantLevel - 1), bard);
+        levelUp.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements);
+        levelUp.SetHitDieResults(new Dictionary<int, int> { [grantLevel] = 5 });
+
+        if (isPicked)
+        {
+            levelUp.ChooseExpertise([new ExpertisePick { SourceId = "rogue", ProficiencyIds = ["stealth", "insight"] }]);
+        }
+
+        ArrangeRepositories(_draftId, _userId, levelUp, @class: bard);
+        ArrangeLevelUpSave(saved, build);
+
+        // Act
+        var result = await _sut.Handle(new FinalizeCharacterCommand(_draftId), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().Be(isPicked, because: string.Join("; ", result.Errors.Select(e => e.Description)));
+
+        if (isPicked)
+        {
+            saved.ExpertiseIds.Should().Equal("stealth", "insight");
+        }
+        else
+        {
+            result.Errors[0].Code.Should().Be("Character.ExpertiseIncomplete");
+        }
+    }
+
+    // A dwarf rogue soldier with these picked for its expertise
+    private CharacterDraft CreateRogueDraft(int level, params string[] expertise)
+    {
+        var draft = CreateCompleteDraft(_userId, level);
+        draft.SetClass("rogue");
+        draft.SetAbilityScoreImprovements(AsisForLevel(level));
+
+        if (expertise.Length > 0)
+        {
+            draft.ChooseExpertise([new ExpertisePick { SourceId = "rogue", ProficiencyIds = [.. expertise] }]);
+        }
+
+        return draft;
+    }
+
+    // The test fighter's data under a rogue's name, proficient in everything it may have expertise in but Arcana
+    private static Class Rogue()
+    {
+        var rogue = ClassGiving("rogue", "Rogue");
+        rogue.SubclassLevel = 20;
+        rogue.ClassProficiencies = new[] { "stealth", "insight", "perception", "thieves-tools" }
+            .Select(id => new ClassProficiency { ClassId = "rogue", ProficiencyId = id }).ToList();
+        rogue.ExpertiseGrants = [new ClassExpertiseGrant { Level = 1, Count = 2, Options = ["stealth", "insight", "perception", "arcana", "thieves-tools"] }];
+        return rogue;
+    }
+
+    private async Task AssertRogueIsRefused(CharacterDraft draft, string expectedCode)
+    {
+        ArrangeRepositories(_draftId, _userId, draft, @class: Rogue());
+
+        var result = await _sut.Handle(new FinalizeCharacterCommand(_draftId), _cts.Token);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Errors.Should().ContainSingle().Which.Code.Should().Be(expectedCode);
+        _characterRepositoryMock.Verify(r => r.Create(It.IsAny<Character>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task Handle_ALevelUpWithoutItsHitPoints_ReturnsHitPointsRequired()
     {
         // Arrange - level 4 to 5 brings nothing else to pick for this fighter

@@ -55,6 +55,9 @@ public class CharacterDraftDetailsReadModel
     /// <summary>The skills or tools picked for each feat that asks for them; see CharacterDraft.FeatProficiencyPicks.</summary>
     public List<FeatProficiencyPick> FeatProficiencyPicks { get; set; } = [];
 
+    /// <summary>The expertise picked for the class and each feat that gives some; see CharacterDraft.ExpertisePicks.</summary>
+    public List<ExpertisePick> ExpertisePicks { get; set; } = [];
+
     /// <summary>The Fighting Style feats picked for the class's Fighting Style features.</summary>
     public List<string> FightingStyleIds { get; set; } = [];
 

@@ -114,6 +114,7 @@ public class CharacterDetailsLoader(
             character.Level,
             character.AbilityScores,
             character.ProficiencyIds,
+            character.ExpertiseIds,
             character.HitDieResults,
             character.FeatIds,
             character.FeatSavingThrowAbilityIds,

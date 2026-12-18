@@ -1,4 +1,5 @@
 using CharacterCreatorApp.Domain.Common.Results;
+using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
 using CharacterCreatorApp.Domain.ValueObjects;
 
 namespace CharacterCreatorApp.Application.Errors;
@@ -112,6 +113,15 @@ public static class CharacterErrors
             : $"Pick the skills or tools of {string.Join(", ", names)}, one pick each, in that order. Got {picked} pick(s).";
 
         return Error.Validation("Character.FeatProficiencyPicksIncomplete", description);
+    }
+
+    public static Error ExpertiseIncomplete(IReadOnlyCollection<ExpertiseChoice> choices, int picked)
+    {
+        var description = choices.Count == 0
+            ? $"The character's class and feats give no expertise to pick. Got {picked} pick(s)."
+            : $"Pick the expertise of {string.Join(", ", choices.Select(c => $"{c.OfferedBy} ({c.Count})"))} in the improvements step. Got {picked} pick(s).";
+
+        return Error.Validation("Character.ExpertiseIncomplete", description);
     }
 
     public static Error SizeRequired(string raceName, IEnumerable<string> sizes) =>

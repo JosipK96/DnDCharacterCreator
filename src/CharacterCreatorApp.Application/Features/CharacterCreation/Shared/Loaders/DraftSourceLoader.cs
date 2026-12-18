@@ -69,7 +69,7 @@ public sealed class DraftSourceLoader(
 
         // The background's feat grants what the others do: a 2024 Tavern Brawler's improvised weapons
         var feats = await _featRepository.GetByIdsAsync(
-            CharacterBuilder.BackgroundFeatIds(background, draft).Concat(draft.FightingStyleIds).Concat(draft.SelectedFeatIds).Distinct(), cancellationToken);
+            CharacterBuilder.FeatIds(background, draft).Distinct(), cancellationToken);
         var languages = await _languageRepository.GetAllForEditionAsync(draft.Edition, cancellationToken);
         // Whether the character casts at all, which the scores do not change
         var choosableSpells = @class.SpellAllowanceAt(draft.Level!.Value, subclass, draft.BaseAbilityScores) == null

@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        churn: [a, b, c, d, e, f, g, h]
+        churn: [control, hammer1, hammer2, hammer3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -40,24 +40,29 @@ jobs:
           mkdir -p out
           docker events --format '{{.Time}} {{.Type}} {{.Action}} {{.Actor.Attributes.name}}' > out/docker-events.log &
           ip monitor > out/ip-monitor.log 2>&1 &
-          pids=()
+          if [[ "${{ matrix.churn }}" == hammer* ]]; then
+            ( end=$((SECONDS+150)); while [ $SECONDS -lt $end ]; do
+                sudo ip link add vh0 type veth peer name vh1
+                sudo ip link set vh0 up; sudo ip link set vh1 up
+                sudo ip addr add 10.99.0.1/24 dev vh0
+                sleep 0.3
+                sudo ip link del vh0
+                sleep 0.2
+              done ) > out/hammer.log 2>&1 &
+          fi
           date -u +%T > out/start.txt
-          for project in tests/*.IntegrationTests/*.csproj; do
-            name="$(basename "$project" .csproj)"
-            dotnet test --project "$project" --configuration Release --no-build --results-directory out > "out/$name.log" 2>&1 &
-            pids+=("$!")
-          done
-          for p in "${pids[@]}"; do wait "$p" || true; done
+          code=0
+          dotnet test --project tests/CharacterCreatorApp.Client.IntegrationTests/CharacterCreatorApp.Client.IntegrationTests.csproj \
+            --configuration Release --no-build --results-directory out > out/tests.log 2>&1 || code=$?
           date -u +%T > out/end.txt
-          grep -c "ERR_NETWORK_CHANGED" out/*.log || true
-          grep -E "failed|passed" out/*.log | tail -n 6
-          grep -q " failed" out/CharacterCreatorApp.Client.IntegrationTests.log && exit 1
-          exit 0
-      - uses: actions/upload-artifact@v7
+          echo "ERR_NETWORK_CHANGED lines: $(grep -c ERR_NETWORK_CHANGED out/tests.log || true)"
+          tail -n 6 out/tests.log
+          exit $code      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: repro-${{ matrix.churn }}
           path: out
           retention-days: 3
+
 
 

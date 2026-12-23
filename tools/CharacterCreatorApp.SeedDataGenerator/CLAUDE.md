@@ -25,7 +25,8 @@ data feeds in `docs/conventions/dnd-rules.md`.
 - `SpellImporter` also reads a class's own `additionalSpells` ("prepared" blocks without a name) into `Class.AlwaysPreparedSpells`, so `Classes.json` is written after the spells, from `ClassImport.ClassData`.
 - `ClassLanguageParser` reads the languages a class or subclass feature names and lets the player pick from its text
   into `Class.LanguageGrants` and `Subclass.LanguageGrants`, as 5etools has no field for them;
-  `SubclassProficiencyParser` reads a subclass's proficiencies into `Subclass.ProficiencyGrants` the same way,
+  `SubclassProficiencyParser` reads a subclass's proficiencies into `Subclass.ProficiencyGrants` the same way
+  (with a Cavalier's or Samurai's language in place of its skill, `LanguagesInstead`),
   and the run fails on a sentence it cannot read; `ClassExpertiseParser` reads the
   expertise it lets the player pick into `Class.ExpertiseGrants` the same way. A feat's is in its data
   (`Feat.ExpertiseCount`).

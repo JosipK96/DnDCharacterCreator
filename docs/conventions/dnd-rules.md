@@ -216,9 +216,18 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
 - A character saved before these were asked for lacks the picks, or has a pick its subclass has come
   to give. Its edit and level-up mark the proficiencies step (`CharacterDraft.AskForMissingProficiencies`,
   called by `CharacterEditStarter`) and the languages step, even at a level that brings no pick.
-- Left out: the weapons a Kensei or a 2014 Bladesinger picks (#33), saving throws (#180), the
-  language a Cavalier or Samurai may take instead of its skill, and proficiencies that change after
-  a rest (a Phantom's, a Knowledge cleric's Knowledge of the Ages).
+- A Cavalier or Samurai learns one language of the player's choice in place of its skill, if the
+  player wants (`SubclassProficiencyGrant.LanguagesInstead`, read from "Alternatively, you learn
+  one language of your choice"). The player says which in the class step, beside the subclass,
+  as it comes before both the languages and the proficiencies step in a new character, an edit and a
+  level-up (#200): `CharacterDraft.TakesLanguageInsteadOfSkill`. With it, `LanguageChoicesOwed`
+  counts the language and `ToolPicks.SlotsFor` leaves the skill out, so both steps and finalize
+  refuse both and neither by their counts; the class step and finalize refuse it for a subclass
+  that offers no language (`CharacterDraftErrors.LanguageInsteadOfSkillNotOffered`). A level-up
+  that picks the subclass has the languages step for it. It is false for a character saved before,
+  which keeps its skill; changing it in an edit marks both steps.
+- Left out: the weapons a Kensei or a 2014 Bladesinger picks (#33), saving throws (#180), and
+  proficiencies that change after a rest (a Phantom's, a Knowledge cleric's Knowledge of the Ages).
 
 ## Armour class and hit points
 

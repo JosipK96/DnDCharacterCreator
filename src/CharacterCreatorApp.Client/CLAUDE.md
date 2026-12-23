@@ -38,7 +38,9 @@
   the background's feat, the languages to pick and those already known by id, the proficiencies the subclass gives, the hit die and
   its fixed value); the proficiencies step its skill and tool picks from `GET tool-choices`; the spells step its counts and the spells it lists from `GET spell-allowance`;
   the race step, which picks before anything is saved, the `Picks` each race and subrace carry in
-  the race list (`RacePicksApiResponse`); the background step whether a feat may be picked from
+  the race list (`RacePicksApiResponse`); the class step whether a subclass lets the player learn a
+  language in place of its skill (a Cavalier's, `SubclassApiResponse.LanguageInsteadOfSkillLevel`), asked
+  there so the languages and proficiencies steps after it owe what the answer leaves (#200); the background step whether a feat may be picked from
   `BackgroundApiResponse.PickableFeatCategory`; the ability scores step the standard array and
   point buy's budget and costs from `GET api/ability-scores/rules` (`AbilityScoreRulesApiResponse`);
   and the improvements step leaves a feat out by `FeatApiResponse.CanBeTakenForImprovement`, never by its name (#165).

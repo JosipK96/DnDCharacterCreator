@@ -142,6 +142,7 @@ public partial class SeedDataIntegrityTests
         // Arrange
         var defined = (await ReadAsync<ProficiencyRow>("Proficiencies.json")).Select(p => p.Id).ToHashSet();
         var classes = await ReadAsync<ClassRow>("Classes.json");
+        var subclasses = await ReadAsync<SubclassSeedRow>("Subclasses.json");
         var backgrounds = await ReadAsync<BackgroundRow>("Backgrounds.json");
         var races = await ReadAsync<RaceSeedRow>("Races.json");
         var feats = await ReadAsync<FeatRow>("Feats.json");
@@ -149,6 +150,9 @@ public partial class SeedDataIntegrityTests
         // Act
         var references = classes.SelectMany(c => (c.ProficiencyIds ?? []).Concat(c.ProficiencyChoices?.Options ?? []).Concat(ToolOptions(c.ToolChoices))
                 .Concat((c.ExpertiseGrants ?? []).SelectMany(g => g.Options)).Select(id => $"class {c.Id}: {id}"))
+            .Concat(subclasses.SelectMany(s => s.ProficiencyGrants
+                .SelectMany(g => g.ProficiencyIds.Concat(g.Choice?.Options ?? []).Concat(g.ReplacementOptions))
+                .Select(id => $"subclass {s.Id}: {id}")))
             .Concat(backgrounds.SelectMany(b => (b.ProficiencyIds ?? []).Concat(ToolOptions(b.ToolChoices)).Select(id => $"background {b.Id}: {id}")))
             .Concat(races.SelectMany(r => r.ProficiencyIds.Concat(r.SkillChoiceOptions).Concat(ToolOptions(r.ToolChoices)).Select(id => $"race {r.Id}: {id}")))
             .Concat(races.SelectMany(r => r.Subraces).SelectMany(s => s.ProficiencyIds.Select(id => $"subrace {s.Id}: {id}")))

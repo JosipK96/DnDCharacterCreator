@@ -530,6 +530,134 @@ public class ClassSeedDataTests
     }
 
     [Fact]
+    public async Task Subclasses_OnlyTheBooksOnesGiveProficienciesAtTheirLevels()
+    {
+        // Act
+        var subclasses = await ReadAsync<SubclassSeedRow>("Subclasses.json");
+
+        // Assert - no other subclass, in either edition, gives one. "|" is what is picked instead of
+        // one known already, "*" expertise with it
+        subclasses.Where(s => s.ProficiencyGrants.Count > 0)
+            .ToDictionary(s => s.Id, s => s.ProficiencyGrants.Select(Describe).Order(StringComparer.Ordinal).ToList())
+            .Should().BeEquivalentTo(new Dictionary<string, List<string>>
+            {
+                ["alchemist"] = ["3: alchemist_supplies | artisan"],
+                ["alchemist-2024"] = ["3: alchemist_supplies, herbalism-kit | artisan"],
+                ["arcana"] = ["1: arcana"],
+                ["arcana-2024"] = ["3: 1 of arcana, history, insight, medicine, persuasion, religion"],
+                ["arcane-archer"] = ["3: 1 of arcana, nature"],
+                ["arcane-archer-2024"] =
+                    ["3: arcana, nature | acrobatics, animal_handling, athletics, history, insight, intimidation, perception, persuasion, survival"],
+                ["armorer"] = ["3: heavy-armor", "3: smith_tools | artisan"],
+                ["armorer-2024"] = ["3: heavy-armor", "3: smith_tools | artisan"],
+                ["artillerist"] = ["3: woodcarver_tools | artisan"],
+                ["artillerist-2024"] = ["3: martial-ranged-weapons", "3: woodcarver_tools | artisan"],
+                ["assassin"] = ["3: disguise_kit, poisoners_kit"],
+                ["assassin-2024"] = ["3: disguise_kit, poisoners_kit"],
+                ["banneret-2024"] = ["3: 1 of insight, intimidation, performance, persuasion"],
+                ["battle-master"] = ["3: 1 of artisan"],
+                ["battle-master-2024"] =
+                    ["3: 1 of acrobatics, animal_handling, athletics, history, insight, intimidation, perception, persuasion, survival", "3: 1 of artisan"],
+                ["battle-smith"] = ["3: martial-weapons", "3: smith_tools | artisan"],
+                ["battle-smith-2024"] = ["3: martial-weapons", "3: smith_tools | artisan"],
+                ["bladesinger-2024"] = ["3: 1 of acrobatics, athletics, performance, persuasion", "3: one-handed-martial-melee-weapons"],
+                ["bladesinging"] = ["2: light-armor", "2: performance"],
+                ["cartographer-2024"] = ["3: calligrapher_supplies, cartographer_tools | artisan"],
+                ["cavalier"] = ["3: 1 of animal_handling, history, insight, performance, persuasion"],
+                ["death"] = ["1: martial-weapons"],
+                ["drunken-master"] = ["3: brewer_supplies", "3: performance"],
+                ["enchanter-2024"] = ["3: 1 of deception, intimidation, persuasion"],
+                ["fey-wanderer"] = ["3: 1 of deception, performance, persuasion"],
+                ["fey-wanderer-2024"] = ["3: 1 of deception, performance, persuasion"],
+                ["forge"] = ["1: heavy-armor, smith_tools"],
+                ["hexblade"] = ["1: martial-weapons, medium-armor, shields"],
+                ["kensei"] = ["3: 1 of calligrapher_supplies, painter_supplies"],
+                ["knowledge"] = ["1: 2 of arcana, history, nature, religion *"],
+                ["knowledge-2024"] = ["3: 1 of artisan", "3: 2 of arcana, history, nature, religion *"],
+                ["knowledge-psa"] = ["1: 2 of arcana, history, nature, religion *"],
+                ["life"] = ["1: heavy-armor"],
+                ["lore"] = ["3: 3 of skill"],
+                ["lore-2024"] = ["3: 3 of skill"],
+                ["mastermind"] = ["3: disguise_kit, forgery_kit, 1 of dice_set, dragonchess, playing_card_set, three_dragon_ante"],
+                ["mercy"] = ["3: herbalism-kit, insight, medicine"],
+                ["mercy-2024"] = ["3: herbalism-kit, insight, medicine"],
+                ["moon-bard-2024"] = ["3: 1 of animal_handling, insight, medicine, nature, perception, survival"],
+                ["nature"] = ["1: 1 of animal_handling, nature, survival", "1: heavy-armor"],
+                ["noble-genies-2024"] = ["3: 1 of acrobatics, intimidation, performance, persuasion"],
+                ["order"] = ["1: 1 of intimidation, persuasion", "1: heavy-armor"],
+                ["peace"] = ["1: 1 of insight, performance, persuasion"],
+                ["purple-dragon-knight"] = ["7: persuasion | animal_handling, insight, intimidation, performance *"],
+                ["reanimator-2024"] = ["3: alchemist_supplies | artisan"],
+                ["rune-knight"] = ["3: smith_tools"],
+                ["samurai"] = ["3: 1 of history, insight, performance, persuasion"],
+                ["scout"] = ["3: nature, survival *"],
+                ["solidarity"] = ["1: heavy-armor"],
+                ["spirits-2024"] = ["3: playing_card_set"],
+                ["strength"] = ["1: 1 of animal_handling, athletics, nature, survival", "1: heavy-armor"],
+                ["swords"] = ["3: medium-armor, scimitars"],
+                ["tempest"] = ["1: heavy-armor, martial-weapons"],
+                ["twilight"] = ["1: heavy-armor, martial-weapons"],
+                ["valor"] = ["3: martial-weapons, medium-armor, shields"],
+                ["valor-2024"] = ["3: martial-weapons, medium-armor, shields"],
+                ["war-domain"] = ["1: heavy-armor, martial-weapons"],
+                ["zeal"] = ["1: heavy-armor, martial-weapons"],
+            });
+
+        static string Describe(SubclassProficiencyGrant grant)
+        {
+            var given = grant.ProficiencyIds.Concat(grant.Choice is { } choice ? [$"{choice.Count} of {Options(choice.Options)}"] : []);
+            var replaced = grant.ReplacementOptions.Count > 0 ? $" | {Options(grant.ReplacementOptions)}" : string.Empty;
+
+            return $"{grant.Level}: {string.Join(", ", given)}{replaced}{(grant.GivesExpertise ? " *" : string.Empty)}";
+        }
+
+        // All eighteen skills, or all the artisan's tools, of which the books have seventeen
+        static string Options(List<string> ids) =>
+            ids.Count == Skill.All.Count && ids.TrueForAll(Skill.IsSkill) ? "skill"
+            : ids.Count == 17 && ids.Contains("tinkers-tools") && !ids.Exists(Skill.IsSkill) ? "artisan"
+            : string.Join(", ", ids);
+    }
+
+    [Fact]
+    public async Task Subclasses_OnlyTheBooksOnesGiveLanguagesAtTheirLevels()
+    {
+        // Act
+        var subclasses = await ReadAsync<SubclassSeedRow>("Subclasses.json");
+
+        // Assert - no other subclass, in either edition, gives one; only the Giant's is replaced when known
+        subclasses.Where(s => s.LanguageGrants.Count > 0)
+            .ToDictionary(s => s.Id, s => s.LanguageGrants.Select(g => (g.Level, string.Join(", ", g.Languages), g.ChoiceCount, g.ReplacedWhenKnown)).ToList())
+            .Should().BeEquivalentTo(new Dictionary<string, List<(int, string, int, bool)>>
+            {
+                ["ascendant-dragon"] = [(3, string.Empty, 1, false)],
+                ["banneret-2024"] = [(3, string.Empty, 1, false)],
+                ["draconic"] = [(1, "Draconic", 0, false)],
+                ["drakewarden"] = [(3, string.Empty, 1, false)],
+                ["giant"] = [(3, "Giant", 0, true)],
+                ["knowledge"] = [(1, string.Empty, 2, false)],
+                ["knowledge-psa"] = [(1, string.Empty, 2, false)],
+                ["mastermind"] = [(3, string.Empty, 2, false)],
+                ["moon-bard-2024"] = [(3, "Druidic", 0, false)],
+                ["rune-knight"] = [(3, "Giant", 0, false)],
+                ["shepherd"] = [(2, "Sylvan", 0, false)],
+                ["storm"] = [(1, "Primordial", 0, false)],
+            });
+    }
+
+    [Fact]
+    public async Task Subclasses_EveryLanguageTheyNameIsInTheirEditionsHandbook()
+    {
+        // Act
+        var languages = (await ReadAsync<LanguageRow>("Languages.json")).Select(l => (l.Source, l.Name)).ToHashSet();
+        var editions = (await ReadAsync<ClassSeedRow>("Classes.json")).ToDictionary(c => c.Id, c => c.Edition);
+        var named = (await ReadAsync<SubclassSeedRow>("Subclasses.json"))
+            .SelectMany(s => s.LanguageGrants.SelectMany(g => g.Languages).Select(name => (Language.SourceFor(editions[s.ClassId]), name)));
+
+        // Assert
+        named.Should().OnlyContain(l => languages.Contains(l));
+    }
+
+    [Fact]
     public async Task Classes_EveryLanguageTheyNameIsInTheirEditionsHandbook()
     {
         // Act

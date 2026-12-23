@@ -66,7 +66,19 @@ public static class TestData
         string? backgroundFeatId = null,
         int languages = 0,
         List<string>? knownLanguageIds = null,
+        List<string>? subclassProficiencyIds = null,
         int hitDieSize = 0,
         int hitDieFixedValue = 0) =>
-        new(improvements, 2, improvementLevels ?? [], bonusFeats, bonusFeatCategory, backgroundFeatId, languages, knownLanguageIds ?? [], hitDieSize, hitDieFixedValue);
+        new(
+            improvements,
+            2,
+            improvementLevels ?? [],
+            bonusFeats,
+            bonusFeatCategory,
+            backgroundFeatId,
+            languages,
+            knownLanguageIds ?? [],
+            subclassProficiencyIds ?? [],
+            hitDieSize,
+            hitDieFixedValue);
 }

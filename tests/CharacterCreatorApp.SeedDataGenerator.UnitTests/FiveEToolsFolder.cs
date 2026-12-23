@@ -18,9 +18,13 @@ internal sealed class FiveEToolsFolder : IDisposable
         ("insight", "Insight", "skill"),
         ("perception", "Perception", "skill"),
         ("light-armor", "Light Armor", "armor"),
+        ("medium-armor", "Medium Armor", "armor"),
         ("shields", "Shields", "armor"),
         ("simple-weapons", "Simple Weapons", "weapon"),
         ("martial-weapons", "Martial Weapons", "weapon"),
+        ("martial-ranged-weapons", "Martial Ranged Weapons", "weapon"),
+        ("one-handed-martial-melee-weapons", "One-Handed Martial Melee Weapons", "weapon"),
+        ("scimitars", "Scimitars", "weapon"),
         ("longswords", "Longswords", "weapon"),
         ("thieves-tools", "Thieves' Tools", "tool"),
         ("navigators-tools", "Navigator's Tools", "tool"),
@@ -29,6 +33,7 @@ internal sealed class FiveEToolsFolder : IDisposable
         ("lute", "Lute", "musical-instrument"),
         ("flute", "Flute", "musical-instrument"),
         ("dice-set", "Dice Set", "gaming_set"),
+        ("playing-cards", "Playing Card Set", "gaming_set"),
     ];
 
     public FiveEToolsFolder()

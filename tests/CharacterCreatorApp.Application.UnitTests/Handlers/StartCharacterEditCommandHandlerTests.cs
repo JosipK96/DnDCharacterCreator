@@ -25,6 +25,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
     private readonly Mock<IClassRepository> _classRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IBackgroundRepository> _backgroundRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IFeatRepository> _featRepositoryMock = new(MockBehavior.Strict);
+    private readonly Mock<ILanguageRepository> _languageRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new(MockBehavior.Strict);
     private readonly Mock<IUserContext> _userContextMock = new(MockBehavior.Strict);
     private readonly FakeTimeProvider _timeProvider = new(new DateTimeOffset(2026, 10, 23, 9, 0, 0, TimeSpan.Zero));
@@ -52,7 +53,10 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
             .Returns(Task.CompletedTask);
 
         _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(Elf());
+        _raceRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("elf", _cts.Token)).ReturnsAsync(Elf());
         _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(Wizard());
+        _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("wizard", _cts.Token)).ReturnsAsync(Wizard());
+        _languageRepositoryMock.Setup(r => r.GetAllForEditionAsync(RulesEdition.Edition2014, _cts.Token)).ReturnsAsync([]);
         _backgroundRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("sage", _cts.Token)).ReturnsAsync(Sage());
 
         _sut = new StartCharacterEditCommandHandler(
@@ -62,6 +66,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
             _classRepositoryMock.Object,
             _backgroundRepositoryMock.Object,
             _featRepositoryMock.Object,
+            _languageRepositoryMock.Object,
             _unitOfWorkMock.Object,
             _userContextMock.Object,
             _timeProvider);
@@ -97,7 +102,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
     {
         // Arrange - a character made before the race asked for it
         _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(Build());
-        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(Elf(["INT", "WIS", "CHA"]));
+        _raceRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("elf", _cts.Token)).ReturnsAsync(Elf(["INT", "WIS", "CHA"]));
 
         // Act
         var result = await _sut.Handle(new StartCharacterEditCommand(_character.Id), _cts.Token);
@@ -112,7 +117,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
     {
         // Arrange - a character made before the class asked for it
         _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(Build());
-        _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(
+        _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("wizard", _cts.Token)).ReturnsAsync(
             Wizard(new ClassLanguageGrant { Level = 1, ChoiceCount = 1 }));
 
         // Act
@@ -130,7 +135,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
         var wizard = Wizard();
         wizard.ExpertiseGrants = [new ClassExpertiseGrant { Level = 2, Count = 1, Options = ["arcana"] }];
         _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(Build());
-        _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(wizard);
+        _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("wizard", _cts.Token)).ReturnsAsync(wizard);
 
         // Act
         var result = await _sut.Handle(new StartCharacterEditCommand(_character.Id), _cts.Token);
@@ -182,7 +187,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
 
         if (classIsGone)
         {
-            _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync((Class?)null);
+            _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("wizard", _cts.Token)).ReturnsAsync((Class?)null);
         }
         else
         {
@@ -202,7 +207,7 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
     {
         // Arrange
         _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(Build());
-        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync((Race?)null);
+        _raceRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("elf", _cts.Token)).ReturnsAsync((Race?)null);
 
         // Act
         var result = await _sut.Handle(new StartCharacterEditCommand(_character.Id), _cts.Token);

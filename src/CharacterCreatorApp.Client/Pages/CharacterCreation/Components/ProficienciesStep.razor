@@ -149,7 +149,7 @@
         hasSavedToolPicks = draft.ToolPicks.Count > 0;
         toolPicks = toolChoices
             .Select((choice, i) => draft.ToolPicks.ElementAtOrDefault(i) is { } saved
-                ? saved.Where(id => choice.Options.Exists(o => o.Id == id)).Take(choice.Count).ToList()
+                ? saved.Where(id => choice.Options.Exists(o => o.Id == id)).ToList()
                 : [])
             .ToList();
 

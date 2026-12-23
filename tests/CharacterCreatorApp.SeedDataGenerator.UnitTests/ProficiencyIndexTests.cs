@@ -98,6 +98,24 @@ public sealed class ProficiencyIndexTests : IDisposable
         isKind.Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData("the Smith's Tools and thieves' tools", "smiths-tools,thieves-tools")]
+    [InlineData("Martial Ranged weapons", "martial-ranged-weapons")]
+    [InlineData("Martial weapons and Martial Ranged weapons", "martial-ranged-weapons,martial-weapons")]
+    [InlineData("a Gaming Set (playing cards)", "playing-cards")]
+    [InlineData("insightful words", "")]
+    public async Task IdsNamedIn_ASentence_AreTheProficienciesItNames(string text, string expected)
+    {
+        // Arrange
+        var proficiencies = await _folder.ProficienciesAsync();
+
+        // Act
+        var ids = proficiencies.IdsNamedIn(text);
+
+        // Assert
+        ids.Should().Equal(expected.Split(',', StringSplitOptions.RemoveEmptyEntries));
+    }
+
     [Fact]
     public async Task Skills_AreEverySkill()
     {

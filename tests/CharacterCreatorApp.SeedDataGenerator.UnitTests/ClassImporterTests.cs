@@ -421,6 +421,34 @@ public sealed class ClassImporterTests : IDisposable
     }
 
     [Fact]
+    public async Task Import_SubclassFeaturesThatGiveProficienciesAndLanguages_AreReadFromTheirTextWithTheirLevels()
+    {
+        // Arrange - the class's own skills are what "available to Testclasses" means
+        var @class = Class("Testclass");
+        @class["startingProficiencies"] = Node("""{"skills": [{"choose": {"from": ["athletics", "insight"], "count": 1}}]}""");
+        var subclass = Subclass("Guard", "Guard", "Testclass");
+        subclass["subclassFeatures"] = Node("""["Drill|Testclass||Guard||3", "Plain Feature|Testclass||Guard||6", "Envoy|Testclass||Guard||7"]""");
+        var drill = SubclassFeature("Drill", "Guard", "Testclass", 3);
+        drill["entries"] = Node("""["You gain proficiency with shields. You learn to speak, read, and write Giant."]""");
+        var envoy = SubclassFeature("Envoy", "Guard", "Testclass", 7);
+        envoy["entries"] = Node("""["You gain proficiency in one skill of your choice from the skills available to Testclasses at level 1."]""");
+        var plain = SubclassFeature("Plain Feature", "Guard", "Testclass", 6);
+
+        // Act
+        var importer = new ClassImporter(
+            _folder.WithClasses(File([@class], [subclass], subclassFeatures: [drill, plain, envoy])).Source(), await _folder.ProficienciesAsync());
+        var row = importer.Import(RulesEdition.Edition2014).Subclasses.Single();
+
+        // Assert
+        row.ProficiencyGrants.Select(g => (g.Level, string.Join(',', g.ProficiencyIds), g.Choice?.Count))
+            .Should().Equal((3, "shields", null), (7, string.Empty, 1));
+        row.ProficiencyGrants[1].Choice!.Options.Should().Equal("athletics", "insight");
+        row.LanguageGrants.Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new { Level = 3, Languages = new[] { "Giant" }, ChoiceCount = 0, ReplacedWhenKnown = false });
+        importer.UnreadProficiencies.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Import_ACastingSubclass_HasItsAbilityTableAndClassList()
     {
         // Arrange - an Eldritch Knight casts from the Wizard's list

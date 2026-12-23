@@ -95,8 +95,8 @@ public class ProficienciesStepTests : WizardStepTestBase
         var fighter = Class("fighter", "Fighter");
         ArrangeLoad(Draft(classId: "fighter"), fighter,
         [
-            new("Folk Hero", 1, [Dice, Cards]),
-            new("Fighter", 1, [Dice, Lute]),
+            new("Folk Hero", 1, false, [Dice, Cards]),
+            new("Fighter", 1, false, [Dice, Lute]),
         ]);
         Api.Put(DraftPath("tools"));
         var nexts = 0;
@@ -121,7 +121,7 @@ public class ProficienciesStepTests : WizardStepTestBase
     public void Render_WithToolsSaved_ShowsThemPickedWhileTheChoicesStillFit()
     {
         // Arrange
-        ArrangeLoad(Draft(classId: "fighter", toolPicks: [["playing-cards"]]), Class("fighter", "Fighter"), [new("Folk Hero", 1, [Dice, Cards])]);
+        ArrangeLoad(Draft(classId: "fighter", toolPicks: [["playing-cards"]]), Class("fighter", "Fighter"), [new("Folk Hero", 1, false, [Dice, Cards])]);
 
         // Act
         var cut = RenderStep();
@@ -135,7 +135,7 @@ public class ProficienciesStepTests : WizardStepTestBase
     public void Render_WithSavedToolsForOtherChoices_StartsThePicksAfresh()
     {
         // Arrange - two picks saved, but the draft now offers one choice
-        ArrangeLoad(Draft(classId: "fighter", toolPicks: [["dice-set"], ["lute"]]), Class("fighter", "Fighter"), [new("Folk Hero", 1, [Dice, Cards])]);
+        ArrangeLoad(Draft(classId: "fighter", toolPicks: [["dice-set"], ["lute"]]), Class("fighter", "Fighter"), [new("Folk Hero", 1, false, [Dice, Cards])]);
 
         // Act
         var cut = RenderStep();

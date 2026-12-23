@@ -672,6 +672,7 @@ public class CharacterDraftsControllerTests : IAsyncLifetime
             BackgroundFeatId: null,
             Languages: 2,
             KnownLanguageIds: ["common-phb", "dwarvish-phb"],
+            SubclassProficiencyIds: ["heavy-armor"],
             HitDieSize: 8,
             HitDieFixedValue: 5));
     }

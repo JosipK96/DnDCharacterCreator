@@ -91,11 +91,10 @@
             .ThenBy(l => l.Name)
             .ToList();
 
-        // Restore prior selections, less one the subclass has come to give and more than another
-        // subclass leaves to pick
+        // Restore prior selections, less one the subclass has come to give. With nothing left to
+        // pick (another subclass than a Mastermind) no list shows, so none is kept
         selectedLanguageIds = (draft.SelectedLanguageIds ?? [])
-            .Where(id => availableLanguages.Exists(l => l.Id == id))
-            .Take(totalChoices)
+            .Where(id => totalChoices > 0 && availableLanguages.Exists(l => l.Id == id))
             .ToHashSet();
     }
 

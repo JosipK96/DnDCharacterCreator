@@ -27,7 +27,8 @@ data feeds in `docs/conventions/dnd-rules.md`.
   into `Class.LanguageGrants` and `Subclass.LanguageGrants`, as 5etools has no field for them;
   `SubclassProficiencyParser` reads a subclass's proficiencies into `Subclass.ProficiencyGrants` the same way,
   and the run fails on a sentence it cannot read; `ClassExpertiseParser` reads the
-  expertise it lets the player pick into `Class.ExpertiseGrants` the same way. A feat's is in its data
-  (`Feat.ExpertiseCount`).
+  expertise it lets the player pick into `Class.ExpertiseGrants` the same way. A feat's is in its data:
+  `FeatImporter` reads the picked (`Feat.ExpertiseCount`) and the named (`Feat.GrantedExpertiseIds`), and
+  marks the skill pick that gives expertise when known (`FeatChoice.ExpertiseWhenProficient`) from the feat's text.
 - A new book needs its title in `SourceBooks`, which stops the run on one it does not know.
 - After a run, run `SeedDataIntegrityTests` (Infrastructure tests, no database).

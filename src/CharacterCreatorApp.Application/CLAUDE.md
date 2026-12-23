@@ -25,7 +25,7 @@ changing a character creation step, `CharacterBuilder` or `DraftCompletenessChec
     repositories itself. `DraftSourceLoader` loads everything at once for finalize and preview;
     `CharacterSheetContentLoader` resolves what the sheet lists.
   - `Choices/` says what a step offers and accepts, for the step's command, its GET query and
-    finalize alike: `ToolPicks`, `FeatProficiencyPicks`, `ExpertisePicks`, `BonusSpells`, `SpellChoice`,
+    finalize alike: `ToolPicks`, `FeatProficiencyPicks`, `ExpertisePicks`, `FeatExpertise`, `BonusSpells`, `SpellChoice`,
     `FightingStyleChoice`, `FeatPrerequisiteCheck`, `ProficiencyPickCheck`, `LanguageResolver`.
   - `Finalizing/` turns a finished draft into a character: `CharacterBuilder` builds it,
     `DraftCompletenessChecker` says what is still missing. Finalize and preview both use them —

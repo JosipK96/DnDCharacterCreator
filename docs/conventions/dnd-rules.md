@@ -317,8 +317,16 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   improvements step (`CharacterDraft.AskForMissingExpertise`, called by `CharacterEditStarter`),
   so a level-up that brings no pick of its own still has the step finalize needs.
 - Jack of All Trades and Remarkable Athlete apply only without proficiency, so they never add to expertise.
-- A known limit: a feat's fixed expertise (Boon of Terror's Intimidation) and the 2024 Keen Mind's
-  and Observant's, which give it for a skill the character already has, are not applied yet.
+- A feat's own expertise needs no pick, and `FeatExpertise.Given` is the one place it is worked out: the
+  skills in `Feat.GrantedExpertiseIds` (Aberrant Anatomy's Perception, Boon of Terror's Intimidation, read from
+  5etools' named `expertise`), and the skill picked for a feat whose `FeatChoice.ExpertiseWhenProficient` is
+  set (the 2024 Keen Mind and Observant) when another source has it too. Such a pick may be a skill
+  the character has (`ProficiencyPickCheck`, `FeatExpertise.WhenProficientFeatIds`), where other feat picks are refused one, and
+  the wizard's select keeps it. `CharacterBuilder` adds it to `Character.ExpertiseIds`, and `ExpertisePicks.FindInvalidPick`
+  refuses it as a pick in `ChooseExpertise`, the expertise choices and finalize alike. An edit or level-up of a
+  character saved before drops an expertise pick that names such a skill (`CharacterDraft.DropExpertisePicksIn`) and
+  asks for it again. Zhentarim Tactics' Versatile Merc (expertise in a skill until the next long rest) is not modelled:
+  the sheet has no per-day state.
 - Tools, instruments and gaming sets a race, background or class lets the player pick (a 2014
   dwarf's artisan's tools, a Criminal's gaming set, a bard's three instruments) are
   `ToolChoice`s on `Race`, `Background` and `Class`; a kind ("any gaming set") is every

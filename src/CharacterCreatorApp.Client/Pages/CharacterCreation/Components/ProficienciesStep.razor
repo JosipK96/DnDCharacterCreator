@@ -26,7 +26,7 @@
                 @if (alreadyGrantedNames.Any())
                 {
                     <Message Kind="MessageKind.Info">
-                        <strong>Note:</strong> The following skills are already granted by your background and have been removed from the list:
+                        <strong>Note:</strong> The following skills are already granted by your background or subclass and have been removed from the list:
                         @string.Join(", ", alreadyGrantedNames).
                     </Message>
                 }
@@ -36,7 +36,7 @@
                     {
                         var isSelected = selectedProficiencies.Contains(proficiency.Id);
                         <ChoiceRow Name="@proficiency.Name" Picked="@isSelected"
-                                   Disabled="@(!isSelected && selectedProficiencies.Count >= proficiencyChoice.Count)"
+                                   Disabled="@(!isSelected && (selectedProficiencies.Count >= proficiencyChoice.Count || toolPicks.Exists(p => p.Contains(proficiency.Id))))"
                                    OnClick="() => ToggleProficiency(proficiency.Id)" />
                     }
                 </ChoiceSection>
@@ -55,7 +55,7 @@
                 var choice = toolChoices[index];
                 var picked = toolPicks[index];
 
-                <ChoiceSection Title="@($"{choice.OfferedBy}: choose {choice.Count} tool{(choice.Count == 1 ? "" : "s")}")"
+                <ChoiceSection Title="@($"{choice.OfferedBy}: choose {choice.Count} {(choice.AreSkills ? "skill" : "tool")}{(choice.Count == 1 ? "" : "s")}")"
                                Chosen="@picked.Count" Total="@choice.Count">
                     @foreach (var tool in choice.Options)
                     {
@@ -84,6 +84,7 @@
     private HashSet<string> selectedProficiencies = new();
     private List<ToolChoiceApiResponse> toolChoices = [];
     private List<List<string>> toolPicks = [];
+    private bool hasSavedToolPicks;
 
     protected override Task OnInitializedAsync() =>
         LoadAsync(LoadProficiencyChoicesAsync, "Failed to load proficiency options");
@@ -117,10 +118,10 @@
         // STEP 3: Get the proficiency choice (singular, nullable)
         proficiencyChoice = classDetails.ProficiencyChoice;
 
-        // STEP 4: Build the filtered options list, removing skills the background already grants
+        // STEP 4: Build the filtered options list, removing skills the background or subclass already grants
         if (proficiencyChoice != null)
         {
-            HashSet<string> backgroundProficiencyIds = [];
+            var grantedIds = (await DraftService.GetChoicesOwedAsync(DraftId)).SubclassProficiencyIds.ToHashSet();
 
             if (!string.IsNullOrEmpty(draft.BackgroundId))
             {
@@ -128,31 +129,35 @@
                 if (background?.Proficiencies != null)
                 {
                     foreach (var bp in background.Proficiencies)
-                        backgroundProficiencyIds.Add(bp.Id);
+                        grantedIds.Add(bp.Id);
                 }
             }
 
             alreadyGrantedNames = proficiencyChoice.Options
-                .Where(o => backgroundProficiencyIds.Contains(o.Id))
+                .Where(o => grantedIds.Contains(o.Id))
                 .Select(o => o.Name)
                 .ToList();
 
             availableOptions = proficiencyChoice.Options
-                .Where(o => !backgroundProficiencyIds.Contains(o.Id))
+                .Where(o => !grantedIds.Contains(o.Id))
                 .ToList();
         }
 
-        // The race's, background's and class's tool picks, kept only while they still fit
+        // The race's, background's, class's and subclass's picks, each kept while its choice still
+        // offers it: the subclass's come last, so a new one leaves the others where they were
         toolChoices = await DraftService.GetToolChoicesAsync(DraftId);
-        toolPicks = toolChoices.Count == draft.ToolPicks.Count
-            ? draft.ToolPicks.ConvertAll(pick => pick.ToList())
-            : toolChoices.ConvertAll(_ => new List<string>());
+        hasSavedToolPicks = draft.ToolPicks.Count > 0;
+        toolPicks = toolChoices
+            .Select((choice, i) => draft.ToolPicks.ElementAtOrDefault(i) is { } saved
+                ? saved.Where(id => choice.Options.Exists(o => o.Id == id)).Take(choice.Count).ToList()
+                : [])
+            .ToList();
 
-        // STEP 5: Load any previously selected proficiencies from the draft
-        if (draft.SelectedClassProficiencyIds != null && draft.SelectedClassProficiencyIds.Any())
-        {
-            selectedProficiencies = new HashSet<string>(draft.SelectedClassProficiencyIds);
-        }
+        // STEP 5: Load any previously selected proficiencies from the draft, less one the subclass
+        // has come to give: another is picked instead
+        selectedProficiencies = (draft.SelectedClassProficiencyIds ?? [])
+            .Where(id => availableOptions.Exists(o => o.Id == id))
+            .ToHashSet();
     }
 
     private void ToggleProficiency(string proficiencyId)
@@ -187,9 +192,9 @@
         ErrorMessage = null;
     }
 
-    // The same tool picked for two choices would count once, so the server refuses it
+    // The same tool or skill picked for two choices would count once, so the server refuses it
     private bool IsPickedElsewhere(int index, string toolId) =>
-        toolPicks.Where((_, i) => i != index).Any(pick => pick.Contains(toolId));
+        selectedProficiencies.Contains(toolId) || toolPicks.Where((_, i) => i != index).Any(pick => pick.Contains(toolId));
 
     private bool IsComplete()
     {
@@ -241,9 +246,10 @@
             return;
         }
 
-        if (toolChoices.Count != 0 && !await SaveAsync(
+        // A subclass that offers nothing in place of one that did leaves its picks to clear
+        if ((toolChoices.Count != 0 || hasSavedToolPicks) && !await SaveAsync(
                 () => DraftService.ChooseToolsAsync(DraftId, toolPicks),
-                "Failed to save tools"))
+                "Failed to save the skill and tool picks"))
         {
             return;
         }

@@ -18,7 +18,7 @@
     else if (totalChoices == 0)
     {
         <Room Title="No Language Choices">
-            <p>Your race, background and class don't grant any extra language choices.</p>
+            <p>Your race, background, class and subclass don't grant any extra language choices.</p>
             <p class="mt-2 text-sm text-pencil">You still know the fixed languages they give.</p>
         </Room>
     }
@@ -29,7 +29,7 @@
                 Choose @totalChoices additional language(s) from the list below.
                 @if (alreadyKnownNames.Count > 0)
                 {
-                    <span class="block">Already known from your race, background and class: <strong>@string.Join(", ", alreadyKnownNames)</strong></span>
+                    <span class="block">Already known from your race, background, class and subclass: <strong>@string.Join(", ", alreadyKnownNames)</strong></span>
                 }
             </Description>
             <ChildContent>
@@ -78,7 +78,7 @@
         // A 2024 character picks from the 2024 book's standard languages
         var allLanguages = await LookupService.GetLanguagesAsync(draft.Edition);
 
-        // A language the race or background already gives can't be picked again; the server
+        // A language the race, background, class or subclass already gives can't be picked again; the server
         // refuses it, since the pick would be spent on nothing
         alreadyKnownNames = allLanguages
             .Where(l => knownIds.Contains(l.Id))
@@ -91,11 +91,12 @@
             .ThenBy(l => l.Name)
             .ToList();
 
-        // Restore prior selections
-        if (draft.SelectedLanguageIds?.Count > 0)
-        {
-            selectedLanguageIds = draft.SelectedLanguageIds.ToHashSet();
-        }
+        // Restore prior selections, less one the subclass has come to give and more than another
+        // subclass leaves to pick
+        selectedLanguageIds = (draft.SelectedLanguageIds ?? [])
+            .Where(id => availableLanguages.Exists(l => l.Id == id))
+            .Take(totalChoices)
+            .ToHashSet();
     }
 
     private void ToggleLanguage(string id)

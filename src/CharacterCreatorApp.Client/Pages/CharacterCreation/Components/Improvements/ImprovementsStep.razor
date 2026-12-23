@@ -217,6 +217,7 @@
         proficienciesHeld =
         [
             .. background?.Proficiencies.Select(p => p.Id) ?? [],
+            .. owed.SubclassProficiencyIds,
             .. draft.SelectedRaceSkillIds ?? [],
             .. draft.SelectedClassProficiencyIds ?? [],
             .. (draft.ToolPicks ?? []).SelectMany(pick => pick),

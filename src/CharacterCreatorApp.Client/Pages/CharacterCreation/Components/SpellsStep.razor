@@ -20,6 +20,13 @@
     {
         <div class="step-columns">
             <div class="min-w-0 space-y-6">
+                @if (droppedNote != null)
+                {
+                    <Message Kind="MessageKind.Warning">
+                        <p class="text-sm">@droppedNote</p>
+                    </Message>
+                }
+
                 @if (!isSpellcaster)
                 {
                     <Room Title="No Spells Available">
@@ -236,6 +243,12 @@
     private HashSet<string> selectedCantrips = [];
     private HashSet<string> selectedLeveledSpells = [];
 
+    // Saved picks the step can't show, and so doesn't restore: a pick without a row could not be
+    // unticked, and the server refuses it. The always-prepared ones by name, and how many others
+    private readonly List<string> nowPreparedPicks = [];
+    private int noLongerOfferedPicks;
+    private string? droppedNote;
+
     private string? filterLevel;
     private string? filterSchool;
     private string searchText = "";
@@ -255,6 +268,7 @@
             {
                 await LoadSpellsAsync();
                 await LoadBonusSpellsAsync();
+                droppedNote = DroppedNote();
             },
             "Failed to load spells");
 
@@ -274,15 +288,47 @@
             if (bonusChoices[i].FeatId == null)
             {
                 bonusAbilities[i] = draft?.RaceSpellAbilityId;
-                bonusPicks[i] = [.. draft?.RaceSpellIds ?? []];
+                bonusPicks[i] = StillOffered(i, draft?.RaceSpellIds ?? []);
             }
             else if (featIndex < featPicks.Count && featPicks[featIndex].FeatId == bonusChoices[i].FeatId)
             {
-                bonusListIds[i] = featPicks[featIndex].ClassId;
-                bonusAbilities[i] = featPicks[featIndex].AbilityId;
-                bonusPicks[i] = [.. featPicks[featIndex++].SpellIds];
+                var pick = featPicks[featIndex++];
+
+                if (bonusChoices[i].Lists.Exists(l => l.ClassId == pick.ClassId))
+                {
+                    bonusListIds[i] = pick.ClassId;
+                }
+
+                bonusAbilities[i] = pick.AbilityId;
+                bonusPicks[i] = StillOffered(i, pick.SpellIds);
             }
         }
+    }
+
+    // The saved picks of a race or feat that its list still has a row for
+    private HashSet<string> StillOffered(int index, List<string> savedIds)
+    {
+        var offered = bonusChoices[index].Lists.FirstOrDefault(l => l.ClassId == bonusListIds[index])?.Spells ?? [];
+        var kept = savedIds.Where(id => offered.Exists(s => s.Id == id)).ToHashSet();
+        noLongerOfferedPicks += savedIds.Count - kept.Count;
+        return kept;
+    }
+
+    private string? DroppedNote()
+    {
+        var parts = new List<string>();
+
+        if (nowPreparedPicks.Count > 0)
+        {
+            parts.Add($"{string.Join(", ", nowPreparedPicks)} {(nowPreparedPicks.Count == 1 ? "is always prepared now, so its pick is" : "are always prepared now, so their picks are")} free again.");
+        }
+
+        if (noLongerOfferedPicks > 0)
+        {
+            parts.Add($"{noLongerOfferedPicks} {(noLongerOfferedPicks == 1 ? "spell picked earlier is no longer offered, so its pick is" : "spells picked earlier are no longer offered, so their picks are")} free again.");
+        }
+
+        return parts.Count == 0 ? null : string.Join(" ", parts);
     }
 
     private static string BonusText(BonusSpellChoiceApiResponse choice)
@@ -390,20 +436,24 @@
         // The school chips sit above both sections, so they offer the cantrips' schools too
         schools = allSpells.Select(s => s.School).Distinct().OrderBy(s => s).ToHashSet();
 
-        // Restore previously selected spells
-        if (draft.SelectedSpellIds?.Any() == true)
+        // Restore the spells picked before, those the lists above have a row for
+        foreach (var id in draft.SelectedSpellIds)
         {
-            var cantripIds = availableCantrips.Select(s => s.Id).ToHashSet();
-            foreach (var id in draft.SelectedSpellIds)
+            if (availableCantrips.Exists(s => s.Id == id))
             {
-                if (cantripIds.Contains(id))
-                {
-                    selectedCantrips.Add(id);
-                }
-                else
-                {
-                    selectedLeveledSpells.Add(id);
-                }
+                selectedCantrips.Add(id);
+            }
+            else if (availableLeveledSpells.Exists(s => s.Id == id))
+            {
+                selectedLeveledSpells.Add(id);
+            }
+            else if (alwaysPreparedSpells.Find(s => s.Id == id) is { } prepared)
+            {
+                nowPreparedPicks.Add(prepared.Name);
+            }
+            else
+            {
+                noLongerOfferedPicks++;
             }
         }
     }

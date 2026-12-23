@@ -142,16 +142,79 @@ public class CharacterDraftFeatAndRaceChoicesTests
     }
 
     [Fact]
-    public void ChooseFightingStyles_WithOtherStyles_ClearsTheFeatsSpells()
+    public void SetFeats_WithAnotherFeat_KeepsTheSpellsOfTheOnesTheCharacterStillHas()
     {
-        // Arrange - a 2024 Blessed Warrior has two cantrips to pick
+        // Arrange - the background's Magic Initiate, a style's cantrips and a feat's
+        var draft = NewDraft();
+        draft.ChooseFightingStyles(["blessed_warrior"]);
+        draft.SetFeats(["wood_elf_magic"]);
+        draft.ChooseBonusSpells([], [Pick("magic_initiate_2024", "light"), Pick("blessed_warrior", "guidance"), Pick("wood_elf_magic", "shillelagh")]);
+
+        // Act - a level-up keeps the feats it had and adds one
+        draft.SetFeats(["wood_elf_magic", "alert_2024"]);
+
+        // Assert
+        draft.FeatSpells.Should().BeEquivalentTo(
+            [Pick("magic_initiate_2024", "light"), Pick("blessed_warrior", "guidance"), Pick("wood_elf_magic", "shillelagh")], o => o.WithStrictOrdering());
+    }
+
+    [Fact]
+    public void SetFeats_WithoutAFeatTheBackgroundGivesToo_DropsOnlyTheLaterPick()
+    {
+        // Arrange - a 2024 Magic Initiate from the background, and taken again for an improvement
+        var draft = NewDraft();
+        draft.SetFeats(["magic_initiate_2024"]);
+        draft.ChooseBonusSpells([], [Pick("magic_initiate_2024", "light"), Pick("magic_initiate_2024", "fire_bolt")]);
+
+        // Act
+        draft.SetFeats(["alert_2024"]);
+
+        // Assert
+        draft.FeatSpells.Should().BeEquivalentTo([Pick("magic_initiate_2024", "light")]);
+    }
+
+    [Fact]
+    public void SetFeats_WithTheFeatsInAnotherOrder_PutsTheirSpellsInThatOrder()
+    {
+        // Arrange - the picks are checked one per feat, in the feats' order
+        var draft = NewDraft();
+        draft.SetFeats(["wood_elf_magic", "magic_initiate_2014"]);
+        draft.ChooseBonusSpells([], [Pick("wood_elf_magic", "shillelagh"), Pick("magic_initiate_2014", "light")]);
+
+        // Act
+        draft.SetFeats(["magic_initiate_2014", "wood_elf_magic"]);
+
+        // Assert
+        draft.FeatSpells.Should().BeEquivalentTo(
+            [Pick("magic_initiate_2014", "light"), Pick("wood_elf_magic", "shillelagh")], o => o.WithStrictOrdering());
+    }
+
+    [Fact]
+    public void ChooseFightingStyles_WithAnotherStyle_KeepsTheSpellsOfTheFeats()
+    {
+        // Arrange - a Champion's second style, beside the first
         var draft = DraftWithEveryChoice();
 
         // Act
-        draft.ChooseFightingStyles(["blessed_warrior"]);
+        draft.ChooseFightingStyles(["defense", "archery"]);
 
         // Assert
-        draft.FeatSpells.Should().BeEmpty();
+        draft.FeatSpells.Should().ContainSingle().Which.FeatId.Should().Be("magic_initiate_2014");
+    }
+
+    [Fact]
+    public void ChooseFightingStyles_WithoutAStyleThatHasSpells_DropsOnlyItsSpells()
+    {
+        // Arrange - a 2024 Blessed Warrior has two cantrips to pick
+        var draft = DraftWithEveryChoice();
+        draft.ChooseFightingStyles(["blessed_warrior"]);
+        draft.ChooseBonusSpells([], [Pick("blessed_warrior", "guidance"), Pick("magic_initiate_2014", "light")]);
+
+        // Act
+        draft.ChooseFightingStyles(["defense"]);
+
+        // Assert
+        draft.FeatSpells.Should().BeEquivalentTo([Pick("magic_initiate_2014", "light")]);
     }
 
     [Fact]
@@ -372,6 +435,9 @@ public class CharacterDraftFeatAndRaceChoicesTests
 
         return draft;
     }
+
+    private static FeatSpellPick Pick(string featId, params string[] spellIds) =>
+        new() { FeatId = featId, ClassId = "cleric", SpellIds = [.. spellIds] };
 
     private static DraftChoiceSources AllFrom(string source) => new(
         source,

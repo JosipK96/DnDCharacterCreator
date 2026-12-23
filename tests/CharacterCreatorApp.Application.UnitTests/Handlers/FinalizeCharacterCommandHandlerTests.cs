@@ -1336,7 +1336,7 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
         var result = await _sut.Handle(new FinalizeCharacterCommand(_draftId), _cts.Token);
 
         // Assert
-        levelUp.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements);
+        levelUp.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Spells);
         result.IsSuccess.Should().BeFalse();
         result.Errors[0].Code.Should().Be("Character.AbilityScoreImprovementsIncomplete");
     }
@@ -1496,7 +1496,7 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
         var bard = Rogue();
         bard.ExpertiseGrants = [new ClassExpertiseGrant { Level = grantLevel, Count = 2, Options = ["stealth", "insight", "arcana"] }];
         var (saved, build, levelUp) = LevelUpOf(CreateRogueDraft(level: grantLevel - 1), bard);
-        levelUp.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements);
+        levelUp.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Spells);
         levelUp.SetHitDieResults(new Dictionary<int, int> { [grantLevel] = 5 });
 
         if (isPicked)

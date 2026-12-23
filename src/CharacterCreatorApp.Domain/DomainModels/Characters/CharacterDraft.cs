@@ -129,7 +129,8 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         /// <summary>
         /// The spells picked for each feat with a spell choice (Magic Initiate), one per such feat
         /// in the character's order: the background's, the Fighting Styles, then SelectedFeatIds.
-        /// Changing any of those feats clears it.
+        /// Another background feat clears it; other Fighting Styles or feats keep the picks of the
+        /// ones the character still has.
         /// </summary>
         public List<FeatSpellPick> FeatSpells { get; private set; } = [];
 
@@ -303,7 +304,8 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         /// SetNameAndLevel clears what a level changes. The level-up then asks for its hit points
         /// and what the new level brings (Class.ChoicesGainedAt, from the class and subclass data),
         /// with any step an older character's edit already marks: they become LevelUpChoices, and
-        /// each is marked as needing a pick. The scores are the character's final ones.
+        /// each is marked as needing a pick. The Spells step always comes with the Improvements
+        /// one. The scores are the character's final ones.
         /// </summary>
         public void LevelUp(Class @class, Subclass? subclass, IReadOnlyDictionary<string, int> abilityScores)
         {
@@ -330,12 +332,19 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             // A spell picked before the class or subclass gave it (a ranger's Hunter's Mark, as 2024 data now has it prepared) is refused at finalize, so the step
             // that swaps it must be on the way even when the level changes no count
             var picksAPreparedSpell = SelectedSpellIds.Intersect(@class.AlwaysPreparedSpellIdsAt(level + 1, subclass)).Any();
-            LevelUpChoices = @class.ChoicesGainedAt(level + 1, subclass, abilityScores)
+            var choices = @class.ChoicesGainedAt(level + 1, subclass, abilityScores)
                 .Prepend(DraftChoice.HitPoints)
-                .Concat(picksAPreparedSpell ? [DraftChoice.Spells] : [])
                 .Concat(ChoicesNeeded)
-                .Distinct()
                 .ToList();
+
+            // A feat or Fighting Style taken in the improvements step may have spells to pick (Magic
+            // Initiate, Blessed Warrior); where none has, the spells step asks for nothing
+            if (picksAPreparedSpell || choices.Contains(DraftChoice.Improvements))
+            {
+                choices.Add(DraftChoice.Spells);
+            }
+
+            LevelUpChoices = choices.Distinct().ToList();
             ChoicesNeeded = [.. LevelUpChoices];
         }
 
@@ -777,11 +786,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
                     $"{featIds.Count} feat(s) but {abilityIncreases.Count} ability increase(s); give one per feat.", nameof(abilityIncreases));
             }
 
-            if (!featIds.SequenceEqual(SelectedFeatIds))
-            {
-                FeatSpells = [];
-            }
-
+            FeatSpells = FeatSpellsFor(featIds);
             FeatAbilityIncreases = abilityIncreases?.ConvertAll(increase => Canonical(increase)) ?? featIds.ConvertAll(_ => new Dictionary<string, int>());
             FeatProficiencyPicks = proficiencyPicks ?? [];
             ExpertisePicks = ExpertisePicks.FindAll(pick => featIds.Contains(pick.SourceId) || !SelectedFeatIds.Contains(pick.SourceId));
@@ -806,12 +811,9 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         {
             ArgumentNullException.ThrowIfNull(featIds);
 
-            // A Fighting Style may have spells to pick: a 2024 Blessed Warrior's two cantrips
-            if (!featIds.SequenceEqual(FightingStyleIds))
-            {
-                FeatSpells = [];
-            }
-
+            // A Fighting Style may have spells to pick: a 2024 Blessed Warrior's two cantrips. One no
+            // longer picked takes its own with it; no style is taken twice, so its id is enough
+            FeatSpells = FeatSpells.FindAll(pick => featIds.Contains(pick.FeatId) || !FightingStyleIds.Contains(pick.FeatId));
             FightingStyleIds = featIds;
             Made(DraftChoice.Improvements);
         }
@@ -853,6 +855,41 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
                 AbilityId = pick.AbilityId is { } abilityId ? AbilityScore.Normalize(abilityId) : null,
             });
             Made(DraftChoice.Spells);
+        }
+
+        // The spell picks once these feats take the place of SelectedFeatIds: those of the background's
+        // feat and the Fighting Styles, which come first, then those of the feats still taken, in the new order
+        private List<FeatSpellPick> FeatSpellsFor(List<string> featIds)
+        {
+            var kept = new List<FeatSpellPick>(FeatSpells);
+            var taken = new List<FeatSpellPick>();
+
+            // shortcut: a feat the background gives too (Magic Initiate) is told apart only by coming last, so
+            // untaking it before its own spells are picked drops the background's, and the spells step asks
+            // again; have FeatSpellPick name what gave the feat if that gets in a player's way
+            foreach (var featId in SelectedFeatIds.AsEnumerable().Reverse())
+            {
+                var index = kept.FindLastIndex(pick => pick.FeatId == featId);
+
+                if (index >= 0)
+                {
+                    taken.Insert(0, kept[index]);
+                    kept.RemoveAt(index);
+                }
+            }
+
+            foreach (var featId in featIds)
+            {
+                var index = taken.FindIndex(pick => pick.FeatId == featId);
+
+                if (index >= 0)
+                {
+                    kept.Add(taken[index]);
+                    taken.RemoveAt(index);
+                }
+            }
+
+            return kept;
         }
 
         // The improvements step as a whole: the points, the feats taken instead and what they

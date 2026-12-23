@@ -372,9 +372,9 @@ public class CharacterDraftEditTests
     }
 
     [Fact]
-    public void LevelUp_ALevelWithAnImprovement_AsksForTheHitPointsAndTheImprovement()
+    public void LevelUp_ALevelWithAnImprovement_AsksForItAndTheSpellsAFeatMayOwe()
     {
-        // Arrange - the class data gives this cleric an improvement at 5
+        // Arrange - the class data gives this cleric an improvement at 5, which may buy Magic Initiate
         var edit = CharacterDraft.StartEdit(CompletedBuild(), FakeTimeProvider);
         var cleric = Cleric();
         cleric.AsiLevels = [5];
@@ -383,8 +383,23 @@ public class CharacterDraftEditTests
         edit.LevelUp(cleric, Life(), StandardArray());
 
         // Assert
-        edit.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements);
-        edit.ChoicesNeeded.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements);
+        edit.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Spells);
+        edit.ChoicesNeeded.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Spells);
+    }
+
+    [Fact]
+    public void LevelUp_ALevelWithAFightingStyle_AsksForItAndTheSpellsAStyleMayOwe()
+    {
+        // Arrange - the subclass data gives a style at 5; a 2024 Blessed Warrior's has two cantrips
+        var edit = CharacterDraft.StartEdit(CompletedBuild(), FakeTimeProvider);
+        var life = Life();
+        life.Features = [new Feature { Id = "style", Name = "Fighting Style", Description = "A style.", Level = 5, SubclassId = life.Id, Type = "subclass" }];
+
+        // Act
+        edit.LevelUp(Cleric(), life, StandardArray());
+
+        // Assert
+        edit.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Spells);
     }
 
     [Fact]

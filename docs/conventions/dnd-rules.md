@@ -20,6 +20,8 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   `LevelUpChoices`, the only steps the wizard shows. Finalize checks every count against the new
   level, as for any draft, so a skipped choice is refused. A first subclass keeps the spells and
   Fighting Styles (`SetSubclass`); only another subclass in its place clears them.
+  The spells step always comes with the improvements one, whose feats and styles may have spells
+  to pick; where none has, the player goes through it with nothing to do.
 
 ## Editions and books
 
@@ -127,7 +129,8 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   opens a whole other list: the Wizard's for an Eldritch Knight, whose fighter has none. The
   spells step lists the three as `GET spell-allowance` sends them (`SpellChoice.LoadStepListAsync`,
   from `SpellChoice.LoadChoosableAsync`, the list `ChooseSpells` checks against), and both refuse a pick of a spell the class or subclass already
-  has prepared.
+  has prepared. A saved pick that has become one (a ranger's Hunter's Mark, a cleric's Bless on
+  taking the Life domain), or that the list no longer has, is not restored by the spells step, which says the pick is free again.
 - A 2024 class's spell table gives how many spells it prepares. A 2014 cleric, druid, paladin
   or artificer prepares its spellcasting modifier plus its level, or half of it, at least one
   (`Spellcasting.PreparedSpellsLevelDivisor`, from 5etools' formula; `Class.SpellAllowanceAt`),
@@ -330,7 +333,8 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
 - Spells a race or feat lets the player pick from a class list (a 2014 high elf's wizard
   cantrip, Magic Initiate's) are `BonusSpellChoice`s on `Race`, `Subrace` and `Feat`, picked in
   the spells step and kept in `CharacterDraft.RaceSpellIds` and `FeatSpells`, one pick per such
-  feat in the character's feat order. `Character.FeatSpells` keeps the feat picks after
+  feat in the character's feat order. Another set of feats or Fighting Styles keeps the picks of
+  the ones the character still has (`SetFeats`, `ChooseFightingStyles`). `Character.FeatSpells` keeps the feat picks after
   finalize, so the sheet, like the review step, lists a feat taken twice twice, each with its
   own spells (`CharacterFeatEntries` pairs them for both). A feat or race whose data lets the
   player pick the spellcasting ability (`BonusSpellChoice.AbilityOptions`: the 2024 Magic

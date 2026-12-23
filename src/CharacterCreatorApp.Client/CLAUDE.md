@@ -20,12 +20,13 @@
   or start fresh (#138), which deletes it first: `POST character-drafts` returns the unfinished
   draft rather than create a second (#90).
 - Every step shows what the draft holds when it opens, so coming back to it, or editing a saved
-  character ("Edit" on the list and the sheet), goes through it unchanged. In an edit
+  character ("Edit" on the list and the sheet), goes through it unchanged. The spells step leaves
+  out a saved pick it has no row for, since the player could not untick it, and says so. In an edit
   (`CharacterDraftDetailsApiResponse.CharacterId` set) the progress map (`Components/WizardProgress.razor`) goes to any step and marks
   the ones in `ChoicesNeeded` (`WizardSteps.StepsOf`); saving returns to the same sheet.
 - A level-up ("Level up" on the list and the sheet; `LevelUpChoices` set) goes through its own
   flow, `WizardSteps.LevelUpOf`: the Hit Points step (`WizardSteps.HitPoints`), then only the
-  steps the new level brings, then Review. A new character or an edit above level 1 takes the
+  steps the new level brings (Spells whenever Improvements is one), then Review. A new character or an edit above level 1 takes the
   Hit Points step between Spells and Review (`WizardSteps.CreationOf`, from the draft's
   `HitDieLevels`, read again after step 1 since the level may change there), one row per level
   from 2; a level-1 character has none. Every step

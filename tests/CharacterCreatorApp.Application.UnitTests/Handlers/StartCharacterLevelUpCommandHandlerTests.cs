@@ -151,7 +151,7 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
         // Assert
         result.IsSuccess.Should().BeTrue();
         _created!.Level.Should().Be(6);
-        _created.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements);
+        _created.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Spells);
     }
 
     [Fact]

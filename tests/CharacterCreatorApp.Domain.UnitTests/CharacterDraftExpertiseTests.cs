@@ -75,7 +75,7 @@ public class CharacterDraftExpertiseTests
         // Assert
         markedInTheEdit.Should().Equal(DraftChoice.Improvements);
         @class.ChoicesGainedAt(level + 1, subclass: null, Scores()).Should().BeEmpty("this level alone has no pick");
-        edit.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements);
+        edit.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Spells);
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public class CharacterDraftExpertiseTests
         edit.LevelUp(Rogue(), subclass: null, Scores());
 
         // Assert
-        edit.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements);
+        edit.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Spells);
         edit.ExpertisePicks.Should().BeEquivalentTo([Pick("rogue", "stealth", "perception")]);
     }
 

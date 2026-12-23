@@ -8,6 +8,7 @@ using CharacterCreatorApp.Contracts.Requests.CharacterDrafts;
 using CharacterCreatorApp.Contracts.Responses.Books;
 using CharacterCreatorApp.Contracts.Responses.Characters;
 using CharacterCreatorApp.Contracts.Responses.Classes;
+using CharacterCreatorApp.Contracts.Responses.Feats;
 using CharacterCreatorApp.Contracts.Responses.Spells;
 
 using FluentAssertions;
@@ -127,6 +128,128 @@ public class SpellsStepTests : WizardStepTestBase
         // Assert
         Squash(cut.Find("[role=note]").TextContent).Should().Contain("always prepared and don't count against your picks: Hunter's Mark.");
         RowNames(cut).Should().Equal("Cure Wounds", "Goodberry");
+    }
+
+    [Fact]
+    public void Next_ForARangerWhoPickedHuntersMarkBeforeTheClassGaveIt_SaysWhyAPickIsFreeAndSavesAnother()
+    {
+        // Arrange - saved with two picks, one of them the class's own by now
+        var draft = Draft("ranger-xphb");
+        draft.SelectedSpellIds = ["hunters-mark-xphb", "cure-wounds-xphb"];
+        Api.Get(DraftPath(), draft);
+        Api.Get("/api/classes/ranger-xphb", Class("ranger-xphb", "Ranger"));
+        Api.Get(DraftPath("spell-allowance"), Allowance(true, 0, 2, 1, false, ["hunters-mark-xphb"],
+        [
+            Spell("hunters-mark-xphb", "Hunter's Mark", 1), Spell("cure-wounds-xphb", "Cure Wounds", 1), Spell("goodberry-xphb", "Goodberry", 1),
+        ]));
+        Api.Get(DraftPath("bonus-spells"), new List<BonusSpellChoiceApiResponse>());
+        Api.Put(DraftPath("spells"));
+        var cut = RenderStep();
+        Counts(cut).Should().Equal("1 of 2 chosen: choose 1 more");
+        DroppedNote(cut).Should().Be("Hunter's Mark is always prepared now, so its pick is free again.");
+        Button(cut, "Next: Review").HasAttribute("disabled").Should().BeTrue();
+
+        // Act
+        SpellButton(cut, "Goodberry").Click();
+        Button(cut, "Next: Review").Click();
+
+        // Assert
+        Api.BodyOf<ChooseSpellsApiRequest>(Saved).SpellIds.Should().Equal("cure-wounds-xphb", "goodberry-xphb");
+        _movedOn.Should().Be(1);
+    }
+
+    [Fact]
+    public void Render_ForAClericWhosePicksTheNewDomainGives_FreesThemAndNamesThem()
+    {
+        // Arrange - a level-up that took the Life domain keeps the spells picked before it
+        var draft = Draft("cleric-phb", "life-domain-phb");
+        draft.SelectedSpellIds = ["guidance-phb", "bless-phb", "cure-wounds-phb", "healing-word-phb"];
+        Api.Get(DraftPath(), draft);
+        Api.Get("/api/classes/cleric-phb", Class("cleric-phb", "Cleric"));
+        Api.Get("/api/subclasses/life-domain-phb", new SubclassApiResponse("life-domain-phb", "Life Domain", "cleric-phb", "PHB", null, []));
+        Api.Get(DraftPath("spell-allowance"), Allowance(true, 1, 3, 1, true, ["bless-phb", "cure-wounds-phb"],
+        [
+            Spell("guidance-phb", "Guidance", 0), Spell("bless-phb", "Bless", 1), Spell("cure-wounds-phb", "Cure Wounds", 1),
+            Spell("guiding-bolt-phb", "Guiding Bolt", 1), Spell("healing-word-phb", "Healing Word", 1), Spell("sanctuary-phb", "Sanctuary", 1),
+        ]));
+        Api.Get(DraftPath("bonus-spells"), new List<BonusSpellChoiceApiResponse>());
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        Counts(cut).Should().Equal("1 of 1 chosen", "1 of 3 chosen: choose 2 more");
+        DroppedNote(cut).Should().Be("Bless, Cure Wounds are always prepared now, so their picks are free again.");
+    }
+
+    [Fact]
+    public void Render_WithAPickTheListNoLongerOffers_FreesItAndSaysSo()
+    {
+        // Arrange - a spell the lists no longer hold, whose name the step can't know
+        var draft = Draft("wizard-phb");
+        draft.SelectedSpellIds = ["light-phb", "shield-phb", "retired-phb"];
+        ArrangeWizard(Allowance(true, 1, 2, 1, false, [], WizardSpells), draft: draft);
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        Counts(cut).Should().Equal("1 of 1 chosen", "1 of 2 chosen: choose 1 more");
+        DroppedNote(cut).Should().Be("1 spell picked earlier is no longer offered, so its pick is free again.");
+    }
+
+    [Fact]
+    public void Render_WithEveryPickStillOffered_ShowsNoNote()
+    {
+        // Arrange
+        var draft = Draft("wizard-phb");
+        draft.SelectedSpellIds = ["light-phb", "shield-phb"];
+        ArrangeWizard(Allowance(true, 1, 1, 1, false, [], WizardSpells), draft: draft);
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        Counts(cut).Should().Equal("1 of 1 chosen", "1 of 1 chosen");
+        cut.FindAll("[role=status]").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Next_WithAFeatsPickItsListNoLongerOffers_FreesItAndSavesAnother()
+    {
+        // Arrange - a fighter's Magic Initiate, whose list came to lose one of its cantrips
+        var draft = Draft("wizard-phb");
+        draft.FeatSpells = [new FeatSpellPickApiModel { FeatId = "magic-initiate", ClassId = "cleric-phb", SpellIds = ["light-phb", "retired-phb"] }];
+        ArrangeWizard(Allowance(false, 0, 0, 0, false, [], []), [MagicInitiate()], draft);
+        Api.Put(DraftPath("bonus-spells"));
+        var cut = RenderStep();
+        Counts(cut).Should().Equal("1 of 2 chosen: choose 1 more");
+        DroppedNote(cut).Should().Be("1 spell picked earlier is no longer offered, so its pick is free again.");
+
+        // Act
+        SpellButton(cut, "Guidance").Click();
+        Button(cut, "Next: Review").Click();
+
+        // Assert
+        Api.BodyOf<ChooseBonusSpellsApiRequest>(SaveRoute("bonus-spells")).FeatSpells.Should().ContainSingle()
+            .Which.SpellIds.Should().Equal("light-phb", "guidance-phb");
+        _movedOn.Should().Be(1);
+    }
+
+    [Fact]
+    public void Render_WithANewFeatAfterOneWhoseSpellsArePicked_ShowsThosePicksAndAsksForTheNewOnes()
+    {
+        // Arrange - a level-up's second Magic Initiate, after the background's
+        var draft = Draft("wizard-phb");
+        draft.FeatSpells = [new FeatSpellPickApiModel { FeatId = "magic-initiate", ClassId = "cleric-phb", SpellIds = ["light-phb", "guidance-phb"] }];
+        ArrangeWizard(Allowance(false, 0, 0, 0, false, [], []), [MagicInitiate(), MagicInitiate()], draft);
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        Counts(cut).Should().Equal("2 of 2 chosen", "0 of 2 chosen: choose 2 more");
+        Button(cut, "Next: Review").HasAttribute("disabled").Should().BeTrue();
     }
 
     [Fact]
@@ -324,6 +447,11 @@ public class SpellsStepTests : WizardStepTestBase
     private static BonusSpellChoiceApiResponse HighElfCantrip() => new(
         null, "High Elf", 1, 0, [new BonusSpellListApiResponse("wizard-phb", "Wizard", [Spell("ray-of-frost-phb", "Ray of Frost", 0)])], ["INT", "WIS", "CHA"]);
 
+    // The cleric's list only, with two cantrips to pick
+    private static BonusSpellChoiceApiResponse MagicInitiate() => new(
+        "magic-initiate", "Magic Initiate", 2, 0,
+        [new BonusSpellListApiResponse("cleric-phb", "Cleric", [Spell("guidance-phb", "Guidance", 0), Spell("light-phb", "Light", 0), Spell("thaumaturgy-phb", "Thaumaturgy", 0)])], []);
+
     private static BonusSpellChoiceApiResponse InfernalLegacyAbility() => new(null, "Infernal Legacy", 0, 0, [], ["INT", "WIS", "CHA"]);
 
     private static CharacterDraftDetailsApiResponse Draft(string classId, string? subclassId = null) => new()
@@ -337,6 +465,9 @@ public class SpellsStepTests : WizardStepTestBase
     };
 
     private static string Squash(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+    // The note that says which saved picks were taken back
+    private static string DroppedNote(IRenderedComponent<SpellsStep> cut) => Squash(cut.Find("[role=status]").TextContent);
 
     private static List<string> Counts(IRenderedComponent<SpellsStep> cut) =>
         cut.FindAll("[data-testid=choice-count]").Select(c => Squash(c.TextContent)).ToList();

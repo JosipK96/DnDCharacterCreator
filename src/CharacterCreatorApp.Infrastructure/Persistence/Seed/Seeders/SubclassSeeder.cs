@@ -35,6 +35,8 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.Seed.Seeders
                 SpellSchools = row.SpellSchools,
                 AnySchoolSpellLevels = row.AnySchoolSpellLevels,
                 UnarmoredArmorClass = row.UnarmoredArmorClass,
+                ProficiencyGrants = row.ProficiencyGrants,
+                LanguageGrants = row.LanguageGrants,
                 SpellProgression = row.SpellProgression
                     .Select(p => new SubclassSpellProgression
                     {

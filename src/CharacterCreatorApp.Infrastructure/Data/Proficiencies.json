@@ -45,6 +45,16 @@
     "Type": "weapon"
   },
   {
+    "Id": "martial-ranged-weapons",
+    "Name": "Martial Ranged Weapons",
+    "Type": "weapon"
+  },
+  {
+    "Id": "one-handed-martial-melee-weapons",
+    "Name": "One-Handed Martial Melee Weapons",
+    "Type": "weapon"
+  },
+  {
     "Id": "improvised-weapons",
     "Name": "Improvised Weapons",
     "Type": "weapon"

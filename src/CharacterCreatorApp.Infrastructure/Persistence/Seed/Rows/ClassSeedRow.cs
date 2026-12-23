@@ -114,6 +114,12 @@ public sealed record SubclassSeedRow
 
     /// <summary>A draconic sorcerer's Draconic Resilience, a Dance bard's Unarmored Defense; null otherwise.</summary>
     public UnarmoredArmorClass? UnarmoredArmorClass { get; init; }
+
+    /// <summary>The proficiencies the subclass's features give and from which level; see Subclass.ProficiencyGrants.</summary>
+    public List<SubclassProficiencyGrant> ProficiencyGrants { get; init; } = [];
+
+    /// <summary>The languages the subclass's features give and from which level; see Subclass.LanguageGrants.</summary>
+    public List<ClassLanguageGrant> LanguageGrants { get; init; } = [];
 }
 
 /// <summary>One entry of ClassFeatures.json or BackgroundFeatures.json.</summary>

@@ -564,10 +564,18 @@ namespace CharacterCreatorApp.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("LanguageGrants")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ProficiencyGrants")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("Source")
                         .IsRequired()

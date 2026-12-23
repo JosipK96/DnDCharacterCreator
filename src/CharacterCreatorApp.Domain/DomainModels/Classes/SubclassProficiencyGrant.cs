@@ -5,7 +5,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Classes;
 /// <summary>
 /// The proficiencies one subclass feature gives from a character level on: a Tempest cleric's heavy
 /// armour, the three skills a Lore bard picks, or both at once, as a Mastermind's kits and gaming set.
-/// A feature that gives skills and something else, or expertise in only some of it, has a grant for each.
+/// A feature with two picks (a 2024 Battle Master's tool and skill) has a grant for each.
 /// </summary>
 public sealed class SubclassProficiencyGrant
 {

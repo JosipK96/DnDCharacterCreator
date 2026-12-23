@@ -71,6 +71,7 @@ await SeedWriter.WriteAsync(dataPath, "SrdIds.json", SrdText.KeptIds.ToList(), i
 var problems = new List<string>();
 Warn("Proficiency names with no id in Proficiencies.json", proficiencies.Unknown, problems);
 Warn("Features a class or subclass lists that are not in the data", classImporter.MissingFeatures, problems);
+Warn("Subclass features that give a proficiency the generator cannot read", classImporter.UnreadProficiencies, problems);
 Warn("References to features that are not in the data", classImporter.Renderer.UnresolvedReferences, problems);
 Warn("Spells a class or subclass gives that are not in the spell files", spellImporter.UnresolvedSpells, problems);
 Warn("Spells a feat gives that are not in the spell files", featImporter.UnresolvedSpells, problems);

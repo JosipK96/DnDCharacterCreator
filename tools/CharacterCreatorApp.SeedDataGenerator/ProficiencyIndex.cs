@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 using CharacterCreatorApp.Domain.DomainModels.Proficiencies;
 using CharacterCreatorApp.Infrastructure.Persistence.Seed;
 
@@ -42,6 +44,15 @@ internal sealed class ProficiencyIndex
         ["gaming set"] = "gaming_set",
     };
 
+    // How a feature's text writes a few of them, where a word of Proficiencies.json's name differs
+    private static readonly Dictionary<string, string> TextNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // The 2024 Bladesinger's, the College of Swords's and the 2024 College of Spirits's
+        ["Melee Martial weapons that don't have the Two-Handed or Heavy property"] = "One-Handed Martial Melee Weapons",
+        ["scimitar"] = "Scimitars",
+        ["Gaming Set (playing cards)"] = "Playing Card Set",
+    };
+
     private readonly Dictionary<string, Proficiency> _byName;
 
     private ProficiencyIndex(IEnumerable<Proficiency> proficiencies)
@@ -65,6 +76,28 @@ internal sealed class ProficiencyIndex
         KindTypes.TryGetValue(key, out var type)
             ? _byName.Values.Where(p => p.Type == type).Select(p => p.Id).Order(StringComparer.Ordinal).ToList()
             : null;
+
+    /// <summary>
+    /// The proficiencies a sentence of a feature names ("the disguise kit, the forgery kit"), in id
+    /// order. The longest name wins, so "Martial Ranged weapons" are not all martial weapons.
+    /// </summary>
+    public List<string> IdsNamedIn(string text)
+    {
+        var ids = new SortedSet<string>(StringComparer.Ordinal);
+
+        foreach (var name in _byName.Keys.Concat(TextNames.Keys).OrderByDescending(n => n.Length))
+        {
+            var pattern = $@"(?<!\w){Regex.Escape(name)}(?!\w)";
+
+            if (Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase))
+            {
+                text = Regex.Replace(text, pattern, string.Empty, RegexOptions.IgnoreCase);
+                ids.Add(_byName[TextNames.GetValueOrDefault(name, name)].Id);
+            }
+        }
+
+        return [.. ids];
+    }
 
     public static async Task<ProficiencyIndex> LoadAsync(string dataPath)
     {

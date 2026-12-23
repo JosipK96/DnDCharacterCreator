@@ -31,6 +31,7 @@ internal sealed partial class ClassImporter
     };
 
     private readonly ProficiencyIndex _proficiencies;
+    private readonly SubclassProficiencyParser _subclassProficiencies;
     private readonly List<JsonObject> _classes = [];
     private readonly List<JsonObject> _subclasses = [];
     private readonly Dictionary<string, JsonObject> _classFeatures = new(StringComparer.OrdinalIgnoreCase);
@@ -40,6 +41,7 @@ internal sealed partial class ClassImporter
     public ClassImporter(FiveEToolsSource source, ProficiencyIndex proficiencies)
     {
         _proficiencies = proficiencies;
+        _subclassProficiencies = new SubclassProficiencyParser(proficiencies);
 
         foreach (var file in source.ClassFiles())
         {
@@ -64,6 +66,9 @@ internal sealed partial class ClassImporter
 
     /// <summary>Features a class or subclass lists that are not in the data.</summary>
     public SortedSet<string> MissingFeatures { get; } = [];
+
+    /// <summary>Sentences of a subclass feature that give a proficiency the parser cannot name.</summary>
+    public IReadOnlyCollection<string> UnreadProficiencies => _subclassProficiencies.Unread;
 
     /// <summary>Tasha's optional class features, which replace a class's own and are left out.</summary>
     public SortedSet<string> SkippedVariants { get; } = [];
@@ -385,7 +390,15 @@ internal sealed partial class ClassImporter
             SpellProgression = casts ? SpellProgression(subclass, subclass["subclassTableGroups"]) : [],
             SpellSchools = schoolLimit?.Schools ?? [],
             AnySchoolSpellLevels = schoolLimit?.AnySchoolLevels ?? [],
-            UnarmoredArmorClass = UnarmoredArmorClassIn(features, subclassId, fromLevel: classRow.SubclassLevel)
+            UnarmoredArmorClass = UnarmoredArmorClassIn(features, subclassId, fromLevel: classRow.SubclassLevel),
+            ProficiencyGrants = features
+                .SelectMany(f => _subclassProficiencies.Parse(
+                    f.Id, f.Level, _bookTextByFeatureId[f.Id], classRow.ProficiencyChoices?.Options ?? []))
+                .ToList(),
+            LanguageGrants = features
+                .Select(f => ClassLanguageParser.Parse(f.Level, _bookTextByFeatureId[f.Id]))
+                .OfType<ClassLanguageGrant>()
+                .ToList()
         };
     }
 

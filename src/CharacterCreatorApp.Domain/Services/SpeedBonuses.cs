@@ -11,13 +11,15 @@ public static class SpeedBonuses
     /// <summary>Unarmored Movement: the monk's table gives +10 feet from level 2, then 5 more at 6, 10, 14 and 18. The data only says "as shown in the Monk table", so the steps are here.</summary>
     public static readonly IReadOnlyList<string> UnarmoredMovementFeatureIds = ["monk-2-unarmored-movement", "monk-2024-2-unarmored-movement"];
 
-    /// <summary>Fast Movement, Roving and Superior Mobility: +10 feet.</summary>
+    /// <summary>Fast Movement, Roving, Superior Mobility and an Oath of Glory paladin's Aura of Alacrity: +10 feet.</summary>
     public static readonly IReadOnlyList<string> TenFeetFeatureIds =
     [
         "barbarian-5-fast-movement",
         "barbarian-2024-5-fast-movement",
         "ranger-2024-6-roving",
         "scout-9-superior-mobility",
+        "glory-7-aura-of-alacrity",
+        "glory-2024-7-aura-of-alacrity",
     ];
 
     /// <summary>Feats and the feet each adds.</summary>
@@ -26,6 +28,8 @@ public static class SpeedBonuses
         ["mobile"] = 10,
         ["speedy"] = 10,
         ["squat_nimbleness"] = 5,
+        ["mark_of_passage"] = 5,
+        ["transmuted_anatomy"] = 5,
         ["boon_of_speed"] = 30,
     };
 

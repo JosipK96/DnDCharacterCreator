@@ -43,8 +43,9 @@ section for the area you are changing. Ability keys, language ids and proficienc
   string: comparing with `"Skill"` against the data's `"skill"` locked half-elves out.
 - Hit point bonuses (per level: Dwarven Toughness, Draconic Resilience, Tough; once: Boon of Fortitude) are found by id in
   `HitPointBonuses`; `SeedDataIntegrityTests` fails when the data has one that list doesn't name.
-- Check and initiative bonuses (Jack of All Trades, Remarkable Athlete, Alert) are found by id in
-  `CheckBonuses`; `SeedDataIntegrityTests` fails when the data has one that list doesn't name.
+- Check and initiative bonuses (Jack of All Trades, Remarkable Athlete, Alert, the initiative and
+  skill features of #203, Observant) are found by id in `CheckBonuses`, the Dragon Hide feat's armour
+  class in `ArmorClassSources`; `SeedDataIntegrityTests` fails when the data has one that list doesn't name.
 - Speed bonuses (Unarmored Movement, Fast Movement, Roving, Superior Mobility, Mobile, Speedy,
   Squat Nimbleness, Boon of Speed) are found by id in `SpeedBonuses`, guarded the same way.
 - A race's natural armour and armour class bonus are read from the entity (`Race.UnarmoredArmorClass`,

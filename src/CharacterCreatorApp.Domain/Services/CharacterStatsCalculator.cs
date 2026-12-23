@@ -47,6 +47,8 @@ public static class CharacterStatsCalculator
             })
             .ToList();
 
+        var modifiers = abilities.ToDictionary(a => a.AbilityId, a => a.Modifier, StringComparer.Ordinal);
+
         var skills = Skill.All
             .Select(skill =>
             {
@@ -54,9 +56,10 @@ public static class CharacterStatsCalculator
 
                 // Expertise doubles the bonus of a proficiency; without one there is nothing to double
                 var hasExpertise = isProficient && expertIds.Contains(skill.Id);
-                var bonus = isProficient
+                var bonus = (isProficient
                     ? proficiencyBonus * (hasExpertise ? 2 : 1)
-                    : CheckBonuses.ForUnproficientCheck(skill.AbilityId, proficiencyBonus, input.FeatureIds);
+                    : CheckBonuses.ForUnproficientCheck(skill.AbilityId, proficiencyBonus, input.FeatureIds))
+                    + CheckBonuses.ForSkill(skill.Id, skill.AbilityId, modifiers, input.FeatureIds);
 
                 return new SkillStat(skill.Id, skill.Name, skill.AbilityId, GetModifier(scores, skill.AbilityId) + bonus, isProficient, hasExpertise);
             })
@@ -69,10 +72,10 @@ public static class CharacterStatsCalculator
             ProficiencyBonus: proficiencyBonus,
             MaxHitPoints: GetMaxHitPoints(input, GetModifier(scores, AbilityScore.CON.Id)),
             ArmorClass: GetArmorClass(input.UnarmoredArmorClasses, abilities, dexterityModifier) + input.ArmorClassBonus,
-            Initiative: dexterityModifier + CheckBonuses.ForInitiative(proficiencyBonus, input.FeatureIds, input.FeatIds),
+            Initiative: dexterityModifier + CheckBonuses.ForInitiative(proficiencyBonus, modifiers, input.RaceId, input.FeatureIds, input.FeatIds),
             Speed: input.Speed + SpeedBonuses.For(input.Level, input.FeatureIds, input.FeatIds),
             HitDice: $"{input.Level}{NormalizeHitDie(input.HitDie)}",
-            PassivePerception: 10 + perception.Modifier,
+            PassivePerception: 10 + perception.Modifier + CheckBonuses.ForPassivePerception(input.FeatIds),
             Abilities: abilities,
             SavingThrows: savingThrows,
             Skills: skills,

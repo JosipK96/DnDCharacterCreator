@@ -39,7 +39,8 @@ changing a character creation step, `CharacterBuilder` or `DraftCompletenessChec
   deletes the old build. A level-up (`StartCharacterLevelUpCommandHandler`) opens it the same
   way (`CharacterEditStarter`, which also marks the spells step when the race asks for a
   spellcasting ability the build never picked, the languages step when the build's picks are
-  not the number owed, and the improvements step when expertise is owed and not picked), then one level up; `SetHitPointsCommandHandler` keeps its hit
+  not the number owed or repeat one given, the proficiencies step when a skill or tool pick is missing
+  or repeated, and the improvements step when expertise is owed and not picked), then one level up; `SetHitPointsCommandHandler` keeps its hit
   die result (and a new character's or an edit's for each level from 2, `CharacterDraft.HitDieLevels`), and `SetCharacterClassCommandHandler` refuses another class in one. `ICharacterDraftRepository.GetByIdForUpdateAsync` finds only unfinished
   drafts, so no step, finalize or delete can touch a build; an edit is never the
   `GetIncompleteDraft` a new character resumes. A player has at most one unfinished new

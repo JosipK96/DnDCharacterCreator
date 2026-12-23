@@ -15,7 +15,8 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   `CreatedAt`. A level-up starts from the same copy, and `CharacterDraft.LevelUp` raises it one
   level keeping every pick (`SetNameAndLevel` clears the picks a level changes, which suits the
   wizard). What the new level brings is `Class.ChoicesGainedAt`, from the class and subclass
-  data: a subclass, a language, an improvement, Fighting Style or expertise, spells. With the hit points it becomes
+  data: a subclass, a language, a skill or tool, an improvement, Fighting Style or expertise, spells. A level that
+  picks a subclass asks for whatever any of the class's subclasses gives by then. With the hit points it becomes
   `LevelUpChoices`, the only steps the wizard shows. Finalize checks every count against the new
   level, as for any draft, so a skipped choice is refused. A first subclass keeps the spells and
   Fighting Styles (`SetSubclass`); only another subclass in its place clears them.
@@ -174,23 +175,50 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   resolves all three against the edition's languages, for `CharacterBuilder` and
   `ChooseLanguages` alike. What a player may pick is `ILanguageRepository.GetChoosableAsync`
   (`Language.ChoosableTypes`: any PHB language but the secret ones in 2014, the standard ones
-  in 2024), and a pick the race, background or class already gives is refused.
+  in 2024), and a pick the race, background, class or subclass already gives is refused.
 - A class gives languages from a level (`Class.LanguageGrants`, a `jsonb` column): a druid
   Druidic, a rogue Thieves' Cant (`Class.NamedLanguagesAt`, added by `CharacterBuilder`), and
   picks (`Class.LanguageChoiceCountAt`): a 2024 rogue one, a 2024 ranger two at 2, a 2014 ranger
   one at 1, 6 and 14. 5etools has them only in the feature's text, which the generator's
-  `ClassLanguageParser` reads; `ClassSeedDataTests` pins every class that has one. A subclass's
-  languages are not read yet (#178).
+  `ClassLanguageParser` reads; `ClassSeedDataTests` pins every class that has one. A subclass
+  gives them the same way (`Subclass.LanguageGrants`, below).
 - How many a draft owes is counted in one place, `CharacterDraft.LanguageChoicesOwed` (race,
-  subrace, background, and the class by the level), for the step, `GET choices-owed` and finalize.
+  subrace, background, and the class and subclass by the level), for the step, `GET choices-owed` and finalize.
   Another class clears the picks, as another race or background does; another level keeps them,
   and finalize refuses a count that no longer fits.
-- A character saved before its class's picks were asked for has too few: its edit and level-up
+- A character saved before its class's or subclass's picks were asked for has too few, or picked a
+  language its subclass has come to give: its edit and level-up
   mark the languages step (`CharacterDraft.AskForMissingLanguages`, called by
   `CharacterEditStarter`), so a level-up that brings no pick of its own still has the step
   finalize needs.
 - A known limit: a 2024 rogue or ranger may by the book take its class's picks from the rare
   languages too; the step offers the standard ones for every pick.
+
+## What a subclass gives
+
+- A subclass gives proficiencies and languages from a level (`Subclass.ProficiencyGrants` and
+  `Subclass.LanguageGrants`, `jsonb` columns): fixed ones (a Tempest cleric's heavy armour), picks
+  (a Lore bard's three skills), or a pick in place of one the character knows already
+  (`ReplacementOptions`, `ReplacedWhenKnown`: an Armorer's smith's tools, a Path of the Giant
+  barbarian's Giant). `GivesExpertise` adds expertise in the grant's skills, fixed or picked, never in a
+  replacement: a Knowledge cleric's two, a Scout's Nature and Survival, a Purple Dragon Knight's
+  Persuasion.
+- 5etools has them only in the features' text, which the generator's `SubclassProficiencyParser` and
+  `ClassLanguageParser` read. A run lists a sentence about a proficiency it cannot read and fails;
+  `ClassSeedDataTests` pins every subclass that gives one.
+- The skill and tool picks are made in the proficiencies step, after the race's, background's and
+  class's, the languages in the languages step. A pick the character has already is refused in the
+  step and at finalize (`ProficiencyPickCheck`), and `GET tool-choices` leaves it out. A class,
+  tool or language pick the subclass gives by itself is refused too, so another is made in its place;
+  a race's or feat's pick stays, as no step of the level-up that brings the subclass could change it.
+- Where fewer options are left than the feature asks for, the count is what is left
+  (`ToolPicks.SlotsFor`), and a choice with none left is not asked.
+- A character saved before these were asked for lacks the picks, or has a pick its subclass has come
+  to give. Its edit and level-up mark the proficiencies step (`CharacterDraft.AskForMissingProficiencies`,
+  called by `CharacterEditStarter`) and the languages step, even at a level that brings no pick.
+- Left out: the weapons a Kensei or a 2014 Bladesinger picks (#33), saving throws (#180), the
+  language a Cavalier or Samurai may take instead of its skill, and proficiencies that change after
+  a rest (a Phantom's, a Knowledge cleric's Knowledge of the Ages).
 
 ## Armour class and hit points
 
@@ -276,8 +304,8 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   A feat gives one skill (`Feat.ExpertiseCount`: Prodigy, Skill Expert, Boon of Skill, Echoing
   Soul). A 2014 rogue may take thieves' tools; a tool has no number on the sheet, so it is only marked.
   The generator's `ClassExpertiseParser` reads the classes' from the feature text, and
-  `ClassSeedDataTests` and `FeatSeedDataTests` pin who gives it. A subclass's expertise is not
-  read yet (the Knowledge cleric's is #178).
+  `ClassSeedDataTests` and `FeatSeedDataTests` pin who gives it. A subclass's comes
+  with the skills it gives (below).
 - The picks are made in the improvements step, the first one after every skill and where the feats
   that give one are taken, and kept in `CharacterDraft.ExpertisePicks`, one per class or feat by
   its id (`ExpertisePick.SourceId`). `ExpertisePicks.FindInvalidPick` refuses a pick without the
@@ -296,8 +324,8 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   `ToolChoice`s on `Race`, `Background` and `Class`; a kind ("any gaming set") is every
   proficiency of that type in `Proficiencies.json` (`artisans_tools`, `musical-instrument`,
   `gaming_set`). They are picked in the proficiencies step and kept in `CharacterDraft.ToolPicks`,
-  one list per choice in race, background, class order (`ToolPicks.SlotsFor`), and checked by
-  `ChooseTools` and finalize alike.
+  one list per choice in race, background, class, subclass order (`ToolPicks.SlotsFor`), and checked by
+  `ChooseTools` and finalize alike. A subclass's skills are picked and kept there too.
 - Spells a race or feat lets the player pick from a class list (a 2014 high elf's wizard
   cantrip, Magic Initiate's) are `BonusSpellChoice`s on `Race`, `Subrace` and `Feat`, picked in
   the spells step and kept in `CharacterDraft.RaceSpellIds` and `FeatSpells`, one pick per such

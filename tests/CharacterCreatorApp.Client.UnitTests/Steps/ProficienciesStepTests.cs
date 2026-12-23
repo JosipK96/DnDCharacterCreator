@@ -17,12 +17,14 @@ using static CharacterCreatorApp.Client.UnitTests.Fixtures.TestData;
 namespace CharacterCreatorApp.Client.UnitTests.Steps;
 
 /// <summary>
-/// The proficiencies step: the class's skill picks without the ones the background already gives,
-/// the tool picks the race, background and class offer, what it sends, and a saved draft's picks.
+/// The proficiencies step: the class's skill picks without the ones the background gives,
+/// nor the subclass, the picks the race, background, class and subclass offer, what it sends, and a
+/// saved draft's picks.
 /// </summary>
 public class ProficienciesStepTests : WizardStepTestBase
 {
     private const string ToolChoicesPath = "tool-choices";
+    private const string ChoicesOwedPath = "choices-owed";
 
     // A rogue picks two of four; a criminal background already gives Stealth
     private static readonly ClassApiResponse Rogue = Class("rogue", "Rogue") with
@@ -36,6 +38,10 @@ public class ProficienciesStepTests : WizardStepTestBase
     private static readonly ProficiencyApiResponse Dice = new("dice-set", "Dice Set", "gaming_set");
     private static readonly ProficiencyApiResponse Cards = new("playing-cards", "Playing Card Set", "gaming_set");
     private static readonly ProficiencyApiResponse Lute = new("lute", "Lute", "musical_instrument");
+
+    // A subclass that lets the player pick three skills
+    private static readonly ToolChoiceApiResponse Lore = new(
+        "College of Lore", 3, true, [Skill("arcana", "Arcana"), Skill("history", "History"), Skill("insight", "Insight"), Skill("stealth", "Stealth")]);
 
     [Fact]
     public void Render_ARogueCriminal_LeavesOutTheSkillTheBackgroundGivesAndSaysWhy()
@@ -132,10 +138,10 @@ public class ProficienciesStepTests : WizardStepTestBase
     }
 
     [Fact]
-    public void Render_WithSavedToolsForOtherChoices_StartsThePicksAfresh()
+    public void Render_WithSavedToolsTheChoiceNoLongerOffers_StartsThatPickAfresh()
     {
-        // Arrange - two picks saved, but the draft now offers one choice
-        ArrangeLoad(Draft(classId: "fighter", toolPicks: [["dice-set"], ["lute"]]), Class("fighter", "Fighter"), [new("Folk Hero", 1, false, [Dice, Cards])]);
+        // Arrange - the lute was the last background's
+        ArrangeLoad(Draft(classId: "fighter", toolPicks: [["lute"]]), Class("fighter", "Fighter"), [new("Folk Hero", 1, false, [Dice, Cards])]);
 
         // Act
         var cut = RenderStep();
@@ -143,6 +149,92 @@ public class ProficienciesStepTests : WizardStepTestBase
         // Assert
         cut.FindAll("[data-testid=choice-row]").Select(r => (r.QuerySelector("span.font-semibold")!.TextContent, r.GetAttribute("aria-pressed")))
             .Should().Equal(("Dice Set", "false"), ("Playing Card Set", "false"));
+    }
+
+    [Fact]
+    public void Render_ABardWhoReachedItsCollege_KeepsTheInstrumentAndAsksForThreeSkills()
+    {
+        // Arrange - a level-up to 3: the instrument was picked at 1, the college's skills are new
+        ArrangeLoad(Draft(classId: "bard", toolPicks: [["lute"]]), Class("bard", "Bard"), [new("Bard", 1, false, [Lute]), Lore]);
+        Api.Put(DraftPath("tools"));
+        var nexts = 0;
+
+        // Act
+        var cut = RenderStep(() => nexts++);
+
+        // Assert
+        cut.FindAll("[data-testid=choice-section] h3").Select(h => h.TextContent.Trim()).Should().SatisfyRespectively(
+            h => h.Should().Contain("Bard: choose 1 tool"),
+            h => h.Should().Contain("College of Lore: choose 3 skills"));
+        ToolRow(cut, 0, "Lute").GetAttribute("aria-pressed").Should().Be("true");
+        Button(cut, "Next: Improvements").HasAttribute("disabled").Should().BeTrue();
+
+        ToolRow(cut, 1, "Arcana").Click();
+        ToolRow(cut, 1, "History").Click();
+        ToolRow(cut, 1, "Insight").Click();
+        ToolRow(cut, 1, "Stealth").HasAttribute("disabled").Should().BeTrue();
+        Button(cut, "Next: Improvements").Click();
+        cut.WaitForAssertion(() => nexts.Should().Be(1));
+        Api.BodyOf<ChooseToolsApiRequest>(SaveRoute("tools")).Picks.Should().BeEquivalentTo(
+            new List<List<string>> { new() { "lute" }, new() { "arcana", "history", "insight" } },
+            options => options.WithStrictOrdering());
+    }
+
+    [Fact]
+    public void Click_ASkillForTheSubclass_CannotBeTheClassesPickToo()
+    {
+        // Arrange
+        ArrangeLoad(Draft(), Rogue, [Lore]);
+        var cut = RenderStep();
+
+        // Act - section 0 is the class's skills
+        ToolRow(cut, 0, "Insight").Click();
+        ToolRow(cut, 1, "Arcana").Click();
+
+        // Assert - either way round
+        ToolRow(cut, 1, "Insight").HasAttribute("disabled").Should().BeTrue();
+        ToolRow(cut, 0, "Insight").Click();
+        ToolRow(cut, 1, "Insight").Click();
+        ToolRow(cut, 0, "Insight").HasAttribute("disabled").Should().BeTrue();
+    }
+
+    [Fact]
+    public void Render_WithASavedSkillTheSubclassHasComeToGive_LeavesItOutAndAsksForAnother()
+    {
+        // Arrange - Insight was picked before the Way of Mercy gave it
+        ArrangeLoad(Draft(skills: ["deception", "insight"]), Rogue, [], subclassGives: ["insight"]);
+        Api.Put(DraftPath("proficiencies"));
+        var nexts = 0;
+
+        // Act
+        var cut = RenderStep(() => nexts++);
+
+        // Assert
+        RowNames(cut).Should().Equal("Acrobatics", "Deception");
+        cut.Find("[role=note]").TextContent.Should().Contain("your background or subclass").And.Contain("Stealth, Insight");
+        Button(cut, "Next: Improvements").HasAttribute("disabled").Should().BeTrue();
+
+        Row(cut, "Acrobatics").Click();
+        Button(cut, "Next: Improvements").Click();
+        cut.WaitForAssertion(() => nexts.Should().Be(1));
+        Api.BodyOf<ChooseProficienciesApiRequest>(SaveRoute("proficiencies")).ProficiencyIds.Should().BeEquivalentTo(["deception", "acrobatics"]);
+    }
+
+    [Fact]
+    public void Next_WithPicksSavedForASubclassThatOffersNoneNow_ClearsThem()
+    {
+        // Arrange - finalize would refuse picks no choice asks for
+        ArrangeLoad(Draft(classId: "fighter", toolPicks: [["arcana", "history", "insight"]]), Class("fighter", "Fighter"), []);
+        Api.Put(DraftPath("tools"));
+        var nexts = 0;
+        var cut = RenderStep(() => nexts++);
+
+        // Act
+        Button(cut, "Next: Improvements").Click();
+
+        // Assert
+        cut.WaitForAssertion(() => nexts.Should().Be(1));
+        Api.BodyOf<ChooseToolsApiRequest>(SaveRoute("tools")).Picks.Should().BeEmpty();
     }
 
     [Fact]
@@ -229,12 +321,17 @@ public class ProficienciesStepTests : WizardStepTestBase
             .QuerySelectorAll("[data-testid=choice-row]")
             .Single(r => r.QuerySelector("span.font-semibold")!.TextContent == name);
 
-    private void ArrangeLoad(CharacterDraftDetailsApiResponse draft, ClassApiResponse classResponse, List<ToolChoiceApiResponse> toolChoices)
+    private void ArrangeLoad(
+        CharacterDraftDetailsApiResponse draft,
+        ClassApiResponse classResponse,
+        List<ToolChoiceApiResponse> toolChoices,
+        List<string>? subclassGives = null)
     {
         Api.Get(DraftPath(), draft);
         Api.Get($"/api/classes/{classResponse.Id}", classResponse);
         Api.Get("/api/backgrounds/criminal", Background("criminal", "Criminal", null, new BackgroundProficiencyApiResponse("stealth", "Stealth", "skill")));
         Api.Get(DraftPath(ToolChoicesPath), toolChoices);
+        Api.Get(DraftPath(ChoicesOwedPath), Owed(subclassProficiencyIds: subclassGives));
     }
 
     private IRenderedComponent<ProficienciesStep> RenderStep(Action? onNext = null)

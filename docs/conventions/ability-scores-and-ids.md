@@ -80,9 +80,9 @@ source-suffixed because the seed data carries seven different `Common` entries.
 
 What a player may pick comes from `ILanguageRepository.GetChoosableAsync(edition)`
 (`Language.ChoosableTypes`): for 2014, PHB languages without the secret ones (Druidic, Thieves'
-Cant), which a class feature grants (`Class.LanguageGrants`); for 2024, only the 2024 book's standard languages, the rare
+Cant), which a class or subclass feature grants (`Class.LanguageGrants`, `Subclass.LanguageGrants`); for 2024, only the 2024 book's standard languages, the rare
 ones coming from features. The language list the wizard shows and the check `ChooseLanguages`
-makes both use it. A pick the race, background or class already gives is refused with
+makes both use it. A pick the race, background, class or subclass already gives is refused with
 `CharacterDraft.LanguagesAlreadyKnown`, since the character would otherwise end up a language
 short.
 

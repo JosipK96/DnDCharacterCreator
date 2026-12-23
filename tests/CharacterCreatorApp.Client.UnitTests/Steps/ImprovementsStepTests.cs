@@ -305,6 +305,20 @@ public class ImprovementsStepTests : WizardStepTestBase
     }
 
     [Fact]
+    public void Render_ForAFeatAskingForSkills_LeavesOutTheOnesTheSubclassGives()
+    {
+        // Arrange - a background that gives History and Skilled, and a subclass that gives Arcana
+        var background = Background("scholar-xphb", "Scholar", new("skilled-phb", "Skilled", true), new BackgroundProficiencyApiResponse("history", "History", "skill"));
+        ArrangeLoad(Draft(level: 4, backgroundId: "scholar-xphb"), [Alert, Skilled], background: background, subclassGives: ["arcana"]);
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        OptionValues(cut.FindAll("select")[0]).Should().Equal("stealth");
+    }
+
+    [Fact]
     public void Render_ForABackgroundFeatAskingForSkills_OffersOnlySkillsTheCharacterLacksAndSendsThemFirst()
     {
         // Arrange: a background that gives History and Skilled
@@ -653,7 +667,8 @@ public class ImprovementsStepTests : WizardStepTestBase
         BackgroundApiResponse? background = null,
         List<FeatEligibilityApiResponse>? eligibility = null,
         int bonusFeats = 0,
-        List<ExpertiseChoiceApiResponse>? expertise = null)
+        List<ExpertiseChoiceApiResponse>? expertise = null,
+        List<string>? subclassGives = null)
     {
         Api.Get(DraftPath(), draft);
 
@@ -665,7 +680,8 @@ public class ImprovementsStepTests : WizardStepTestBase
             improvements: Fighter.AsiLevels.Count(l => l <= draft.Level),
             improvementLevels: Fighter.AsiLevels,
             bonusFeats: bonusFeats,
-            backgroundFeatId: background?.Feat?.Id));
+            backgroundFeatId: background?.Feat?.Id,
+            subclassProficiencyIds: subclassGives));
         Api.Get("/api/feats?edition=2014&sources=PHB", feats);
         Api.Get("/api/proficiencies", Skills);
         Api.Get(DraftPath("fighting-styles"), new FightingStylesApiResponse(stylesOwed, styles ?? []));

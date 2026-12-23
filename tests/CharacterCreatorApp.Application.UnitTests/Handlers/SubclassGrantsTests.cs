@@ -183,7 +183,7 @@ public class SubclassGrantsTests : IDisposable
         // Act
         var choices = await ToolChoicesAsync(draft);
 
-        // Assert - fifteen instruments and skills short of the soldier's two
+        // Assert - every skill but the soldier's two
         choices.Select(c => (c.OfferedBy, c.Count, c.AreSkills)).Should().Equal(("Bard", 3, false), ("College of Lore", 3, true));
         choices[1].Options.Select(o => o.Id).Should().BeEquivalentTo(AllSkills.Except(["athletics", "intimidation"]));
     }
@@ -424,8 +424,8 @@ public class SubclassGrantsTests : IDisposable
     [Fact]
     public async Task Finalize_AScout_HasExpertiseInNatureAndSurvivalBesideItsPicks()
     {
-        // Arrange - its race and a feat gave Survival and Nature first; neither step comes with the
-        // level that brings the subclass, so they may stay
+        // Arrange - Survival was the race's pick first; the race step does not come with the level
+        // that brings the subclass, so it may stay
         ArrangeHumanWithASkillPick();
         var draft = ArrangeDraft(Rogue(), "scout", level: 3);
         draft.SetRaceSkills(["survival"]);
@@ -444,7 +444,7 @@ public class SubclassGrantsTests : IDisposable
     [Fact]
     public async Task Finalize_APurpleDragonKnightWhoHasPersuasion_PicksAnotherSkillAndHasExpertiseInPersuasion()
     {
-        // Arrange - the race's skill; the fighter's own Persuasion would be picked again instead
+        // Arrange - Persuasion was the race's pick; as a class pick it would have to be another
         ArrangeHumanWithASkillPick();
         var draft = ArrangeDraft(PurpleDragonFighter(), "purple-dragon-knight", level: 7);
         draft.SetRaceSkills(["persuasion"]);

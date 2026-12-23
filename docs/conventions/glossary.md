@@ -10,7 +10,7 @@ D&D 5th Edition terms as this codebase uses them, and where each one lives.
 | **Finalize** | Turning a completed draft into a character, or an edit draft into the character it edits. The draft is kept, completed | `FinalizeCharacterCommandHandler` |
 | **Build** | The completed draft a character was made or last edited from: every choice it holds now, which the character itself keeps only merged. Never changed; it goes with the character | `CharacterDraft.CharacterId`, `ICharacterDraftRepository.GetBuildAsync` |
 | **Edit** | A draft copied from a character's build (or, for an older character without one, from what it stores, its other steps marked as needing a pick). Finalizing it replaces the character in place; never the draft resumed for a new character | `CharacterDraft.StartEdit`, `CharacterDraft.ChoicesNeeded`, `DraftChoice`, `Character.ReplaceWith` |
-| **Level-up** | An edit one level up that keeps every pick and asks only what the new level brings: its hit points, and a subclass, a language, an improvement, spells, a Fighting Style or expertise where the class and subclass data give one. The class stays the same (another would be multiclassing) | `CharacterDraft.LevelUp`, `CharacterDraft.LevelUpChoices`, `Class.ChoicesGainedAt` |
+| **Level-up** | An edit one level up that keeps every pick and asks only what the new level brings: its hit points, and a subclass, a language, a skill or tool, an improvement, spells, a Fighting Style or expertise where the class and subclass data give one. The class stays the same (another would be multiclassing) | `CharacterDraft.LevelUp`, `CharacterDraft.LevelUpChoices`, `Class.ChoicesGainedAt` |
 | **Preview** | The character a draft *would* produce, worked out without saving | `PreviewCharacterQueryHandler` |
 
 ## The rulebook
@@ -23,7 +23,7 @@ D&D 5th Edition terms as this codebase uses them, and where each one lives.
 | **Race** | Dwarf, elf, human… A 2014 race grants ability bonuses and languages; the 2024 ones, called species, grant neither. Sometimes proficiencies and spells | `Race` |
 | **Subrace** | A variant of a race — hill dwarf, high elf, standard or variant human; for a 2024 species its lineage, ancestry or legacy (drow lineage, black dragonborn). A race that has them needs one | `Subrace` |
 | **Class** | Fighter, wizard, cleric… Determines hit die, saving throws and progression, and sometimes languages (a rogue's Thieves' Cant) | `Class` |
-| **Subclass** | A specialisation within a class — Champion, School of Evocation, Life Domain. Chosen at a level that **differs by class** | `Subclass`, `Class.SubclassLevel` |
+| **Subclass** | A specialisation within a class — Champion, School of Evocation, Life Domain. Chosen at a level that **differs by class**. Some give proficiencies, expertise or languages, or let the player pick them | `Subclass`, `Class.SubclassLevel`, `Subclass.ProficiencyGrants`, `Subclass.LanguageGrants` |
 | **Background** | What the character did before adventuring. Grants proficiencies and languages, and a feature (2014) or three ability increases and an origin feat (2024) | `Background` |
 
 ## Numbers

@@ -14,7 +14,7 @@ namespace CharacterCreatorApp.Client.UnitTests.Steps;
 
 /// <summary>
 /// The languages step: it asks for as many as the API counts (the race's, the subrace's, the
-/// background's and the class's together), leaves out the languages the API says are known, and saves the picks.
+/// background's, the class's and the subclass's together), leaves out the languages the API says are known, and saves the picks.
 /// </summary>
 public class LanguagesStepTests : WizardStepTestBase
 {
@@ -185,6 +185,45 @@ public class LanguagesStepTests : WizardStepTestBase
 
         // Assert
         Button(cut, "Next: Ability Scores").HasAttribute("disabled").Should().BeFalse();
+    }
+
+    [Fact]
+    public void Render_WithASavedPickTheSubclassHasComeToTeach_LeavesItOutAndAsksForAnother()
+    {
+        // Arrange - Elvish was picked before the character knew it
+        ArrangeLoad(new CharacterDraftDetailsApiResponse
+        {
+            Id = DraftId, Edition = "2014", RaceId = "human", ClassId = "druid", Level = 2, SelectedLanguageIds = ["elvish", "giant"],
+        }, languages: 2);
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        RowNames(cut).Should().NotContain("Elvish");
+        Row(cut, "Giant").GetAttribute("aria-pressed").Should().Be("true");
+        Button(cut, "Next: Ability Scores").HasAttribute("disabled").Should().BeTrue();
+        cut.Markup.Should().Contain("Already known from your race, background, class and subclass");
+    }
+
+    [Fact]
+    public void Next_WithPicksSavedForASubclassThatGivesNoneNow_ClearsThem()
+    {
+        // Arrange - a Mastermind's two, then another archetype
+        ArrangeLoad(new CharacterDraftDetailsApiResponse
+        {
+            Id = DraftId, Edition = "2014", RaceId = "elf", ClassId = "rogue", Level = 3, SelectedLanguageIds = ["giant", "abyssal"],
+        }, languages: 0);
+        Api.Put(DraftPath("languages"));
+        var nexts = 0;
+        var cut = RenderStep(() => nexts++);
+
+        // Act
+        Button(cut, "Next: Ability Scores").Click();
+
+        // Assert
+        cut.WaitForAssertion(() => nexts.Should().Be(1));
+        Api.BodyOf<ChooseLanguagesApiRequest>(SaveRoute("languages")).LanguageIds.Should().BeEmpty();
     }
 
     [Fact]

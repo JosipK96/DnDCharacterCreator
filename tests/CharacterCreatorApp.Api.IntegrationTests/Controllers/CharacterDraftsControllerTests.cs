@@ -2048,16 +2048,49 @@ public class CharacterDraftsControllerTests : IAsyncLifetime
         await response.ShouldFailWithAsync(HttpStatusCode.BadRequest, "Spell.SpellCountMismatch");
     }
 
-    // A level 1 hill dwarf Life cleric Acolyte, every step done but the spells, WIS 15
-    private async Task<Guid> CreateHillDwarfLifeClericAsync()
+    [Fact]
+    public async Task CompleteWorkflow_WithAKnowledgeCleric_HasItsTwoSkillsWithExpertiseAndItsTwoLanguages()
+    {
+        // Arrange - an acolyte (Insight, Religion) picks two of the domain's four skills and two
+        // languages of its own; INT 8 (-1), and proficiency +2
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await SignInAsync();
+        var draftId = await CreateHillDwarfClericAsync(
+            "knowledge", ["celestial-phb", "elvish-phb", "giant-phb", "orc-phb"], [["smith_tools"], ["arcana", "nature"]]);
+        await PutStepAsync(draftId, "spells", new ChooseSpellsApiRequest(
+            ["guidance", "sacred_flame", "thaumaturgy", "guiding_bolt", "healing_word", "shield_of_faith", "sanctuary"]));
+
+        // Act
+        var choices = await _client.GetFromJsonAsync<List<ToolChoiceApiResponse>>($"/api/character-drafts/{draftId}/tool-choices", cancellationToken);
+        var refused = await _client.PutAsJsonAsync(
+            $"/api/character-drafts/{draftId}/tools", new ChooseToolsApiRequest([["smith_tools"], ["arcana", "history"]]), cancellationToken);
+        var (preview, sheet) = await PreviewAndFinalizeStatsAsync(draftId);
+
+        // Assert - Religion comes with the background, and History is a class pick
+        choices!.Select(c => (c.OfferedBy, c.Count, c.AreSkills)).Should().Equal(("Dwarf", 1, false), ("Knowledge Domain", 2, true));
+        choices![1].Options.Select(o => o.Id).Should().Equal("arcana", "history", "nature");
+        await refused.ShouldFailWithAsync(HttpStatusCode.BadRequest, "CharacterDraft.ProficiencyAlreadyGiven");
+
+        foreach (var stats in new[] { preview, sheet })
+        {
+            stats.Skills.Where(s => s.HasExpertise).Select(s => (s.SkillId, s.Modifier)).Should().BeEquivalentTo([("arcana", 3), ("nature", 3)]);
+            stats.Skills.Single(s => s.SkillId == "history").Modifier.Should().Be(1);
+        }
+    }
+
+    private Task<Guid> CreateHillDwarfLifeClericAsync() =>
+        CreateHillDwarfClericAsync("life", ["celestial-phb", "elvish-phb"], [["smith_tools"]]);
+
+    // A level 1 hill dwarf cleric Acolyte, every step done but the spells, WIS 15
+    private async Task<Guid> CreateHillDwarfClericAsync(string subclassId, List<string> languageIds, List<List<string>> toolPicks)
     {
         var draftId = await CreateDraftAsync();
         await PutStepAsync(draftId, "name-and-level", new SetNameAndLevelApiRequest { Name = "Hilde", Level = 1, Edition = RulesEdition.Edition2014 });
         await PutStepAsync(draftId, "race", new SetRaceApiRequest { RaceId = "dwarf", SubraceId = "hill_dwarf" });
-        await PutStepAsync(draftId, "class", new SetClassApiRequest { ClassId = "cleric", SubclassId = "life" });
+        await PutStepAsync(draftId, "class", new SetClassApiRequest { ClassId = "cleric", SubclassId = subclassId });
         await PutStepAsync(draftId, "background", new SetBackgroundApiRequest { BackgroundId = "acolyte" });
-        await PutStepAsync(draftId, "languages", new ChooseLanguagesApiRequest(["celestial-phb", "elvish-phb"]));
-        await PutStepAsync(draftId, "tools", new ChooseToolsApiRequest([["smith_tools"]]));
+        await PutStepAsync(draftId, "languages", new ChooseLanguagesApiRequest(languageIds));
+        await PutStepAsync(draftId, "tools", new ChooseToolsApiRequest(toolPicks));
         await PutStepAsync(draftId, "ability-scores", new SetAbilityScoresApiRequest
         {
             Scores = new Dictionary<string, int> { ["STR"] = 13, ["DEX"] = 10, ["CON"] = 14, ["INT"] = 8, ["WIS"] = 15, ["CHA"] = 12 },

@@ -22,6 +22,7 @@ public static class CharacterMappings
         BonusFeatCategory: owed.BonusFeatCategory,
         BackgroundFeatId: owed.BackgroundFeatId,
         Languages: owed.Languages,
+        RareLanguages: owed.RareLanguages,
         KnownLanguageIds: owed.KnownLanguageIds,
         SubclassProficiencyIds: owed.SubclassProficiencyIds,
         HitDieSize: owed.HitDieSize,

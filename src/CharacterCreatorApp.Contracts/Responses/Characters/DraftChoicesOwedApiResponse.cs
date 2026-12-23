@@ -16,6 +16,7 @@ public record DraftChoicesOwedApiResponse(
     string? BonusFeatCategory,
     string? BackgroundFeatId,
     int Languages,
+    int RareLanguages,
     List<string> KnownLanguageIds,
     List<string> SubclassProficiencyIds,
     int HitDieSize,

@@ -191,8 +191,11 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   mark the languages step (`CharacterDraft.AskForMissingLanguages`, called by
   `CharacterEditStarter`), so a level-up that brings no pick of its own still has the step
   finalize needs.
-- A known limit: a 2024 rogue or ranger may by the book take its class's picks from the rare
-  languages too; the step offers the standard ones for every pick.
+- A 2024 rogue's one pick and ranger's two may be rare languages (the book says "from the language
+  tables"); the others stay standard: `CharacterDraft.RareLanguagePicksAllowed`, checked by
+  `ChooseLanguages` and finalize. The subclass picks stay standard: no 2024 subclass names the
+  rare table in the data (the only one with a pick, Banneret's, points to a book page the
+  seed data does not hold the text of).
 
 ## What a subclass gives
 

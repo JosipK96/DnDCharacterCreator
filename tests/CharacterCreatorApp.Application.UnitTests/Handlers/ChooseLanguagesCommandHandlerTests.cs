@@ -62,6 +62,16 @@ public class ChooseLanguagesCommandHandlerTests : IDisposable
                 Language("giant-xphb", "Giant", "standard"),
             ]);
 
+        // The rare ones, which only a class's own picks may take
+        _languageRepositoryMock
+            .Setup(r => r.GetRareAsync(RulesEdition.Edition2024, _cts.Token))
+            .ReturnsAsync(
+            [
+                Language("celestial-xphb", "Celestial", "exotic"),
+                Language("sylvan-xphb", "Sylvan", "exotic"),
+                Language("thieves-cant-xphb", "Thieves' Cant", "exotic"),
+            ]);
+
         _sut = new ChooseLanguagesCommandHandler(
             _draftRepositoryMock.Object,
             _raceRepositoryMock.Object,
@@ -223,6 +233,49 @@ public class ChooseLanguagesCommandHandlerTests : IDisposable
         if (!accepted)
         {
             result.Errors.Should().ContainSingle().Which.Code.Should().Be("CharacterDraft.InvalidLanguageCount");
+        }
+    }
+
+    [Theory]
+    [InlineData(new[] { "draconic-xphb", "giant-xphb", "celestial-xphb" }, true)]
+    [InlineData(new[] { "draconic-xphb", "sylvan-xphb", "celestial-xphb" }, false)]
+    public async Task Handle_ForA2024Rogue_AllowsOneRareLanguage(string[] languageIds, bool accepted)
+    {
+        // Arrange - the background's two and the rogue's one: only the rogue's may be rare
+        var draft = ArrangeDwarfAcolyte2024(level: 1, new ClassLanguageGrant { Level = 1, Languages = ["Thieves' Cant"], ChoiceCount = 1 });
+
+        // Act
+        var result = await _sut.Handle(new ChooseLanguagesCommand(_draftId, [.. languageIds]), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().Be(accepted);
+        draft.SelectedLanguageIds.Should().Equal(accepted ? languageIds : []);
+
+        if (!accepted)
+        {
+            result.Errors.Should().ContainSingle().Which.Code.Should().Be("CharacterDraft.TooManyRareLanguages");
+            result.Errors[0].Description.Should().Contain("Sylvan").And.Contain("Celestial").And.NotContain("Draconic");
+        }
+    }
+
+    [Theory]
+    [InlineData(new[] { "draconic-xphb", "giant-xphb", "celestial-xphb", "sylvan-xphb" }, true)]
+    [InlineData(new[] { "draconic-xphb", "celestial-xphb", "sylvan-xphb", "thieves-cant-xphb" }, false)]
+    public async Task Handle_ForA2024Ranger_AllowsTwoRareLanguages(string[] languageIds, bool accepted)
+    {
+        // Arrange - the background's two, and Deft Explorer's two at level 2
+        var draft = ArrangeDwarfAcolyte2024(level: 2, new ClassLanguageGrant { Level = 2, ChoiceCount = 2 });
+
+        // Act
+        var result = await _sut.Handle(new ChooseLanguagesCommand(_draftId, [.. languageIds]), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().Be(accepted);
+        draft.SelectedLanguageIds.Should().Equal(accepted ? languageIds : []);
+
+        if (!accepted)
+        {
+            result.Errors.Should().ContainSingle().Which.Code.Should().Be("CharacterDraft.TooManyRareLanguages");
         }
     }
 

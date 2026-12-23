@@ -671,6 +671,7 @@ public class CharacterDraftsControllerTests : IAsyncLifetime
             BonusFeatCategory: null,
             BackgroundFeatId: null,
             Languages: 2,
+            RareLanguages: 0,
             KnownLanguageIds: ["common-phb", "dwarvish-phb"],
             SubclassProficiencyIds: ["heavy-armor"],
             HitDieSize: 8,

@@ -27,6 +27,10 @@
         <ChoiceSection Title="Languages" Chosen="@selectedLanguageIds.Count" Total="@totalChoices">
             <Description>
                 Choose @totalChoices additional language(s) from the list below.
+                @if (rareAllowed > 0)
+                {
+                    <span class="block" data-testid="rare-languages-note">Up to @rareAllowed of them may be rare languages.</span>
+                }
                 @if (alreadyKnownNames.Count > 0)
                 {
                     <span class="block">Already known from your race, background, class and subclass: <strong>@string.Join(", ", alreadyKnownNames)</strong></span>
@@ -37,9 +41,9 @@
                 {
                     var isSelected = selectedLanguageIds.Contains(language.Id);
                     <ChoiceRow Name="@language.Name" Picked="@isSelected"
-                               Disabled="@(!isSelected && selectedLanguageIds.Count >= totalChoices)"
+                               Disabled="@(!isSelected && (selectedLanguageIds.Count >= totalChoices || (rareIds.Contains(language.Id) && RarePicked >= rareAllowed)))"
                                OnClick="() => ToggleLanguage(language.Id)">
-                        @language.Type
+                        @(rareIds.Contains(language.Id) ? "rare" : language.Type)
                     </ChoiceRow>
                 }
             </ChildContent>
@@ -56,7 +60,11 @@
     private List<LanguageApiResponse> availableLanguages = [];
     private List<string> alreadyKnownNames = [];
     private HashSet<string> selectedLanguageIds = [];
+    private HashSet<string> rareIds = [];
     private int totalChoices;
+    private int rareAllowed;
+
+    private int RarePicked => selectedLanguageIds.Count(rareIds.Contains);
 
     protected override Task OnInitializedAsync() => LoadAsync(LoadLanguagesAsync, "Failed to load languages");
 
@@ -75,8 +83,18 @@
         totalChoices = owed.Languages;
         var knownIds = owed.KnownLanguageIds.ToHashSet();
 
-        // A 2024 character picks from the 2024 book's standard languages
+        // A 2024 character picks from the 2024 book's standard languages, and the rare ones for as
+        // many picks as its class gives of its own (the API counts those too)
+        rareAllowed = owed.RareLanguages;
         var allLanguages = await LookupService.GetLanguagesAsync(draft.Edition);
+
+        if (rareAllowed > 0)
+        {
+            var withRare = await LookupService.GetLanguagesAsync(draft.Edition, includeRare: true);
+            var standardIds = allLanguages.Select(l => l.Id).ToHashSet();
+            rareIds = withRare.Where(l => !standardIds.Contains(l.Id)).Select(l => l.Id).ToHashSet();
+            allLanguages = withRare;
+        }
 
         // A language the race, background, class or subclass already gives can't be picked again; the server
         // refuses it, since the pick would be spent on nothing
@@ -100,7 +118,9 @@
 
     private void ToggleLanguage(string id)
     {
-        if (!selectedLanguageIds.Remove(id) && selectedLanguageIds.Count < totalChoices)
+        if (!selectedLanguageIds.Remove(id)
+            && selectedLanguageIds.Count < totalChoices
+            && (!rareIds.Contains(id) || RarePicked < rareAllowed))
         {
             selectedLanguageIds.Add(id);
         }

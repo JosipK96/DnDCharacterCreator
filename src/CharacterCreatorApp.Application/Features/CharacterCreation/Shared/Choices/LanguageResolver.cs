@@ -2,6 +2,7 @@ using CharacterCreatorApp.Application.ReadModels.Languages;
 using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Characters;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Languages;
 using CharacterCreatorApp.Domain.DomainModels.Races;
 
 namespace CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Choices;
@@ -31,6 +32,30 @@ public static class LanguageResolver
         var given = ResolveIds(draft.LanguagesGiven(race, background, @class), languages).ToHashSet();
 
         return languages.Where(l => given.Contains(l.Id) && picks.Contains(l.Id)).Select(l => l.Name).ToList();
+    }
+
+    /// <summary>
+    /// The names of the rare languages picked when there are more than the class's own picks
+    /// allow (CharacterDraft.RareLanguagePicksAllowed); empty when the count fits and for 2014,
+    /// which has no rare ones. The languages step and finalize both refuse them.
+    /// </summary>
+    public static List<string> FindTooManyRare(
+        CharacterDraft draft,
+        IReadOnlyCollection<string> picks,
+        Class @class,
+        IReadOnlyCollection<LanguageReadModel> languages)
+    {
+        if (!Language.RareTypes(draft.Edition).Any())
+        {
+            return [];
+        }
+
+        var rare = languages
+            .Where(l => Language.RareTypes(draft.Edition).Contains(l.Type) && picks.Contains(l.Id))
+            .Select(l => l.Name)
+            .ToList();
+
+        return rare.Count > draft.RareLanguagePicksAllowed(@class) ? rare : [];
     }
 
     public static List<string> ResolveIds(IEnumerable<string> namesOrIds, IReadOnlyCollection<LanguageReadModel> languages)

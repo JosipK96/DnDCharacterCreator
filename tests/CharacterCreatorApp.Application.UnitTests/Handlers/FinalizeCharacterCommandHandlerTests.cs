@@ -88,7 +88,9 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
         new() { Id = "draconic-xphb", Name = "Draconic", Type = "standard" },
         new() { Id = "dwarvish-xphb", Name = "Dwarvish", Type = "standard" },
         new() { Id = "giant-xphb", Name = "Giant", Type = "standard" },
-        new() { Id = "thieves-cant-xphb", Name = "Thieves' Cant", Type = "exotic" }
+        new() { Id = "thieves-cant-xphb", Name = "Thieves' Cant", Type = "exotic" },
+        new() { Id = "celestial-xphb", Name = "Celestial", Type = "exotic" },
+        new() { Id = "sylvan-xphb", Name = "Sylvan", Type = "exotic" }
     ];
 
     [Fact]
@@ -464,6 +466,55 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
         // Assert
         created.LanguageIds.Should().BeEquivalentTo(
             ["common-xphb", "thieves-cant-xphb", "draconic-xphb", "giant-xphb", "dwarvish-xphb"]);
+    }
+
+    [Fact]
+    public async Task Handle_ForA2024RogueWithARarePick_KnowsIt()
+    {
+        // Arrange - the rogue's own pick may be rare
+        var draft = Create2024SoldierDraft(new Dictionary<string, int> { ["STR"] = 2, ["CON"] = 1 });
+        draft.SetClass("rogue-2024");
+        draft.SetLanguages(["draconic-xphb", "giant-xphb", "celestial-xphb"]);
+
+        // Act
+        var created = await ArrangeAndFinalize(_draftId, _userId, draft, Dwarf2024(), Soldier2024(), Rogue2024());
+
+        // Assert
+        created.LanguageIds.Should().Contain("celestial-xphb");
+    }
+
+    [Fact]
+    public async Task Handle_ForA2024RogueWithTwoRarePicks_ReturnsTooManyRareLanguages()
+    {
+        // Arrange - one rare pick too many: the background's picks stay standard
+        var draft = Create2024SoldierDraft(new Dictionary<string, int> { ["STR"] = 2, ["CON"] = 1 });
+        draft.SetClass("rogue-2024");
+        draft.SetLanguages(["draconic-xphb", "sylvan-xphb", "celestial-xphb"]);
+        ArrangeRepositories(_draftId, _userId, draft, Dwarf2024(), Soldier2024(), Rogue2024());
+
+        // Act
+        var result = await _sut.Handle(new FinalizeCharacterCommand(_draftId), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Errors[0].Code.Should().Be("CharacterDraft.TooManyRareLanguages");
+        _characterRepositoryMock.Verify(r => r.Create(It.IsAny<Character>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Handle_ForA2024CharacterOfAnotherClassWithARarePick_ReturnsTooManyRareLanguages()
+    {
+        // Arrange - a fighter's class gives no pick of its own
+        var draft = Create2024SoldierDraft(new Dictionary<string, int> { ["STR"] = 2, ["CON"] = 1 });
+        draft.SetLanguages(["draconic-xphb", "celestial-xphb"]);
+        ArrangeRepositories(_draftId, _userId, draft, Dwarf2024(), Soldier2024(), Fighter2024());
+
+        // Act
+        var result = await _sut.Handle(new FinalizeCharacterCommand(_draftId), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Errors[0].Code.Should().Be("CharacterDraft.TooManyRareLanguages");
     }
 
     [Fact]

@@ -40,6 +40,19 @@ public class LanguageRepository(ApplicationDbContext dbContext) : ILanguageRepos
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<List<LanguageReadModel>> GetRareAsync(string edition, CancellationToken cancellationToken)
+    {
+        var source = Language.SourceFor(edition);
+        var types = Language.RareTypes(edition).ToArray();
+
+        return await _dbContext.Languages
+            .AsNoTracking()
+            .Where(l => l.Source == source && types.Contains(l.Type))
+            .OrderBy(l => l.Name)
+            .Select(ToReadModel)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<List<LanguageReadModel>> GetByIdsAsync(IEnumerable<string> ids, CancellationToken cancellationToken)
     {
         var idList = ids.ToList();

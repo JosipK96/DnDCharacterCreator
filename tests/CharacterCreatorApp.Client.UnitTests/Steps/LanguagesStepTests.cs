@@ -43,6 +43,57 @@ public class LanguagesStepTests : WizardStepTestBase
     }
 
     [Fact]
+    public void Render_ForA2024Ranger_OffersTheRareLanguagesAndSaysHowManyMayBeTaken()
+    {
+        // Arrange - the background's two and Deft Explorer's two; two of the four may be rare
+        Arrange2024(languages: 4, rareLanguages: 2);
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        cut.Find("[data-testid=rare-languages-note]").TextContent.Should().Contain("Up to 2 of them may be rare");
+        RowNames(cut).Should().Equal("Abyssal", "Celestial", "Sylvan", "Draconic", "Giant");
+        Row(cut, "Abyssal").TextContent.Should().Contain("rare");
+        Row(cut, "Giant").TextContent.Should().NotContain("rare");
+    }
+
+    [Fact]
+    public void Click_ARareLanguageBeyondTheAllowedOnes_IsDisabledUntilOneIsTakenBack()
+    {
+        // Arrange - a 2024 rogue's one rare pick, of three
+        Arrange2024(languages: 3, rareLanguages: 1);
+        var cut = RenderStep();
+
+        // Act
+        Row(cut, "Abyssal").Click();
+
+        // Assert - the other rare ones are out of reach, the standard ones are not
+        Row(cut, "Celestial").HasAttribute("disabled").Should().BeTrue();
+        Row(cut, "Giant").HasAttribute("disabled").Should().BeFalse();
+
+        Row(cut, "Abyssal").Click();
+        Row(cut, "Celestial").HasAttribute("disabled").Should().BeFalse();
+    }
+
+    [Fact]
+    public void Render_ForA2024CharacterWhoseClassGivesNoPick_OffersOnlyTheStandardLanguages()
+    {
+        // Arrange - the rare list is never asked for, and no note mentions it
+        Api.Get(DraftPath(), new CharacterDraftDetailsApiResponse { Id = DraftId, Edition = "2024", ClassId = "fighter-2024", Level = 1 });
+        Api.Get(DraftPath("choices-owed"), Owed(languages: 2, knownLanguageIds: ["common-xphb"]));
+        Api.Get("/api/languages/get-list?edition=2024", Languages2024.Where(l => l.Type == "standard").ToList());
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        cut.FindAll("[data-testid=rare-languages-note]").Should().BeEmpty();
+        RowNames(cut).Should().Equal("Draconic", "Giant");
+        Api.Requests.Should().NotContain(r => r.Contains("includeRare"));
+    }
+
+    [Fact]
     public void Render_WithNoLanguageToChoose_SaysSoAndLetsThePlayerOn()
     {
         // Arrange - an elf with no subrace and no background
@@ -254,6 +305,24 @@ public class LanguagesStepTests : WizardStepTestBase
 
         // Assert
         cut.Find("[role=alert]").TextContent.Should().Contain("Draft not found.");
+    }
+
+    private static readonly List<LanguageApiResponse> Languages2024 =
+    [
+        new("common-xphb", "Common", "standard"),
+        new("draconic-xphb", "Draconic", "standard"),
+        new("giant-xphb", "Giant", "standard"),
+        new("abyssal-xphb", "Abyssal", "exotic"),
+        new("celestial-xphb", "Celestial", "exotic"),
+        new("sylvan-xphb", "Sylvan", "exotic"),
+    ];
+
+    private void Arrange2024(int languages, int rareLanguages)
+    {
+        Api.Get(DraftPath(), new CharacterDraftDetailsApiResponse { Id = DraftId, Edition = "2024", ClassId = "ranger-2024", Level = 2 });
+        Api.Get(DraftPath("choices-owed"), Owed(languages: languages, rareLanguages: rareLanguages, knownLanguageIds: ["common-xphb"]));
+        Api.Get("/api/languages/get-list?edition=2024", Languages2024.Where(l => l.Type == "standard").ToList());
+        Api.Get("/api/languages/get-list?edition=2024&includeRare=true", Languages2024);
     }
 
     private static List<string> RowNames(IRenderedComponent<LanguagesStep> cut) =>

@@ -28,6 +28,9 @@ public sealed class DraftChoicesOwedReadModel
     /// <summary>The languages the player picks for the race, subrace, background, class and subclass together: CharacterDraft.LanguageChoicesOwed.</summary>
     public int Languages { get; init; }
 
+    /// <summary>How many of those picks may be rare languages: CharacterDraft.RareLanguagePicksAllowed.</summary>
+    public int RareLanguages { get; init; }
+
     /// <summary>The choosable languages the race, background, class and subclass give already, by id, as ChooseLanguages matches them.</summary>
     public List<string> KnownLanguageIds { get; init; } = [];
 

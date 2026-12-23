@@ -126,6 +126,26 @@ public class GetDraftChoicesOwedQueryHandlerTests : IDisposable
     }
 
     [Theory]
+    [InlineData(RulesEdition.Edition2024, 2, 2)]
+    [InlineData(RulesEdition.Edition2024, 1, 0)]
+    [InlineData(RulesEdition.Edition2014, 6, 0)]
+    public async Task Handle_ForARanger_SaysHowManyPicksMayBeRare(string edition, int level, int rare)
+    {
+        // Arrange - only a 2024 ranger's own two picks, from level 2, may be rare languages
+        ArrangeDraft(level: level, classId: "ranger", backgroundId: "soldier", edition: edition);
+        ArrangeClass("ranger", "1d10", languageLevels: edition == RulesEdition.Edition2024 ? [2, 2] : [1, 6, 14]);
+        ArrangeBackground(new Background { Id = "soldier", Name = "Soldier", Edition = edition, Languages = ["Common"] });
+        _languageRepositoryMock.Setup(r => r.GetChoosableAsync(edition, _cts.Token)).ReturnsAsync(Choosable);
+        _languageRepositoryMock.Setup(r => r.GetRareAsync(edition, _cts.Token)).ReturnsAsync([]);
+
+        // Act
+        var result = await _sut.Handle(new GetDraftChoicesOwedQuery(_draftId), _cts.Token);
+
+        // Assert
+        result.Value.RareLanguages.Should().Be(rare);
+    }
+
+    [Theory]
     [InlineData("1d6", 6, 4)]
     [InlineData("1d12", 12, 7)]
     public async Task Handle_ForAClass_ReturnsItsHitDieAndItsFixedValue(string hitDie, int size, int fixedValue)
@@ -237,10 +257,11 @@ public class GetDraftChoicesOwedQueryHandlerTests : IDisposable
         string? subraceId = null,
         string? classId = null,
         string? backgroundId = null,
-        string? backgroundFeatId = null)
+        string? backgroundFeatId = null,
+        string edition = RulesEdition.Edition2014)
     {
         var draft = CharacterDraft.CreateEmpty(_userId, new FakeTimeProvider(new DateTimeOffset(2025, 1, 5, 14, 30, 0, TimeSpan.Zero)));
-        draft.ChooseEdition(RulesEdition.Edition2014);
+        draft.ChooseEdition(edition);
         draft.SetNameAndLevel("Elminster", level);
 
         if (raceId != null)

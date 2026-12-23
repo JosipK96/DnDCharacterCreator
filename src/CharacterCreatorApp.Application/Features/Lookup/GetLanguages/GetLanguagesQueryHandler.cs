@@ -14,6 +14,14 @@ public class GetLanguagesQueryHandler(ILanguageRepository languageRepository)
     // The list the language step offers, so it has to be the same set ChooseLanguages accepts
     public async Task<Response<List<LanguageReadModel>>> Handle(GetLanguagesQuery query, CancellationToken cancellationToken)
     {
-        return await _languageRepository.GetChoosableAsync(query.Edition ?? RulesEdition.Edition2014, cancellationToken);
+        var edition = query.Edition ?? RulesEdition.Edition2014;
+        var languages = await _languageRepository.GetChoosableAsync(edition, cancellationToken);
+
+        if (!query.IncludeRare)
+        {
+            return languages;
+        }
+
+        return languages.Concat(await _languageRepository.GetRareAsync(edition, cancellationToken)).OrderBy(l => l.Name).ToList();
     }
 }

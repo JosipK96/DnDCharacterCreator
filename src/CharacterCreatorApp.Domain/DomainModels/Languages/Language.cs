@@ -17,6 +17,7 @@ public class Language
 
     private static readonly string[] Choosable2014 = [StandardType, ExoticType];
     private static readonly string[] Choosable2024 = [StandardType];
+    private static readonly string[] Rare2024 = [ExoticType];
 
     public required string Id { get; set; }
     public required string Name { get; set; }
@@ -34,4 +35,11 @@ public class Language
     /// </summary>
     public static IReadOnlyList<string> ChoosableTypes(string edition) =>
         edition == RulesEdition.Edition2024 ? Choosable2024 : Choosable2014;
+
+    /// <summary>
+    /// The types a player may pick from only where a class feature allows it: the 2024 book's rare
+    /// languages, for a rogue's or ranger's own picks. None in 2014, whose choosable types hold them all.
+    /// </summary>
+    public static IReadOnlyList<string> RareTypes(string edition) =>
+        edition == RulesEdition.Edition2024 ? Rare2024 : [];
 }

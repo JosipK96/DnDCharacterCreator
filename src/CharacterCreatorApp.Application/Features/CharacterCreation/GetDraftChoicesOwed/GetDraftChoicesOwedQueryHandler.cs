@@ -52,6 +52,13 @@ public class GetDraftChoicesOwedQueryHandler(
         {
             // A 2024 character picks from the 2024 book's standard languages
             var choosable = await _languageRepository.GetChoosableAsync(draft.Edition, cancellationToken);
+
+            // A rare language the class gives is known as much as a standard one
+            if (draft.RareLanguagePicksAllowed(@class) > 0)
+            {
+                choosable = [.. choosable, .. await _languageRepository.GetRareAsync(draft.Edition, cancellationToken)];
+            }
+
             knownLanguageIds = LanguageResolver.ResolveIds(draft.LanguagesGiven(race, background, @class), choosable);
         }
 
@@ -64,6 +71,7 @@ public class GetDraftChoicesOwedQueryHandler(
             BonusFeatCategory = bonusFeats?.Category,
             BackgroundFeatId = background?.FeatIdWith(draft.BackgroundFeatId),
             Languages = draft.LanguageChoicesOwed(race, background, @class),
+            RareLanguages = draft.RareLanguagePicksAllowed(@class),
             KnownLanguageIds = knownLanguageIds,
             SubclassProficiencyIds = ToolPicks.GivenBySubclass(draft, @class),
             HitDieSize = @class?.HitDieSize ?? 0,

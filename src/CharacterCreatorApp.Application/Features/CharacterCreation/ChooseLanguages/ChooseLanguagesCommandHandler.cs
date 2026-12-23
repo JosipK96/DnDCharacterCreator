@@ -65,10 +65,15 @@ public class ChooseLanguagesCommandHandler(
             return CharacterDraftErrors.DuplicateLanguages();
         }
 
-        // A 2024 character picks from the 2024 book's standard languages.
-        // shortcut: a 2024 rogue's or ranger's own picks may also be one of its rare languages, but
-        // the step has one list for every pick; split the list by who gives the pick to offer them
+        // A 2024 character picks from the 2024 book's standard languages, and as many rare ones as
+        // its class gives picks of its own
         var choosable = await _languageRepository.GetChoosableAsync(draft.Edition, cancellationToken);
+
+        if (draft.RareLanguagePicksAllowed(@class) > 0)
+        {
+            choosable = [.. choosable, .. await _languageRepository.GetRareAsync(draft.Edition, cancellationToken)];
+        }
+
         var choosableIds = choosable.Select(l => l.Id).ToHashSet();
 
         var invalid = command.LanguageIds.Where(id => !choosableIds.Contains(id)).ToList();
@@ -76,6 +81,13 @@ public class ChooseLanguagesCommandHandler(
         if (invalid.Count != 0)
         {
             return CharacterDraftErrors.InvalidLanguageIds(invalid);
+        }
+
+        var tooManyRare = LanguageResolver.FindTooManyRare(draft, command.LanguageIds, @class, choosable);
+
+        if (tooManyRare.Count != 0)
+        {
+            return CharacterDraftErrors.TooManyRareLanguages(tooManyRare, draft.RareLanguagePicksAllowed(@class));
         }
 
         // A pick the character already has would leave it a language short

@@ -216,6 +216,22 @@ public class CharacterDraftEditTests
         draft.LanguageChoicesOwed(race, Acolyte(), ClericGiving([[2, 2]])).Should().Be(6);
     }
 
+    [Theory]
+    [InlineData(RulesEdition.Edition2024, 1, 0)]
+    [InlineData(RulesEdition.Edition2024, 2, 2)]
+    [InlineData(RulesEdition.Edition2014, 2, 0)]
+    public void RareLanguagePicksAllowed_IsTheClassesOwnPicksIn2024Only(string edition, int level, int allowed)
+    {
+        // Arrange - a class's two picks from level 2; a race's and background's never count
+        var draft = CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
+        draft.ChooseEdition(edition);
+        draft.SetNameAndLevel("Aldo", level);
+
+        // Act & Assert
+        draft.RareLanguagePicksAllowed(ClericGiving([[2, 2]])).Should().Be(allowed);
+        draft.RareLanguagePicksAllowed(null).Should().Be(0);
+    }
+
     [Fact]
     public void StartEdit_FromAnUnfinishedDraft_Throws()
     {

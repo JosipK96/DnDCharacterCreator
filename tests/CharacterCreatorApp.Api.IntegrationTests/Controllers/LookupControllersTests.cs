@@ -105,6 +105,21 @@ public class LookupControllersTests(CustomWebApplicationFactory factory)
     }
 
     [Fact]
+    public async Task GetLanguages_For2024WithIncludeRare_AddsTheRareOnesToTheStandardOnes()
+    {
+        // Act
+        var standard = await _client.GetFromJsonAsync<List<LanguageApiResponse>>(
+            "/api/languages/get-list?edition=2024", TestContext.Current.CancellationToken);
+        var withRare = await _client.GetFromJsonAsync<List<LanguageApiResponse>>(
+            "/api/languages/get-list?edition=2024&includeRare=true", TestContext.Current.CancellationToken);
+
+        // Assert
+        standard.Should().OnlyContain(l => l.Type == "standard");
+        withRare.Should().Contain(l => l.Id == "celestial-xphb").And.Contain(standard!);
+        withRare!.Count.Should().BeGreaterThan(standard!.Count);
+    }
+
+    [Fact]
     public async Task GetBooks_For2024_ListsItsBooksWithThePlayersHandbookFirst()
     {
         // Act

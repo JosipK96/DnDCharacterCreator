@@ -66,6 +66,31 @@ public sealed class SubclassProficiencyParserTests : IDisposable
     }
 
     [Fact]
+    public async Task Parse_ALanguageInPlaceOfTheSkillPicked_IsThatGrantsAlternative()
+    {
+        // Act
+        var (grants, unread) = await ParseAsync(
+            "You gain proficiency in one of the following skills of your choice: Arcana or Insight. Alternatively, you learn one language of your choice.");
+
+        // Assert
+        var grant = grants.Should().ContainSingle().Subject;
+        grant.Choice.Should().BeEquivalentTo(new { Count = 1, Options = new[] { "arcana", "insight" } });
+        grant.LanguagesInstead.Should().Be(1);
+        unread.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Parse_ALanguageInPlaceOfNoPick_IsUnread()
+    {
+        // Act
+        var (grants, unread) = await ParseAsync("You gain proficiency with light armor. Alternatively, you learn one language of your choice.");
+
+        // Assert
+        grants.Should().ContainSingle().Which.LanguagesInstead.Should().Be(0);
+        unread.Should().ContainSingle().Which.Should().EndWith("Alternatively, you learn one language of your choice.");
+    }
+
+    [Fact]
     public async Task Parse_ToolsAndAPickInOneSentence_AreOneGrant()
     {
         // Act

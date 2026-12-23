@@ -718,6 +718,95 @@ public class CharacterDraftEditTests
         draft.SelectedSpellIds.Should().Equal("fire_bolt");
     }
 
+    [Fact]
+    public void StartEdit_FromACavalierWhoTookTheLanguage_KeepsThatAnswer()
+    {
+        // Arrange
+        var build = CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
+        build.SetClass("fighter", "cavalier", takesLanguageInsteadOfSkill: true);
+        build.SetBaseAbilityScores(StandardArray(), AbilityScoreMethod.StandardArray);
+        build.MarkAsCompleted(CharacterId);
+
+        // Act
+        var edit = CharacterDraft.StartEdit(build, FakeTimeProvider);
+
+        // Assert
+        edit.TakesLanguageInsteadOfSkill.Should().BeTrue();
+        edit.ChoicesNeeded.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(true, true, new[] { DraftChoice.Languages, DraftChoice.Proficiencies })]
+    [InlineData(true, false, new string[0])]
+    [InlineData(false, true, new string[0])]
+    public void SetSubclass_ChangingBetweenTheSkillAndTheLanguage_MarksBothStepsOfAnEdit(bool isEdit, bool takesLanguage, string[] expected)
+    {
+        // Arrange - a Cavalier saved with its skill
+        var build = CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
+        build.SetClass("fighter", "cavalier");
+        build.SetBaseAbilityScores(StandardArray(), AbilityScoreMethod.StandardArray);
+        build.MarkAsCompleted(CharacterId);
+        var draft = isEdit ? CharacterDraft.StartEdit(build, FakeTimeProvider) : CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
+
+        // Act
+        draft.SetClass("fighter", "cavalier", takesLanguage);
+
+        // Assert
+        draft.TakesLanguageInsteadOfSkill.Should().Be(takesLanguage);
+        draft.ChoicesNeeded.Should().BeEquivalentTo(expected);
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public void LanguageChoicesOwed_ACavalierTakingTheLanguage_OwesIt(bool takesLanguage, int owed)
+    {
+        // Arrange
+        var fighter = new Class
+        {
+            Id = "fighter",
+            Name = "Fighter",
+            Edition = RulesEdition.Edition2014,
+            HitDie = "1d10",
+            SubclassLevel = 3,
+            Subclasses =
+            [
+                new Subclass
+                {
+                    Id = "cavalier",
+                    Name = "Cavalier",
+                    ClassId = "fighter",
+                    ProficiencyGrants = [new SubclassProficiencyGrant { Level = 3, Choice = new() { Count = 1, Options = ["history"] }, LanguagesInstead = 1 }],
+                },
+            ],
+        };
+        var draft = CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
+        draft.SetNameAndLevel("Tamsin", 3);
+        draft.SetClass("fighter", "cavalier", takesLanguage);
+
+        // Act
+        var result = draft.LanguageChoicesOwed(null, null, fighter);
+
+        // Assert
+        result.Should().Be(owed);
+    }
+
+    [Fact]
+    public void ChooseEdition_AnotherEdition_DropsTheLanguageInPlaceOfTheSkill()
+    {
+        // Arrange
+        var draft = CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
+        draft.ChooseEdition(RulesEdition.Edition2014);
+        draft.SetClass("fighter", "cavalier", takesLanguageInsteadOfSkill: true);
+
+        // Act
+        draft.ChooseEdition(RulesEdition.Edition2024);
+
+        // Assert
+        draft.SubclassId.Should().BeNull();
+        draft.TakesLanguageInsteadOfSkill.Should().BeFalse();
+    }
+
     // The 2014 cleric's rules data as far as a level-up reads it: its subclass comes at level 1,
     // and no level has an improvement unless a test gives it one
     private static Class Cleric() => new()

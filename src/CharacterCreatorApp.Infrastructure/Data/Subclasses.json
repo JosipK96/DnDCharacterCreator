@@ -36,7 +36,8 @@
           "weaver_tools",
           "woodcarver_tools"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -60,7 +61,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 3,
@@ -87,7 +89,8 @@
           "weaver_tools",
           "woodcarver_tools"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -129,7 +132,8 @@
           "weaver_tools",
           "woodcarver_tools"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -171,7 +175,8 @@
           "weaver_tools",
           "woodcarver_tools"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 3,
@@ -180,7 +185,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -401,7 +407,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -440,7 +447,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -466,7 +474,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -518,7 +527,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -542,7 +552,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -567,7 +578,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -611,7 +623,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": true
+        "GivesExpertise": true,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": [
@@ -648,7 +661,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": true
+        "GivesExpertise": true,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": [
@@ -679,7 +693,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -722,7 +737,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 1,
@@ -731,7 +747,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -755,7 +772,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 1,
@@ -768,7 +786,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -797,7 +816,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -821,7 +841,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -851,7 +872,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 1,
@@ -860,7 +882,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -885,7 +908,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -924,7 +948,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -949,7 +974,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -974,7 +1000,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -1109,7 +1136,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -1152,7 +1180,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -1183,7 +1212,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 1
       }
     ],
     "LanguageGrants": []
@@ -1481,7 +1511,8 @@
           "intimidation",
           "performance"
         ],
-        "GivesExpertise": true
+        "GivesExpertise": true,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -1505,7 +1536,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": [
@@ -1544,7 +1576,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 1
       }
     ],
     "LanguageGrants": []
@@ -1570,7 +1603,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -1643,7 +1677,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 3,
@@ -1652,7 +1687,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -1694,7 +1730,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -1926,7 +1963,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -2248,7 +2286,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -2295,7 +2334,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": [
@@ -2341,7 +2381,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": true
+        "GivesExpertise": true,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -2642,7 +2683,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -2694,7 +2736,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 2,
@@ -2703,7 +2746,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -2914,7 +2958,8 @@
           "weaver_tools",
           "woodcarver_tools"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -2938,7 +2983,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 3,
@@ -2965,7 +3011,8 @@
           "weaver_tools",
           "woodcarver_tools"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -2989,7 +3036,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 3,
@@ -3016,7 +3064,8 @@
           "weaver_tools",
           "woodcarver_tools"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -3058,7 +3107,8 @@
           "weaver_tools",
           "woodcarver_tools"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 3,
@@ -3067,7 +3117,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -3110,7 +3161,8 @@
           "weaver_tools",
           "woodcarver_tools"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -3152,7 +3204,8 @@
           "weaver_tools",
           "woodcarver_tools"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -3285,7 +3338,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -3309,7 +3363,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -3335,7 +3390,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -3367,7 +3423,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": [
@@ -3408,7 +3465,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -3465,7 +3523,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 3,
@@ -3480,7 +3539,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": true
+        "GivesExpertise": true,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -3627,7 +3687,8 @@
           "persuasion",
           "survival"
         ],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -3657,7 +3718,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": [
@@ -3707,7 +3769,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 3,
@@ -3727,7 +3790,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -4000,7 +4064,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -4352,7 +4417,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -4395,7 +4461,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -4695,7 +4762,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -4962,7 +5030,8 @@
         ],
         "Choice": null,
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       },
       {
         "Level": 3,
@@ -4977,7 +5046,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []
@@ -5034,7 +5104,8 @@
           ]
         },
         "ReplacementOptions": [],
-        "GivesExpertise": false
+        "GivesExpertise": false,
+        "LanguagesInstead": 0
       }
     ],
     "LanguageGrants": []

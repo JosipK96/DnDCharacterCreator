@@ -170,6 +170,7 @@ public class LanguageInsteadOfSkillTests : IDisposable
         var edit = _opened!;
         await StartLevelUpAsync(character);
         var levelUp = _opened!;
+        var levelUpChoices = levelUp.LevelUpChoices.ToList();
         _draftRepositoryMock.Setup(r => r.GetByIdForUpdateAsync(levelUp.Id, _userId, _cts.Token)).ReturnsAsync(levelUp);
         levelUp.SetHitDieResults(new Dictionary<int, int> { [4] = 6 });
         var code = await FinalizeAsync(levelUp);
@@ -178,7 +179,7 @@ public class LanguageInsteadOfSkillTests : IDisposable
         edit.TakesLanguageInsteadOfSkill.Should().BeFalse();
         edit.ToolPicks.Should().BeEquivalentTo(new List<List<string>> { new() { "history" } });
         edit.ChoicesNeeded.Should().BeEmpty();
-        levelUp.LevelUpChoices.Should().Equal(DraftChoice.HitPoints);
+        levelUpChoices.Should().Equal(DraftChoice.HitPoints);
         code.Should().BeNull();
         character.Level.Should().Be(4);
         character.ProficiencyIds.Should().Contain("history");

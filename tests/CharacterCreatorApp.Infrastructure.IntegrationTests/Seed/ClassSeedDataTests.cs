@@ -536,7 +536,7 @@ public class ClassSeedDataTests
         var subclasses = await ReadAsync<SubclassSeedRow>("Subclasses.json");
 
         // Assert - no other subclass, in either edition, gives one. "|" is what is picked instead of
-        // one known already, "*" expertise with it
+        // one known already, "or 1 language" what may be learnt in place of the pick, "*" expertise with it
         subclasses.Where(s => s.ProficiencyGrants.Count > 0)
             .ToDictionary(s => s.Id, s => s.ProficiencyGrants.Select(Describe).Order(StringComparer.Ordinal).ToList())
             .Should().BeEquivalentTo(new Dictionary<string, List<string>>
@@ -563,7 +563,7 @@ public class ClassSeedDataTests
                 ["bladesinger-2024"] = ["3: 1 of acrobatics, athletics, performance, persuasion", "3: one-handed-martial-melee-weapons"],
                 ["bladesinging"] = ["2: light-armor", "2: performance"],
                 ["cartographer-2024"] = ["3: calligrapher_supplies, cartographer_tools | artisan"],
-                ["cavalier"] = ["3: 1 of animal_handling, history, insight, performance, persuasion"],
+                ["cavalier"] = ["3: 1 of animal_handling, history, insight, performance, persuasion or 1 language"],
                 ["death"] = ["1: martial-weapons"],
                 ["drunken-master"] = ["3: brewer_supplies", "3: performance"],
                 ["enchanter-2024"] = ["3: 1 of deception, intimidation, persuasion"],
@@ -589,7 +589,7 @@ public class ClassSeedDataTests
                 ["purple-dragon-knight"] = ["7: persuasion | animal_handling, insight, intimidation, performance *"],
                 ["reanimator-2024"] = ["3: alchemist_supplies | artisan"],
                 ["rune-knight"] = ["3: smith_tools"],
-                ["samurai"] = ["3: 1 of history, insight, performance, persuasion"],
+                ["samurai"] = ["3: 1 of history, insight, performance, persuasion or 1 language"],
                 ["scout"] = ["3: nature, survival *"],
                 ["solidarity"] = ["1: heavy-armor"],
                 ["spirits-2024"] = ["3: playing_card_set"],
@@ -607,8 +607,9 @@ public class ClassSeedDataTests
         {
             var given = grant.ProficiencyIds.Concat(grant.Choice is { } choice ? [$"{choice.Count} of {Options(choice.Options)}"] : []);
             var replaced = grant.ReplacementOptions.Count > 0 ? $" | {Options(grant.ReplacementOptions)}" : string.Empty;
+            var language = grant.LanguagesInstead > 0 ? $" or {grant.LanguagesInstead} language" : string.Empty;
 
-            return $"{grant.Level}: {string.Join(", ", given)}{replaced}{(grant.GivesExpertise ? " *" : string.Empty)}";
+            return $"{grant.Level}: {string.Join(", ", given)}{replaced}{language}{(grant.GivesExpertise ? " *" : string.Empty)}";
         }
 
         // All eighteen skills, or all the artisan's tools, of which the books have seventeen

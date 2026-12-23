@@ -980,6 +980,49 @@ public class ClassTests
 
     private static Dictionary<string, int> Scores(string abilityId, int score) => new() { [abilityId] = score };
 
+    [Theory]
+    [InlineData(2, 0)]
+    [InlineData(3, 1)]
+    [InlineData(10, 1)]
+    public void LanguagesInsteadOfSkillAt_ACavalier_OffersOneFromItsBonusProficiency(int level, int expected)
+    {
+        // Arrange
+        var cavalier = new Subclass
+        {
+            Id = "cavalier",
+            Name = "Cavalier",
+            ClassId = "fighter",
+            ProficiencyGrants = [new SubclassProficiencyGrant { Level = 3, Choice = new() { Count = 1, Options = ["history"] }, LanguagesInstead = 1 }],
+        };
+
+        // Act
+        var result = cavalier.LanguagesInsteadOfSkillAt(level);
+
+        // Assert
+        result.Should().Be(expected);
+        cavalier.LanguageInsteadOfSkillLevel.Should().Be(3);
+    }
+
+    [Fact]
+    public void LanguageInsteadOfSkillLevel_ASubclassWithoutOne_IsNull()
+    {
+        // Arrange - a Lore bard's skills come with no language in their place
+        var lore = new Subclass
+        {
+            Id = "lore",
+            Name = "College of Lore",
+            ClassId = "bard",
+            ProficiencyGrants = [new SubclassProficiencyGrant { Level = 3, Choice = new() { Count = 3, Options = ["history"] } }],
+        };
+
+        // Act
+        var result = lore.LanguageInsteadOfSkillLevel;
+
+        // Assert
+        result.Should().BeNull();
+        lore.LanguagesInsteadOfSkillAt(20).Should().Be(0);
+    }
+
     // A 2014 class with a table row at this level of two cantrips and no spell count, up to level 1
     private static Class PreparedCaster(string id, string ability, int divisor, int level, int spellsKnown = 0)
     {

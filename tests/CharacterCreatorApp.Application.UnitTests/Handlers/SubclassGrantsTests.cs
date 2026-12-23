@@ -34,7 +34,8 @@ namespace CharacterCreatorApp.Application.UnitTests.Handlers;
 /// to its edit and level-up (#178), for a human soldier (Athletics and Intimidation) with the
 /// grants Subclasses.json has: a Lore bard's three skills, a Knowledge cleric's two skills with
 /// expertise and two languages, a Nature cleric's skill, a Tempest cleric's armour, a Scout's
-/// expertise and an Armorer's tool.
+/// expertise and an Armorer's tool. The class's own skills are counted by its level here too: a
+/// barbarian's third, at level 3 (#205).
 /// </summary>
 public class SubclassGrantsTests : IDisposable
 {
@@ -664,6 +665,110 @@ public class SubclassGrantsTests : IDisposable
         _opened!.LevelUpChoices.Should().BeEquivalentTo(DraftChoice.HitPoints, DraftChoice.Subclass, DraftChoice.Proficiencies);
     }
 
+    // Primal Knowledge's skill comes from the class's own list, at level 3 (#205)
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 2)]
+    [InlineData(3, 3)]
+    [InlineData(20, 3)]
+    public async Task GetChoicesOwed_ABarbarian_PicksAThirdSkillFromLevel3(int level, int expected)
+    {
+        // Arrange
+        var draft = ArrangeDraft(Barbarian(), level >= 3 ? "berserker" : null, level);
+
+        // Act
+        var owed = await ChoicesOwedAsync(draft);
+
+        // Assert - the soldier's Athletics and Intimidation are not offered again
+        owed.ClassProficiencies.Should().Be(expected);
+        owed.ClassProficiencyIds.Should().Equal("animal_handling", "nature", "perception", "survival");
+    }
+
+    [Theory]
+    [InlineData(2, "nature,survival", null)]
+    [InlineData(2, "nature,survival,perception", "CharacterDraft.InvalidProficiencyCount")]
+    [InlineData(3, "nature,survival", "CharacterDraft.InvalidProficiencyCount")]
+    [InlineData(3, "nature,survival,perception", null)]
+    public async Task ChooseProficiencies_ABarbarian_TakesTwoSkillsBeforeLevel3AndThreeFromIt(int level, string skills, string? expectedCode)
+    {
+        // Arrange
+        var draft = ArrangeDraft(Barbarian(), level >= 3 ? "berserker" : null, level);
+
+        // Act
+        var code = await ChooseProficienciesAsync(draft, skills.Split(','));
+
+        // Assert
+        code.Should().Be(expectedCode);
+        draft.SelectedClassProficiencyIds.Should().HaveCount(expectedCode is null ? skills.Split(',').Length : 0);
+    }
+
+    [Theory]
+    [InlineData("nature,survival", "Character.ProficiencyChoicesIncomplete")]
+    [InlineData("nature,survival,perception", null)]
+    public async Task Finalize_ALevel3Barbarian_NeedsItsThirdSkill(string skills, string? expectedCode)
+    {
+        // Arrange
+        var draft = ArrangeDraft(Barbarian(), "berserker", level: 3);
+        draft.SetClassProficiencies([.. skills.Split(',')]);
+        draft.SetHitDieResults(new Dictionary<int, int> { [2] = 5, [3] = 5 });
+        _draftRepositoryMock.Setup(r => r.DeleteAsync(It.IsAny<CharacterDraft>(), _cts.Token)).Returns(Task.CompletedTask);
+
+        // Act
+        var code = await FinalizeAsync(draft);
+
+        // Assert
+        code.Should().Be(expectedCode);
+    }
+
+    [Theory]
+    [InlineData(2, new string[0])]
+    [InlineData(3, new[] { DraftChoice.Proficiencies })]
+    [InlineData(7, new[] { DraftChoice.Proficiencies })]
+    public async Task Edit_ASavedBarbarianWithTwoSkills_AsksForTheThirdFromLevel3(int level, string[] expected)
+    {
+        // Arrange - saved before the app asked for Primal Knowledge's skill
+        var character = ArrangeSaved(Barbarian(), level >= 3 ? "berserker" : null, level, draft => draft.SetClassProficiencies(["nature", "survival"]));
+
+        // Act
+        await StartEditAsync(character);
+        var edit = _opened!;
+        await StartLevelUpAsync(character);
+
+        // Assert
+        edit.ChoicesNeeded.Should().BeEquivalentTo(expected);
+        _opened!.LevelUpChoices.Should().Contain(DraftChoice.Proficiencies);
+    }
+
+    [Fact]
+    public async Task LevelUp_ABarbarianFrom2To3_AsksForTheThirdSkillAndKeepsTheTwoPicked()
+    {
+        // Arrange
+        var character = ArrangeSaved(Barbarian(), subclassId: null, 2, draft => draft.SetClassProficiencies(["nature", "survival"]));
+        await StartLevelUpAsync(character);
+        var levelUp = _opened!;
+        _draftRepositoryMock.Setup(r => r.GetByIdForUpdateAsync(levelUp.Id, _userId, _cts.Token)).ReturnsAsync(levelUp);
+        _draftRepositoryMock.Setup(r => r.GetByIdAsync(levelUp.Id, _userId, _cts.Token)).ReturnsAsync(levelUp);
+        _draftRepositoryMock.Setup(r => r.DeleteAsync(It.IsAny<CharacterDraft>(), _cts.Token)).Returns(Task.CompletedTask);
+        var asked = levelUp.LevelUpChoices.ToList();
+        var kept = levelUp.SelectedClassProficiencyIds.ToList();
+        levelUp.SetSubclass("berserker");
+        levelUp.SetHitDieResults(new Dictionary<int, int> { [3] = 5 });
+
+        // Act
+        var owed = await ChoicesOwedAsync(levelUp);
+        var saved = await ChooseProficienciesAsync(levelUp, [.. kept, "perception"]);
+        var finalized = await FinalizeAsync(levelUp);
+
+        // Assert
+        asked.Should().BeEquivalentTo(DraftChoice.HitPoints, DraftChoice.Subclass, DraftChoice.Proficiencies);
+        kept.Should().Equal("nature", "survival");
+        owed.ClassProficiencies.Should().Be(3);
+        saved.Should().BeNull();
+        finalized.Should().BeNull();
+        character.Level.Should().Be(3);
+        character.ProficiencyIds.Should().Contain(["nature", "survival", "perception"]);
+    }
+
     public void Dispose()
     {
         _cts.Dispose();
@@ -971,6 +1076,22 @@ public class SubclassGrantsTests : IDisposable
         @class.ProficiencyChoice!.Options = [.. skills.Select(id => new ProficiencyChoiceOption { ProficiencyId = id })];
 
         return @class;
+    }
+
+    // Primal Knowledge as the 2024 barbarian has it; the drafts' edition does not change the count
+    private static Class Barbarian()
+    {
+        var barbarian = Offering(
+            Class("barbarian", "Barbarian", subclassLevel: 3, skills: 2, new Subclass { Id = "berserker", Name = "Path of the Berserker", ClassId = string.Empty, Source = "PHB" }),
+            "animal_handling",
+            "athletics",
+            "intimidation",
+            "nature",
+            "perception",
+            "survival");
+        barbarian.SkillGrants = [new ClassSkillGrant { Level = 3, Count = 1 }];
+
+        return barbarian;
     }
 
     private static Class Monk() => Class(

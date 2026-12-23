@@ -333,6 +333,43 @@ public class ProficienciesStepTests : WizardStepTestBase
         cut.Find("[role=alert]").TextContent.Should().Contain("Draft not found");
     }
 
+    [Fact]
+    public void Render_ALevel3BarbarianWithTwoSkillsSaved_KeepsThemAndAsksForAThird()
+    {
+        // Arrange - the class lists its level-1 two; the API counts Primal Knowledge's third (#205)
+        var barbarian = Class("barbarian-2024", "Barbarian") with
+        {
+            ProficiencyChoice = new("skills", 2,
+            [
+                Skill("athletics", "Athletics"), Skill("nature", "Nature"), Skill("perception", "Perception"), Skill("survival", "Survival"),
+            ]),
+        };
+        ArrangeLoad(
+            Draft("barbarian-2024", skills: ["nature", "survival"]),
+            barbarian,
+            [],
+            left: ["athletics", "nature", "perception", "survival"],
+            count: 3);
+        Api.Put(DraftPath("proficiencies"));
+        var nexts = 0;
+        var cut = RenderStep(() => nexts++);
+        var next = Button(cut, "Next: Improvements");
+        var waitsForTheThird = next.HasAttribute("disabled");
+
+        // Act
+        Row(cut, "Perception").Click();
+
+        // Assert
+        waitsForTheThird.Should().BeTrue();
+        cut.FindAll("[data-testid=choice-row][aria-pressed=true]").Select(r => r.QuerySelector("span.font-semibold")!.TextContent)
+            .Should().Equal("Nature", "Perception", "Survival");
+        Row(cut, "Athletics").HasAttribute("disabled").Should().BeTrue();
+        Button(cut, "Next: Improvements").Click();
+        cut.WaitForAssertion(() => nexts.Should().Be(1));
+        Api.BodyOf<ChooseProficienciesApiRequest>(SaveRoute("proficiencies")).ProficiencyIds
+            .Should().BeEquivalentTo(["nature", "survival", "perception"]);
+    }
+
     private static CharacterDraftDetailsApiResponse Draft(
         string classId = "rogue",
         List<string>? skills = null,

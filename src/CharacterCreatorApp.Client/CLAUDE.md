@@ -35,7 +35,7 @@
 - A step takes the counts and options the domain model owns from the API and works none out
   (#85): the improvements, languages, proficiencies and hit points steps from `GET choices-owed`
   (`DraftChoicesOwedApiResponse`: the improvements by the draft's level and the points one spends, the race's bonus feats,
-  the background's feat, the languages to pick and those already known by id, the proficiencies the subclass gives, the hit die and
+  the background's feat, the languages to pick and those already known by id, the skills to pick for the class and those left to pick from, the proficiencies the subclass gives, the hit die and
   its fixed value); the proficiencies step its skill and tool picks from `GET tool-choices`; the spells step its counts and the spells it lists from `GET spell-allowance`;
   the race step, which picks before anything is saved, the `Picks` each race and subrace carry in
   the race list (`RacePicksApiResponse`); the class step whether a subclass lets the player learn a

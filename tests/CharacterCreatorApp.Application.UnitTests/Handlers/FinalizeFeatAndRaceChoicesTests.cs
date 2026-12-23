@@ -714,7 +714,14 @@ public class FinalizeFeatAndRaceChoicesTests : IDisposable
     private static Class FighterPickingTwoSkills()
     {
         var fighter = Fighter();
-        fighter.ProficiencyChoice = new ProficiencyChoice { ClassId = "fighter", Type = "skill", Count = 2 };
+        string[] skills = ["acrobatics", "animal_handling", "athletics", "history", "insight", "intimidation", "perception", "survival"];
+        fighter.ProficiencyChoice = new ProficiencyChoice
+        {
+            ClassId = "fighter",
+            Type = "skill",
+            Count = 2,
+            Options = [.. skills.Select(id => new ProficiencyChoiceOption { ProficiencyId = id })],
+        };
         return fighter;
     }
 

@@ -86,7 +86,7 @@ public static class DraftCompletenessChecker
             return CharacterDraftErrors.LanguageInsteadOfSkillNotOffered(sources.Subclass?.Name);
         }
 
-        var requiredProficiencies = @class.ProficiencyChoice?.Count ?? 0;
+        var requiredProficiencies = ClassProficiencyPicks.CountOwed(draft, race, background, @class);
 
         if (draft.SelectedClassProficiencyIds.Count != requiredProficiencies)
         {

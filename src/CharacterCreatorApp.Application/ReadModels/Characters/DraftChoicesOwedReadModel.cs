@@ -31,6 +31,12 @@ public sealed class DraftChoicesOwedReadModel
     /// <summary>The choosable languages the race, background, class and subclass give already, by id, as ChooseLanguages matches them.</summary>
     public List<string> KnownLanguageIds { get; init; } = [];
 
+    /// <summary>How many skills the player picks for the class: its own count, or what is left (ClassProficiencyPicks.CountOwed).</summary>
+    public int ClassProficiencies { get; init; }
+
+    /// <summary>The skills the class offers that the character does not have from another step or its subclass, by id.</summary>
+    public List<string> ClassProficiencyIds { get; init; } = [];
+
     /// <summary>
     /// The proficiencies the subclass gives by the draft's level without a pick, by id, which no
     /// step offers again: Subclass.ProficiencyIdsAt.

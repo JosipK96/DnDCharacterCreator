@@ -96,7 +96,8 @@ public class CharacterEditStarter(
     {
         var subrace = race.Subraces.FirstOrDefault(s => s.Id == draft.SubraceId);
 
-        return ToolPicks.FindInvalidPick(draft.ToolPicks, ToolPicks.SlotsFor(draft, race, background, @class)) != null
+        return draft.SelectedClassProficiencyIds.Count != ClassProficiencyPicks.CountOwed(draft, race, background, @class)
+            || ToolPicks.FindInvalidPick(draft.ToolPicks, ToolPicks.SlotsFor(draft, race, background, @class)) != null
             || ProficiencyPickCheck.FindRepeated(
                 draft, race, subrace, background, @class, classPicks: draft.SelectedClassProficiencyIds) != null
             || ProficiencyPickCheck.FindRepeated(

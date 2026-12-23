@@ -5,7 +5,7 @@ using Bunit;
 using CharacterCreatorApp.Client.Pages.CharacterCreation.Components;
 using CharacterCreatorApp.Client.UnitTests.Fixtures;
 using CharacterCreatorApp.Contracts.Requests.CharacterDrafts;
-using CharacterCreatorApp.Contracts.Responses.Backgrounds;
+
 using CharacterCreatorApp.Contracts.Responses.Characters;
 using CharacterCreatorApp.Contracts.Responses.Classes;
 using CharacterCreatorApp.Contracts.Responses.Proficiencies;
@@ -202,7 +202,7 @@ public class ProficienciesStepTests : WizardStepTestBase
     public void Render_WithASavedSkillTheSubclassHasComeToGive_LeavesItOutAndAsksForAnother()
     {
         // Arrange - Insight was picked before the Way of Mercy gave it
-        ArrangeLoad(Draft(skills: ["deception", "insight"]), Rogue, [], subclassGives: ["insight"]);
+        ArrangeLoad(Draft(skills: ["deception", "insight"]), Rogue, [], left: ["acrobatics", "deception"]);
         Api.Put(DraftPath("proficiencies"));
         var nexts = 0;
 
@@ -211,13 +211,49 @@ public class ProficienciesStepTests : WizardStepTestBase
 
         // Assert
         RowNames(cut).Should().Equal("Acrobatics", "Deception");
-        cut.Find("[role=note]").TextContent.Should().Contain("your background or subclass").And.Contain("Stealth, Insight");
+        cut.Find("[role=note]").TextContent.Should().Contain("from your race, background, subclass or feats").And.Contain("Stealth, Insight");
         Button(cut, "Next: Improvements").HasAttribute("disabled").Should().BeTrue();
 
         Row(cut, "Acrobatics").Click();
         Button(cut, "Next: Improvements").Click();
         cut.WaitForAssertion(() => nexts.Should().Be(1));
         Api.BodyOf<ChooseProficienciesApiRequest>(SaveRoute("proficiencies")).ProficiencyIds.Should().BeEquivalentTo(["deception", "acrobatics"]);
+    }
+
+    [Fact]
+    public void Render_WithOneSkillLeftOfTheClassesTwo_AsksForThatOne()
+    {
+        // Arrange - Insight was picked before the Way of Mercy gave it, and other steps have the rest
+        ArrangeLoad(Draft(skills: ["deception", "insight"]), Rogue, [], left: ["deception"], count: 1);
+        Api.Put(DraftPath("proficiencies"));
+        var nexts = 0;
+
+        // Act
+        var cut = RenderStep(() => nexts++);
+        Button(cut, "Next: Improvements").Click();
+
+        // Assert
+        RowNames(cut).Should().Equal("Deception");
+        cut.WaitForAssertion(() => nexts.Should().Be(1));
+        Api.BodyOf<ChooseProficienciesApiRequest>(SaveRoute("proficiencies")).ProficiencyIds.Should().Equal("deception");
+    }
+
+    [Fact]
+    public void Next_WithNoSkillLeftForTheClass_ClearsTheSavedPicks()
+    {
+        // Arrange
+        ArrangeLoad(Draft(skills: ["deception", "insight"]), Rogue, [], left: [], count: 0);
+        Api.Put(DraftPath("proficiencies"));
+        var nexts = 0;
+        var cut = RenderStep(() => nexts++);
+
+        // Act
+        Button(cut, "Next: Improvements").Click();
+
+        // Assert
+        cut.FindAll("[data-testid=choice-section]").Should().BeEmpty();
+        cut.WaitForAssertion(() => nexts.Should().Be(1));
+        Api.BodyOf<ChooseProficienciesApiRequest>(SaveRoute("proficiencies")).ProficiencyIds.Should().BeEmpty();
     }
 
     [Fact]
@@ -325,13 +361,18 @@ public class ProficienciesStepTests : WizardStepTestBase
         CharacterDraftDetailsApiResponse draft,
         ClassApiResponse classResponse,
         List<ToolChoiceApiResponse> toolChoices,
-        List<string>? subclassGives = null)
+        List<string>? left = null,
+        int? count = null)
     {
         Api.Get(DraftPath(), draft);
         Api.Get($"/api/classes/{classResponse.Id}", classResponse);
-        Api.Get("/api/backgrounds/criminal", Background("criminal", "Criminal", null, new BackgroundProficiencyApiResponse("stealth", "Stealth", "skill")));
+
         Api.Get(DraftPath(ToolChoicesPath), toolChoices);
-        Api.Get(DraftPath(ChoicesOwedPath), Owed(subclassProficiencyIds: subclassGives));
+
+        // What the API leaves of the class's skills: all but the Stealth of a criminal, unless a test says otherwise
+        Api.Get(DraftPath(ChoicesOwedPath), Owed(
+            classProficiencies: count ?? classResponse.ProficiencyChoice?.Count ?? 0,
+            classProficiencyIds: left ?? ["acrobatics", "deception", "insight"]));
     }
 
     private IRenderedComponent<ProficienciesStep> RenderStep(Action? onNext = null)

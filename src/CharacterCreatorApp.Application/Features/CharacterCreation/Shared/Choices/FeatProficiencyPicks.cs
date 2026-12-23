@@ -29,6 +29,25 @@ public static class FeatProficiencyPicks
             .ToList();
     }
 
+    /// <summary>
+    /// The skills or tools picked so far, which the improvements step sends in the slots' order without
+    /// saying which feat each is for, given to the feats that asked for them. Picks the slots do not
+    /// reach are dropped.
+    /// </summary>
+    public static List<FeatProficiencyPick> Attribute(IReadOnlyList<FeatProficiencySlot> slots, IReadOnlyList<string> proficiencyIds)
+    {
+        var picks = new List<FeatProficiencyPick>();
+        var taken = 0;
+
+        foreach (var slot in slots)
+        {
+            picks.Add(new FeatProficiencyPick { FeatId = slot.FeatId, ProficiencyIds = proficiencyIds.Skip(taken).Take(slot.Choice.Count).ToList() });
+            taken += slot.Choice.Count;
+        }
+
+        return picks;
+    }
+
     /// <summary>The first slot the picks leave open or fill wrongly, or null when they fill every one in order.</summary>
     public static Error? FindInvalidPick(IReadOnlyList<FeatProficiencyPick> picks, IReadOnlyList<FeatProficiencySlot> slots)
     {

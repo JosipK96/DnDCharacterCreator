@@ -68,6 +68,8 @@ public class CharacterEditStarter(
 
         var @class = await _classRepository.GetByIdWithDetailsAsync(character.ClassId, cancellationToken);
         var background = await _backgroundRepository.GetByIdWithDetailsAsync(character.BackgroundId, cancellationToken);
+        var featIds = CharacterBuilder.FeatIds(background, draft).Distinct().ToList();
+        var feats = featIds.Count == 0 ? [] : await _featRepository.GetByIdsAsync(featIds, cancellationToken);
 
         if (@class != null && background != null)
         {
@@ -76,7 +78,7 @@ public class CharacterEditStarter(
             draft.AskForMissingLanguages(
                 race, background, @class, LanguageResolver.ResolveIds(draft.LanguagesGiven(race, background, @class), languages));
 
-            if (LacksProficiencyPick(draft, race, background, @class))
+            if (LacksProficiencyPick(draft, race, background, @class, FeatExpertise.WhenProficientFeatIds(feats)))
             {
                 draft.AskForMissingProficiencies();
             }
@@ -84,23 +86,25 @@ public class CharacterEditStarter(
 
         if (@class != null && draft.Level is { } level)
         {
-            var featIds = CharacterBuilder.FeatIds(background, draft).Distinct().ToList();
-            var feats = featIds.Count == 0 ? [] : await _featRepository.GetByIdsAsync(featIds, cancellationToken);
+            // A character saved before a feat's own expertise was counted may have picked it again
+            var subrace = race.Subraces.FirstOrDefault(s => s.Id == draft.SubraceId);
 
+            draft.DropExpertisePicksIn(CharacterBuilder.FeatExpertiseIds(draft, race, subrace, background, @class, feats));
             draft.AskForMissingExpertise(ExpertisePicks.ChoicesFor(@class, level, feats));
         }
     }
 
     // What finalize refuses and the proficiencies step can put right
-    private static bool LacksProficiencyPick(CharacterDraft draft, Race race, Background background, Class @class)
+    private static bool LacksProficiencyPick(
+        CharacterDraft draft, Race race, Background background, Class @class, IReadOnlySet<string> expertiseFeatIds)
     {
         var subrace = race.Subraces.FirstOrDefault(s => s.Id == draft.SubraceId);
 
         return ToolPicks.FindInvalidPick(draft.ToolPicks, ToolPicks.SlotsFor(draft, race, background, @class)) != null
             || ProficiencyPickCheck.FindRepeated(
-                draft, race, subrace, background, @class, classPicks: draft.SelectedClassProficiencyIds) != null
+                draft, race, subrace, background, @class, classPicks: draft.SelectedClassProficiencyIds, expertiseFeatIds: expertiseFeatIds) != null
             || ProficiencyPickCheck.FindRepeated(
-                draft, race, subrace, background, @class, toolPicks: draft.ToolPicks) != null;
+                draft, race, subrace, background, @class, toolPicks: draft.ToolPicks, expertiseFeatIds: expertiseFeatIds) != null;
     }
 
     // The books the character's race, class and background come from, which the draft must allow

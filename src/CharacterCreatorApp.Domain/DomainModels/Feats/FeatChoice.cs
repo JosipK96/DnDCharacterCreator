@@ -24,6 +24,12 @@ namespace CharacterCreatorApp.Domain.DomainModels.Feats
         public int Count { get; set; }
         public List<string> Options { get; set; } = [];
 
+        /// <summary>
+        /// Whether a skill picked that the character is proficient in already gives expertise in it
+        /// instead of being refused: the 2024 Keen Mind's and Observant's.
+        /// </summary>
+        public bool ExpertiseWhenProficient { get; set; }
+
         /// <summary>Whether the player picks proficiencies for it (CharacterDraft.FeatProficiencyPicks).</summary>
         public bool IsProficiencyPick() => Type is Skills or SkillsTools;
 

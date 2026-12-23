@@ -19,6 +19,7 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.EntityConfigurations.Fe
             builder.HasIndex(f => f.Edition);
             builder.Property(f => f.IsRepeatable);
             builder.Property(f => f.ExpertiseCount);
+            builder.Property(f => f.GrantedExpertiseIds);
             builder.Property(f => f.GrantedProficiencyIds);
             builder.Property(f => f.GrantedLanguageIds);
             builder.Property(f => f.GrantedSpellIds);

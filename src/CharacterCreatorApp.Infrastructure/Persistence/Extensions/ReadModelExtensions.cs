@@ -268,6 +268,7 @@ public static class ReadModelExtensions
             GrantedSpellIds = feat.GrantedSpellIds?.AsReadOnly() ?? new List<string>().AsReadOnly(),
             Choice = feat.Choice,
             ExpertiseCount = feat.ExpertiseCount,
+            GrantedExpertiseIds = feat.GrantedExpertiseIds?.AsReadOnly() ?? new List<string>().AsReadOnly(),
             SpellChoice = feat.SpellChoice,
         };
     }

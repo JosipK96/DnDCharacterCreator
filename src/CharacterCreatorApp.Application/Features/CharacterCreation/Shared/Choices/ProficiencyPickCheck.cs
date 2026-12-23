@@ -20,7 +20,9 @@ namespace CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Choi
 /// whenever a subclass comes or gives more (a monk's Insight, then the Way of Mercy's). A race's or
 /// feat's pick stays, as the books have it ("if you don't already have it"): no step of the level-up
 /// that brings the subclass could pick another. For the same reason the proficiencies step refuses
-/// what a feat's picks have already, though the feats come after it in a new character.
+/// what a feat's picks have already, though the feats come after it in a new character. The skill picked
+/// for a feat that gives expertise in one the character has (FeatExpertise) is not counted, nor does it
+/// count against another pick: that is the feat's rule, not a repeat.
 /// </summary>
 public static class ProficiencyPickCheck
 {
@@ -39,7 +41,8 @@ public static class ProficiencyPickCheck
         IReadOnlyList<string>? raceSkillPicks = null,
         IReadOnlyList<string>? classPicks = null,
         IReadOnlyList<List<string>>? toolPicks = null,
-        IReadOnlyList<FeatProficiencyPick>? featPicks = null)
+        IReadOnlyList<FeatProficiencyPick>? featPicks = null,
+        IReadOnlySet<string>? expertiseFeatIds = null)
     {
         var sources = new Dictionary<string, string>();
         var givenBySubclass = ToolPicks.GivenBySubclass(draft, @class);
@@ -63,7 +66,7 @@ public static class ProficiencyPickCheck
         if (classPicks is not null)
         {
             Add(draft.SelectedRaceSkillIds, racePicks);
-            Add(draft.FeatProficiencyPicks.SelectMany(p => p.ProficiencyIds), featPicksName);
+            Add(Counted(draft.FeatProficiencyPicks), featPicksName);
             return FirstRepeated(classPicks, classPicksName, isProficienciesStep: true);
         }
 
@@ -71,7 +74,7 @@ public static class ProficiencyPickCheck
         {
             Add(draft.SelectedRaceSkillIds, racePicks);
             Add(draft.SelectedClassProficiencyIds, classPicksName);
-            Add(draft.FeatProficiencyPicks.SelectMany(p => p.ProficiencyIds), featPicksName);
+            Add(Counted(draft.FeatProficiencyPicks), featPicksName);
             return FirstRepeated(toolPicks.SelectMany(p => p), toolPicksName, isProficienciesStep: true);
         }
 
@@ -81,13 +84,17 @@ public static class ProficiencyPickCheck
             Add(draft.SelectedRaceSkillIds, racePicks);
             Add(draft.SelectedClassProficiencyIds, classPicksName);
             Add(draft.ToolPicks.SelectMany(p => p), toolPicksName);
-            return FirstRepeated(featPicks.SelectMany(p => p.ProficiencyIds), featPicksName);
+            return FirstRepeated(Counted(featPicks), featPicksName);
         }
 
         return FirstRepeated(draft.SelectedRaceSkillIds, racePicks)
             ?? FirstRepeated(draft.SelectedClassProficiencyIds, classPicksName, isProficienciesStep: true)
             ?? FirstRepeated(draft.ToolPicks.SelectMany(p => p), toolPicksName, isProficienciesStep: true)
-            ?? FirstRepeated(draft.FeatProficiencyPicks.SelectMany(p => p.ProficiencyIds), featPicksName);
+            ?? FirstRepeated(Counted(draft.FeatProficiencyPicks), featPicksName);
+
+        // A pick for the 2024 Keen Mind or Observant may be a skill the character has: it gives expertise
+        IEnumerable<string> Counted(IEnumerable<FeatProficiencyPick> picks) =>
+            picks.Where(p => expertiseFeatIds?.Contains(p.FeatId) != true).SelectMany(p => p.ProficiencyIds);
 
         Error? FirstRepeated(IEnumerable<string> picks, string pickedIn, bool isProficienciesStep = false)
         {

@@ -73,6 +73,7 @@ public static class CharacterBuilder
         // A Scout's and a Knowledge cleric's come with the skill, without a pick of their own
         character.SetExpertise(draft.ExpertisePicks.SelectMany(pick => pick.ProficiencyIds)
             .Concat(sources.Subclass?.ExpertiseIdsAt(draft.Level!.Value) ?? [])
+            .Concat(FeatExpertiseIds(draft, sources.Race, sources.Subrace, sources.Background, sources.Class, sources.Feats))
             .Concat(ToolPicks.PickedWithExpertise(draft, sources.Race, sources.Background, sources.Class)));
 
         // What the player picked, for the class, the race (a high elf's cantrip) and feats (Magic
@@ -142,6 +143,37 @@ public static class CharacterBuilder
         Class @class,
         IEnumerable<FeatReadModel> feats,
         IEnumerable<string> featProficiencyIds) =>
+        ProficiencySources(draft, race, subrace, background, @class, feats, featProficiencyIds).Distinct().ToList();
+
+    /// <summary>
+    /// The expertise the character's feats give without a pick, from the draft's own skill picks for
+    /// them; see FeatExpertise.
+    /// </summary>
+    public static List<string> FeatExpertiseIds(
+        CharacterDraft draft, Race? race, Subrace? subrace, Background? background, Class @class, IReadOnlyCollection<FeatReadModel> feats) =>
+        FeatExpertiseIds(draft, race, subrace, background, @class, feats, draft.FeatProficiencyPicks);
+
+    /// <summary>The same for skill picks the improvements step has not saved yet.</summary>
+    public static List<string> FeatExpertiseIds(
+        CharacterDraft draft,
+        Race? race,
+        Subrace? subrace,
+        Background? background,
+        Class @class,
+        IReadOnlyCollection<FeatReadModel> feats,
+        IReadOnlyList<FeatProficiencyPick> picks) =>
+        FeatExpertise.Given(
+            feats, picks, ProficiencySources(draft, race, subrace, background, @class, feats, picks.SelectMany(pick => pick.ProficiencyIds)).ToList());
+
+    // ProficiencyIds before the repeats are dropped: one entry for each source that gives it
+    private static IEnumerable<string> ProficiencySources(
+        CharacterDraft draft,
+        Race? race,
+        Subrace? subrace,
+        Background? background,
+        Class @class,
+        IEnumerable<FeatReadModel> feats,
+        IEnumerable<string> featProficiencyIds) =>
         (race?.RaceProficiencies.Select(p => p.ProficiencyId) ?? [])
             .Concat(subrace?.SubraceProficiencies.Select(p => p.ProficiencyId) ?? [])
             .Concat(background?.BackgroundProficiencies.Select(p => p.ProficiencyId) ?? [])
@@ -151,9 +183,7 @@ public static class CharacterBuilder
             .Concat(draft.SelectedRaceSkillIds)
             .Concat(draft.ToolPicks.SelectMany(pick => pick))
             .Concat(featProficiencyIds)
-            .Concat(feats.SelectMany(f => f.GrantedProficiencyIds))
-            .Distinct()
-            .ToList();
+            .Concat(feats.SelectMany(f => f.GrantedProficiencyIds));
 
     // Resilient adds the saving throw of the ability it raises, so the save follows that pick
     private static IEnumerable<string> FeatSavingThrowAbilityIds(CharacterDraft draft, IReadOnlyList<FeatReadModel> feats)

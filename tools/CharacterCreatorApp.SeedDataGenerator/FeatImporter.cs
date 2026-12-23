@@ -153,11 +153,26 @@ internal sealed class FeatImporter(FiveEToolsSource source, EntryRenderer render
             GrantedSpellIds = GrantedSpells(feat, spellIdsByKey),
             Choice = Choice(feat),
 
-            // Named skills ({"perception": true}) are not a pick, and are left out until they are modelled
             ExpertiseCount = feat.Objects("expertise").Sum(e => e.Int("anyProficientSkill") ?? 0),
+            GrantedExpertiseIds = GrantedExpertise(feat),
             SpellChoice = AdditionalSpells.Choice(feat.Objects("additionalSpells").ToList(), edition),
         };
     }
+
+    // {"intimidation": true}; "anyProficientSkill" is a pick
+    private List<string> GrantedExpertise(JsonObject feat) =>
+        feat.Objects("expertise")
+            .SelectMany(entry => entry.Where(kvp => kvp.Value is JsonValue value && value.TryGetValue<bool>(out var named) && named))
+            .Select(kvp => _proficiencies.IdOf(kvp.Key))
+            .OfType<string>()
+            .Distinct()
+            .ToList();
+
+    // Keen Mind's and Observant's skill: the text gives expertise in it when the character has the proficiency already
+    private static bool GivesExpertiseWhenProficient(JsonObject feat) =>
+        feat["entries"]?.ToJsonString() is { } text
+        && text.Contains("already have proficiency in it", StringComparison.Ordinal)
+        && text.Contains("Expertise", StringComparison.Ordinal);
 
     // "O", or ["FS", "FS:P"] for a feat in more than one
     private static string? CategoryCode(JsonObject feat) =>
@@ -330,7 +345,8 @@ internal sealed class FeatImporter(FiveEToolsSource source, EntryRenderer render
                 {
                     Type = "skills",
                     Count = choose.Int("count") ?? 1,
-                    Options = choose.Arr("from").Select(s => _proficiencies.IdOf(s.AsString() ?? string.Empty)).OfType<string>().ToList()
+                    Options = choose.Arr("from").Select(s => _proficiencies.IdOf(s.AsString() ?? string.Empty)).OfType<string>().ToList(),
+                    ExpertiseWhenProficient = GivesExpertiseWhenProficient(feat),
                 };
             }
         }

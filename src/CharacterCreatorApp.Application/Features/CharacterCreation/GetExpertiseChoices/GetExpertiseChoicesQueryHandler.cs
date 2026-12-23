@@ -69,11 +69,18 @@ public class GetExpertiseChoicesQueryHandler(
         var subrace = race?.Subraces.FirstOrDefault(s => s.Id == draft.SubraceId);
         var held = CharacterBuilder.ProficiencyIds(draft, race, subrace, background, @class, feats, query.FeatProficiencyIds);
 
+        // What a feat gives expertise in is not picked again; the picks arrive without the feat each is for
+        var picks = FeatProficiencyPicks.Attribute(
+            FeatProficiencyPicks.SlotsFor(
+                background == null ? [] : CharacterBuilder.BackgroundFeatIds(background, draft), query.FeatIds, feats.ToDictionary(f => f.Id)),
+            query.FeatProficiencyIds);
+
         // What the subclass gives expertise in would be picked in vain. One picked before the
         // subclass gave it (a rogue's Survival, then the Scout's) stays, as the save lets it
         var fromSubclass = (draft.SubclassIn(@class)?.ExpertiseIdsAt(level) ?? [])
             .Except(draft.ExpertisePicks.SelectMany(p => p.ProficiencyIds))
-            .Concat(ToolPicks.PickedWithExpertise(draft, race, background, @class));
+            .Concat(ToolPicks.PickedWithExpertise(draft, race, background, @class))
+            .Concat(CharacterBuilder.FeatExpertiseIds(draft, race, subrace, background, @class, feats, picks));
 
         var proficiencies = await _proficiencyRepository.GetByIdsAsync(
             held.Intersect(choices.SelectMany(c => c.Options)).Except(fromSubclass).ToList(), cancellationToken);

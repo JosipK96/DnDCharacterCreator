@@ -25,12 +25,14 @@ public record FeatApiResponse(
 /// <summary>
 /// A pick a feat asks for: Type "skills" (Count skill ids from Options), "skills_tools" (Count
 /// skill or tool ids from Options, Skilled's three), or "saving-throw" (Resilient's, which follows
-/// the ability it raises and is not picked on its own).
+/// the ability it raises and is not picked on its own). ExpertiseWhenProficient means a skill the
+/// character is proficient in already may be picked, and gives expertise in it.
 /// </summary>
 public record FeatChoiceApiResponse(
     string Type,
     int Count,
-    List<string> Options
+    List<string> Options,
+    bool ExpertiseWhenProficient = false
 )
 {
     public const string Skills = "skills";

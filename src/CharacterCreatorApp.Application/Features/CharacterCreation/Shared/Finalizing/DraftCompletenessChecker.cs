@@ -143,7 +143,8 @@ public static class DraftCompletenessChecker
         }
 
         // The race's skills were picked before the background was known
-        var repeatedProficiency = ProficiencyPickCheck.FindRepeated(draft, race, subrace, background, @class);
+        var repeatedProficiency = ProficiencyPickCheck.FindRepeated(
+            draft, race, subrace, background, @class, expertiseFeatIds: FeatExpertise.WhenProficientFeatIds(sources.Feats));
 
         if (repeatedProficiency is not null)
         {
@@ -200,7 +201,9 @@ public static class DraftCompletenessChecker
                 sources.Class,
                 sources.Feats,
                 draft.FeatProficiencyPicks.SelectMany(pick => pick.ProficiencyIds)),
-            ToolPicks.PickedWithExpertise(draft, sources.Race, sources.Background, sources.Class));
+            ToolPicks.PickedWithExpertise(draft, sources.Race, sources.Background, sources.Class)
+                .Concat(CharacterBuilder.FeatExpertiseIds(
+                    draft, sources.Race, sources.Subrace, sources.Background, sources.Class, sources.Feats)));
 
     // A level-up adds its hit points, and every result kept is for a level the character has and
     // one its die rolls: an edit may have lowered the level, or a reseed changed the die

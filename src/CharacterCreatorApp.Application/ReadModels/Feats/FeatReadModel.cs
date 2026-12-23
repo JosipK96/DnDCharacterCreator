@@ -34,6 +34,9 @@ namespace CharacterCreatorApp.Application.ReadModels.Feats
         /// <summary>How many skills the player picks for expertise: one for Skill Expert, 0 for most.</summary>
         public int ExpertiseCount { get; set; }
 
+        /// <summary>The skills it gives expertise in without a pick: Boon of Terror's Intimidation.</summary>
+        public IReadOnlyCollection<string> GrantedExpertiseIds { get; set; } = [];
+
         /// <summary>The spells the player picks from a class list: Magic Initiate's.</summary>
         public BonusSpellChoice? SpellChoice { get; set; }
     }

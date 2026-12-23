@@ -44,6 +44,12 @@ namespace CharacterCreatorApp.Domain.DomainModels.Feats
         /// </summary>
         public int ExpertiseCount { get; set; }
 
+        /// <summary>
+        /// The skills the feat gives expertise in without a pick: Aberrant Anatomy's Perception,
+        /// Boon of Terror's Intimidation. Their proficiency is in <see cref="GrantedProficiencyIds"/>.
+        /// </summary>
+        public List<string> GrantedExpertiseIds { get; set; } = [];
+
         /// <summary>The spells the player picks from a class list: Magic Initiate's two cantrips and a 1st-level spell.</summary>
         public BonusSpellChoice? SpellChoice { get; set; }
     }

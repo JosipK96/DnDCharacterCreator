@@ -24,7 +24,7 @@ public static class FeatMappings
         Choice: feat.Choice?.ToResponse());
 
     public static FeatChoiceApiResponse ToResponse(this FeatChoice choice) =>
-        new(Type: choice.Type, Count: choice.Count, Options: choice.Options);
+        new(Type: choice.Type, Count: choice.Count, Options: choice.Options, ExpertiseWhenProficient: choice.ExpertiseWhenProficient);
 
     public static FeatAbilityIncreaseApiResponse ToResponse(this FeatAbilityIncrease increase) =>
         new(Options: increase.Options, Points: increase.Points, Maximum: increase.Maximum);

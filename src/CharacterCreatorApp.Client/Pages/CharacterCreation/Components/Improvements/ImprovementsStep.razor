@@ -246,13 +246,14 @@
             slots.Where(s => s.TakesFeat).Select(s => s.FeatId).OfType<string>(),
             AllProficiencyPicks().Where(id => id.Length > 0));
 
-    // A feat's options less what the character has from elsewhere or picked in another select
+    // A feat's options less what the character has from elsewhere or picked in another select, except
+    // that a feat giving expertise in a skill the character has (Keen Mind's) keeps those
     private IEnumerable<string> ProficiencyOptionsFor(FeatChoiceApiResponse choice, string? current)
     {
         var taken = AllProficiencyPicks().Where(id => id != current).ToHashSet();
 
         return choice.Options
-            .Where(id => id == current || (!taken.Contains(id) && !proficienciesHeld.Contains(id)))
+            .Where(id => id == current || (!taken.Contains(id) && (choice.ExpertiseWhenProficient || !proficienciesHeld.Contains(id))))
             .OrderBy(id => proficiencyNames.GetValueOrDefault(id, id));
     }
 

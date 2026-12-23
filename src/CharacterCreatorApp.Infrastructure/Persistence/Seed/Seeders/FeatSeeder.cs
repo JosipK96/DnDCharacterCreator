@@ -31,6 +31,7 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.Seed.Seeders
                 GrantedSpellIds = row.GrantedSpellIds,
                 Choice = row.Choice,
                 ExpertiseCount = row.ExpertiseCount,
+                GrantedExpertiseIds = row.GrantedExpertiseIds,
                 SpellChoice = row.SpellChoice,
             }), cancellationToken);
 

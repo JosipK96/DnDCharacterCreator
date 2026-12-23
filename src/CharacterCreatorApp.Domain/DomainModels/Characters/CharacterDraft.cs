@@ -939,6 +939,18 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             }
         }
 
+        /// <summary>
+        /// Takes back the expertise picks that name a skill the character has expertise in without
+        /// a pick, which a feat gives (Boon of Terror's Intimidation): an edit of a character saved
+        /// before it was counted. AskForMissingExpertise then marks the step to pick again.
+        /// </summary>
+        public void DropExpertisePicksIn(IReadOnlyCollection<string> proficiencyIds)
+        {
+            ArgumentNullException.ThrowIfNull(proficiencyIds);
+
+            ExpertisePicks = ExpertisePicks.FindAll(pick => !pick.ProficiencyIds.Exists(proficiencyIds.Contains));
+        }
+
         private void AskFor(string choice)
         {
             if (!ChoicesNeeded.Contains(choice))

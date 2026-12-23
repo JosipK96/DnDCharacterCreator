@@ -34,6 +34,9 @@ public sealed record FeatSeedRow
     /// <summary>How many skills the player picks for expertise; see Feat.ExpertiseCount.</summary>
     public int ExpertiseCount { get; init; }
 
+    /// <summary>The skills it gives expertise in without a pick; see Feat.GrantedExpertiseIds.</summary>
+    public List<string> GrantedExpertiseIds { get; init; } = [];
+
     /// <summary>The spells the player picks from a class list: Magic Initiate's.</summary>
     public BonusSpellChoice? SpellChoice { get; init; }
 }

@@ -122,7 +122,14 @@ public class SetAbilityScoreImprovementsCommandHandler(
         var proficiencyPicks = command.FeatProficiencyPicks ?? [];
         var proficiencyError = FeatProficiencyPicks.FindInvalidPick(
                 proficiencyPicks, FeatProficiencyPicks.SlotsFor(backgroundFeatIds, command.FeatIds, featsById))
-            ?? ProficiencyPickCheck.FindRepeated(draft, race, subrace, background, @class, featPicks: proficiencyPicks);
+            ?? ProficiencyPickCheck.FindRepeated(
+                draft,
+                race,
+                subrace,
+                background,
+                @class,
+                featPicks: proficiencyPicks,
+                expertiseFeatIds: FeatExpertise.WhenProficientFeatIds(featsById.Values));
 
         if (proficiencyError is not null)
         {

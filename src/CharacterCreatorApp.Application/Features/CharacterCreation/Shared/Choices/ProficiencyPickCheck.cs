@@ -19,7 +19,8 @@ namespace CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Choi
 /// What the subclass gives refuses only the picks of the proficiencies step, which asks for another
 /// whenever a subclass comes or gives more (a monk's Insight, then the Way of Mercy's). A race's or
 /// feat's pick stays, as the books have it ("if you don't already have it"): no step of the level-up
-/// that brings the subclass could pick another.
+/// that brings the subclass could pick another. For the same reason the proficiencies step refuses
+/// what a feat's picks have already, though the feats come after it in a new character.
 /// </summary>
 public static class ProficiencyPickCheck
 {
@@ -62,6 +63,7 @@ public static class ProficiencyPickCheck
         if (classPicks is not null)
         {
             Add(draft.SelectedRaceSkillIds, racePicks);
+            Add(draft.FeatProficiencyPicks.SelectMany(p => p.ProficiencyIds), featPicksName);
             return FirstRepeated(classPicks, classPicksName, isProficienciesStep: true);
         }
 
@@ -69,9 +71,6 @@ public static class ProficiencyPickCheck
         {
             Add(draft.SelectedRaceSkillIds, racePicks);
             Add(draft.SelectedClassProficiencyIds, classPicksName);
-
-            // A subclass's skills may come long after a feat's: a level-up to it has no step that
-            // could change the feat's pick, so this one says so
             Add(draft.FeatProficiencyPicks.SelectMany(p => p.ProficiencyIds), featPicksName);
             return FirstRepeated(toolPicks.SelectMany(p => p), toolPicksName, isProficienciesStep: true);
         }

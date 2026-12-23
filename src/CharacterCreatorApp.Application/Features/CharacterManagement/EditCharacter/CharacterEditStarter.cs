@@ -1,7 +1,10 @@
 using CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Choices;
 using CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Finalizing;
 using CharacterCreatorApp.Application.Persistence;
+using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Characters;
+using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Races;
 
 namespace CharacterCreatorApp.Application.Features.CharacterManagement.EditCharacter;
 
@@ -17,6 +20,7 @@ public class CharacterEditStarter(
     IClassRepository classRepository,
     IBackgroundRepository backgroundRepository,
     IFeatRepository featRepository,
+    ILanguageRepository languageRepository,
     TimeProvider timeProvider)
 {
     private readonly ICharacterDraftRepository _characterDraftRepository = characterDraftRepository;
@@ -24,6 +28,7 @@ public class CharacterEditStarter(
     private readonly IClassRepository _classRepository = classRepository;
     private readonly IBackgroundRepository _backgroundRepository = backgroundRepository;
     private readonly IFeatRepository _featRepository = featRepository;
+    private readonly ILanguageRepository _languageRepository = languageRepository;
     private readonly TimeProvider _timeProvider = timeProvider;
 
     public async Task<CharacterDraft> StartAsync(Character character, CancellationToken cancellationToken)
@@ -52,7 +57,7 @@ public class CharacterEditStarter(
     // What the rules came to ask for after the build was made: finalize refuses the draft without it
     private async Task AskForMissingPicksAsync(Character character, CharacterDraft draft, CancellationToken cancellationToken)
     {
-        var race = await _raceRepository.GetByIdWithSubracesAsync(character.RaceId, cancellationToken);
+        var race = await _raceRepository.GetByIdWithDetailsAsync(character.RaceId, cancellationToken);
 
         if (race == null)
         {
@@ -61,12 +66,20 @@ public class CharacterEditStarter(
 
         draft.AskForMissingRaceSpellAbility(race);
 
-        var @class = await _classRepository.GetByIdWithSubclassesAsync(character.ClassId, cancellationToken);
+        var @class = await _classRepository.GetByIdWithDetailsAsync(character.ClassId, cancellationToken);
         var background = await _backgroundRepository.GetByIdWithDetailsAsync(character.BackgroundId, cancellationToken);
 
         if (@class != null && background != null)
         {
-            draft.AskForMissingLanguages(race, background, @class);
+            var languages = await _languageRepository.GetAllForEditionAsync(draft.Edition, cancellationToken);
+
+            draft.AskForMissingLanguages(
+                race, background, @class, LanguageResolver.ResolveIds(draft.LanguagesGiven(race, background, @class), languages));
+
+            if (LacksProficiencyPick(draft, race, background, @class))
+            {
+                draft.AskForMissingProficiencies();
+            }
         }
 
         if (@class != null && draft.Level is { } level)
@@ -76,6 +89,18 @@ public class CharacterEditStarter(
 
             draft.AskForMissingExpertise(ExpertisePicks.ChoicesFor(@class, level, feats));
         }
+    }
+
+    // What finalize refuses and the proficiencies step can put right
+    private static bool LacksProficiencyPick(CharacterDraft draft, Race race, Background background, Class @class)
+    {
+        var subrace = race.Subraces.FirstOrDefault(s => s.Id == draft.SubraceId);
+
+        return ToolPicks.FindInvalidPick(draft.ToolPicks, ToolPicks.SlotsFor(draft, race, background, @class)) != null
+            || ProficiencyPickCheck.FindRepeated(
+                draft, race, subrace, background, @class, classPicks: draft.SelectedClassProficiencyIds) != null
+            || ProficiencyPickCheck.FindRepeated(
+                draft, race, subrace, background, @class, toolPicks: draft.ToolPicks) != null;
     }
 
     // The books the character's race, class and background come from, which the draft must allow

@@ -224,27 +224,40 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   or an edit's, so a level left alone takes the fixed value. A lower level in step 1 drops the
   results above it, and another class drops them all.
 - Hit points some choices add every level (Dwarven Toughness, a 2014 hill dwarf's and every
-  2024 dwarf's; Draconic Resilience; Tough) are in `Domain/Services/HitPointBonuses`, by id,
+  2024 dwarf's; Draconic Resilience; Tough, the feat and the Stensia human subrace's trait) are in `Domain/Services/HitPointBonuses`, by id,
   and so is the one-off 40 of the 2024 Boon of Fortitude (`HitPointBonuses.Flat`, added once
   whatever the level).
   `SeedDataIntegrityTests` checks both ways: the ids exist, and no trait, feature or feat of
-  those names in the data belongs to a row the list leaves out, so a new book's bonus fails the
-  build until the list names it.
+  those names in the data belongs to a row the list leaves out (race and subrace traits are
+  searched too, not only features and feats), so a new book's bonus fails the build until the
+  list names it.
   `CharacterStatsInput` has no defaults and `CharacterStatsInput.For` is the one place it is
   assembled, so the preview and the sheet cannot build it differently.
 - What a class feature or feat adds to a check is in `Domain/Services/CheckBonuses`, by id, and the
   calculator applies it to skills without proficiency and to initiative: Jack of All Trades (half the
   proficiency bonus, rounded down, on every check), the 2014 Remarkable Athlete (half, rounded up, on
   STR, DEX and CON checks; the 2024 one gives advantage, so it is not listed), Alert (+5 initiative in
-  2014, the proficiency bonus in 2024). Initiative is a Dexterity check, so the first two count there;
+  2014, the proficiency bonus in 2024). Initiative is a Dexterity check, so the first two count there,
+  except the 2024 Jack of All Trades, which is for checks that use a skill and initiative uses none;
   the two features don't stack, the better applies. The features come from `CharacterStatsInput.FeatureIds`
   (the class's and subclass's up to the level), set in `For`.
+  Initiative also gets an ability's modifier from Dread Ambusher (WIS, both editions), Rakish Audacity
+  (CHA), Tactical Wit and Temporal Awareness (INT), and the proficiency bonus, once, from Alert (2024),
+  the Watchers paladin's Aura of the Sentinel and both harengon's Hare-Trigger; with the proficiency
+  bonus added in full, Jack of All Trades and Remarkable Athlete add nothing on top. A Fey Wanderer's
+  Otherworldly Glamour adds the Wisdom modifier (at least +1) to every Charisma skill and a Samurai's
+  Elegant Courtier adds it (no minimum) to Persuasion, proficient or not. The 2014 Observant adds 5 to
+  passive Perception.
 - What a class feature or feat adds to speed is in `Domain/Services/SpeedBonuses`, by id, on top of
   the race's with its subrace's change: Unarmored Movement (+10 feet from level 2, +15 from 6, +20
   from 10, +25 from 14, +30 from 18; the data only says "as shown in the Monk table", so the steps
-  are in `SpeedBonuses`), Fast Movement, Roving and the Scout's Superior Mobility (+10), and the feats
-  Mobile and Speedy (+10), Squat Nimbleness (+5) and Boon of Speed (+30). The no-armour and
+  are in `SpeedBonuses`), Fast Movement, Roving, the Scout's Superior Mobility and an Oath of Glory
+  paladin's Aura of Alacrity (+10), and the feats Mobile and Speedy (+10), Squat Nimbleness, Mark
+  of Passage and Transmuted Anatomy (+5) and Boon of Speed (+30). The no-armour and
   no-heavy-armour conditions hold, as the sheet assumes no armour.
+- The Dragon Hide feat is one more way to work out armour class, 13 + DEX, found by id in
+  `Domain/Services/ArmorClassSources` and added to the unarmoured ones in `CharacterStatsInput.For`;
+  the highest applies.
 
 ## Feats and the picks they bring
 

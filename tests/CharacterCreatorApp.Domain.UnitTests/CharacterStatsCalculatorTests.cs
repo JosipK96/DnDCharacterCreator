@@ -790,6 +790,169 @@ public class CharacterStatsCalculatorTests
     }
 
     [Fact]
+    public void Calculate_With2024JackOfAllTrades_AddsHalfTheProficiencyBonusToSkillsButNotToInitiative()
+    {
+        // Arrange - level 9: proficiency bonus 4, half of it 2
+        var input = Input(level: 9, scores: Flat(), features: [CheckBonuses.JackOfAllTradesFeatureIds[1]]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Skills.Single(s => s.SkillId == Skill.Stealth.Id).Modifier.Should().Be(2);
+        stats.Initiative.Should().Be(0, "the 2024 feature counts only for a check that uses a skill");
+    }
+
+    [Theory]
+    [InlineData("gloom-stalker-3-dread-ambusher", 3)]
+    [InlineData("gloom-stalker-2024-3-dread-ambusher", 3)]
+    [InlineData("swashbuckler-3-rakish-audacity", 1)]
+    [InlineData("war-2-tactical-wit", 2)]
+    [InlineData("chronurgy-2-temporal-awareness", 2)]
+    public void Calculate_WithAnAbilityInitiativeFeature_AddsThatAbilitysModifier(string featureId, int expected)
+    {
+        // Arrange - WIS 16 (+3), CHA 12 (+1), INT 14 (+2), DEX 10 (+0)
+        var input = Input(scores: Flat(dexterity: 10, wisdom: 16, charisma: 12, intelligence: 14), features: [featureId]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Initiative.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("human", "watchers-7-aura-of-the-sentinel")]
+    [InlineData("harengon_mpmm", null)]
+    [InlineData("harengon_wbtw", null)]
+    public void Calculate_WithAFeatureOrRaceThatAddsTheProficiencyBonusToInitiative_AddsItOnce(string raceId, string? featureId)
+    {
+        // Arrange - level 9: proficiency bonus 4. Jack of All Trades (2014) and Alert (2024) would
+        // each add to it if the bonus could be counted twice
+        string[] features = featureId == null ? [CheckBonuses.JackOfAllTradesFeatureIds[0]] : [featureId, CheckBonuses.JackOfAllTradesFeatureIds[0]];
+        var input = Input(level: 9, scores: Flat(dexterity: 10), raceId: raceId, features: features, feats: [CheckBonuses.Alert2024FeatIds[0]]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Initiative.Should().Be(4);
+    }
+
+    [Theory]
+    [InlineData("fey-wanderer-3-otherworldly-glamour")]
+    [InlineData("fey-wanderer-2024-3-otherworldly-glamour")]
+    public void Calculate_WithOtherworldlyGlamour_AddsTheWisdomModifierAtLeastOneToCharismaSkills(string featureId)
+    {
+        // Arrange - level 5: proficiency bonus 3; WIS 16 (+3), CHA 10 (+0), and WIS 8 (-1) in the second case
+        var strong = Input(level: 5, scores: Flat(wisdom: 16, charisma: 10), proficiencies: [Skill.Deception.Id], features: [featureId]);
+        var weak = Input(level: 5, scores: Flat(wisdom: 8, charisma: 10), features: [featureId]);
+
+        // Act
+        var strongStats = CharacterStatsCalculator.Calculate(strong);
+        var weakStats = CharacterStatsCalculator.Calculate(weak);
+
+        // Assert
+        strongStats.Skills.Single(s => s.SkillId == Skill.Persuasion.Id).Modifier.Should().Be(3);
+        strongStats.Skills.Single(s => s.SkillId == Skill.Deception.Id).Modifier.Should().Be(6, "a proficient skill gets it too");
+        strongStats.Skills.Single(s => s.SkillId == Skill.Insight.Id).Modifier.Should().Be(3, "Insight is a Wisdom check: only its own modifier");
+        weakStats.Skills.Single(s => s.SkillId == Skill.Persuasion.Id).Modifier.Should().Be(1, "at least +1");
+    }
+
+    [Fact]
+    public void Calculate_WithElegantCourtier_AddsTheWisdomModifierToPersuasionOnly()
+    {
+        // Arrange - WIS 8 (-1): no minimum here; level 7: proficiency bonus 3
+        var input = Input(level: 7, scores: Flat(wisdom: 8, charisma: 10), proficiencies: [Skill.Persuasion.Id], features: [CheckBonuses.ElegantCourtierFeatureIds[0]]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Skills.Single(s => s.SkillId == Skill.Persuasion.Id).Modifier.Should().Be(2);
+        stats.Skills.Single(s => s.SkillId == Skill.Deception.Id).Modifier.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData("observant_2014", 15)]
+    [InlineData("observant_2024", 10)]
+    public void Calculate_WithObservant_AddsFiveToPassivePerceptionOnlyFor2014(string featId, int expected)
+    {
+        // Arrange - Wisdom modifier 0
+        var input = Input(scores: Flat(wisdom: 10), feats: [featId]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.PassivePerception.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("glory-7-aura-of-alacrity")]
+    [InlineData("glory-2024-7-aura-of-alacrity")]
+    public void Calculate_WithAuraOfAlacrity_AddsTenFeet(string featureId)
+    {
+        // Arrange
+        var input = Input(level: 7, features: [featureId]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Speed.Should().Be(40);
+    }
+
+    [Theory]
+    [InlineData("mark_of_passage")]
+    [InlineData("transmuted_anatomy")]
+    public void Calculate_WithAFiveFootFeat_AddsFiveFeet(string featId)
+    {
+        // Arrange
+        var input = Input(feats: [featId]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.Speed.Should().Be(35);
+    }
+
+    [Fact]
+    public void Calculate_WithAStensiaHuman_AddsTwoHitPointsPerLevel()
+    {
+        // Arrange - level 3, d10 and CON 14 (+2) is 28 on its own; Tough adds 2 a level
+        var input = Input(level: 3, hitDie: "1d10", raceId: "human", subraceId: "stensia_human_innistrad_psi");
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.MaxHitPoints.Should().Be(34);
+    }
+
+    [Theory]
+    [InlineData(16, 16)]
+    [InlineData(8, 12)]
+    public void Calculate_WithDragonHide_UsesThirteenPlusDexterityWhenItIsTheHighest(int dexterity, int expected)
+    {
+        // Arrange - plain 10 + DEX would be 13 at DEX 16 (+3) and 9 at DEX 8 (-1)
+        var input = Input(scores: Flat(dexterity: dexterity), unarmoredArmorClasses: [.. ArmorClassSources.For(["dragon_hide"])]);
+
+        // Act
+        var stats = CharacterStatsCalculator.Calculate(input);
+
+        // Assert
+        stats.ArmorClass.Should().Be(expected);
+    }
+
+    [Fact]
+    public void ArmorClassSources_WithoutDragonHide_GivesNothing()
+    {
+        ArmorClassSources.For(["tough_2014"]).Should().BeEmpty();
+    }
+
+    [Fact]
     public void Calculate_WithNoneOfThose_LeavesSkillsAndInitiativeAtTheirModifiers()
     {
         // Arrange
@@ -946,7 +1109,8 @@ public class CharacterStatsCalculatorTests
 
     private static int GetBonus(int level) => CharacterStatsCalculator.GetProficiencyBonus(level);
 
-    private static Dictionary<string, int> Flat(int dexterity = 10) => Scores(strength: 10, dexterity: dexterity, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10);
+    private static Dictionary<string, int> Flat(int dexterity = 10, int intelligence = 10, int wisdom = 10, int charisma = 10) =>
+        Scores(strength: 10, dexterity: dexterity, constitution: 10, intelligence: intelligence, wisdom: wisdom, charisma: charisma);
     private static CharacterStatsInput Input(
         int level = 1,
         string hitDie = "1d10",

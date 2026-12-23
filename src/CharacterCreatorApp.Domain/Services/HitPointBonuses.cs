@@ -24,6 +24,9 @@ public static class HitPointBonuses
     /// </summary>
     public static readonly IReadOnlyList<string> DraconicSorcererSubclassIds = ["draconic", "draconic-2024"];
 
+    /// <summary>The Stensia human's Tough trait (Plane Shift: Innistrad), a subrace: 2 more hit points per level.</summary>
+    public static readonly IReadOnlyList<string> ToughSubraceIds = ["stensia_human_innistrad_psi"];
+
     /// <summary>The Tough feat, in both editions the data carries: 2 more hit points per level.</summary>
     public static readonly IReadOnlyList<string> ToughFeatIds = ["tough_2014", "tough_2024"];
 
@@ -56,6 +59,11 @@ public static class HitPointBonuses
         }
 
         if (featIds.Any(ToughFeatIds.Contains))
+        {
+            bonus += 2;
+        }
+
+        if (subraceId != null && ToughSubraceIds.Contains(subraceId))
         {
             bonus += 2;
         }

@@ -265,6 +265,7 @@ public partial class SeedDataIntegrityTests
         subclasses.Select(s => s.Id).Should().Contain(HitPointBonuses.DraconicSorcererSubclassIds);
         feats.Select(f => f.Id).Should().Contain(HitPointBonuses.ToughFeatIds);
         feats.Select(f => f.Id).Should().Contain(HitPointBonuses.BoonOfFortitudeFeatIds);
+        races.SelectMany(r => r.Subraces).Select(s => s.Id).Should().Contain(HitPointBonuses.ToughSubraceIds);
     }
 
     [Fact]
@@ -284,6 +285,9 @@ public partial class SeedDataIntegrityTests
             .Concat(races.SelectMany(r => r.Subraces).SelectMany(s => s.Traits.Select(t => (Owner: s.Id, t.Name))))
             .Where(t => t.Name == "Dwarven Toughness" && !HitPointBonuses.DwarvenToughnessSubraceIds.Contains(t.Owner) && !HitPointBonuses.DwarvenToughnessRaceIds.Contains(t.Owner))
             .Select(t => $"trait of {t.Owner}: {t.Name}");
+        var toughTrait = RaceAndSubraceTraits(races)
+            .Where(t => t.Name == "Tough" && !HitPointBonuses.ToughSubraceIds.Contains(t.Owner))
+            .Select(t => $"trait of {t.Owner}: {t.Name}");
         var subclass = features
             .Where(f => f.Name == "Draconic Resilience" && (f.SubclassId == null || !HitPointBonuses.DraconicSorcererSubclassIds.Contains(f.SubclassId)))
             .Select(f => $"feature of {f.SubclassId ?? f.ClassId}: {f.Name}");
@@ -295,7 +299,7 @@ public partial class SeedDataIntegrityTests
             .Select(f => $"feat {f.Id}");
 
         // Assert
-        racial.Concat(subclass).Concat(tough).Concat(boon).Should().BeEmpty("HitPointBonuses has to list every source of a hit point bonus");
+        racial.Concat(toughTrait).Concat(subclass).Concat(tough).Concat(boon).Should().BeEmpty("HitPointBonuses has to list every source of a hit point bonus");
     }
 
     [Fact]
@@ -304,12 +308,20 @@ public partial class SeedDataIntegrityTests
         // Arrange - the domain names these ids to add to checks and initiative; renamed data would drop the bonus
         var features = await ReadAsync<FeatureIdRow>("ClassFeatures.json");
         var feats = await ReadAsync<IdRow>("Feats.json");
+        var races = await ReadAsync<RaceSeedRow>("Races.json");
 
         // Act & Assert
         features.Select(f => f.Id).Should().Contain(CheckBonuses.JackOfAllTradesFeatureIds);
         features.Select(f => f.Id).Should().Contain(CheckBonuses.RemarkableAthleteFeatureIds);
         feats.Select(f => f.Id).Should().Contain(CheckBonuses.Alert2014FeatIds);
         feats.Select(f => f.Id).Should().Contain(CheckBonuses.Alert2024FeatIds);
+        feats.Select(f => f.Id).Should().Contain(CheckBonuses.Observant2014FeatIds);
+        features.Select(f => f.Id).Should().Contain(CheckBonuses.JackOfAllTradesSkillOnlyFeatureIds);
+        features.Select(f => f.Id).Should().Contain(CheckBonuses.ProficiencyInitiativeFeatureIds);
+        features.Select(f => f.Id).Should().Contain(CheckBonuses.InitiativeAbilityFeatures.Keys);
+        features.Select(f => f.Id).Should().Contain(CheckBonuses.OtherworldlyGlamourFeatureIds);
+        features.Select(f => f.Id).Should().Contain(CheckBonuses.ElegantCourtierFeatureIds);
+        races.Select(r => r.Id).Should().Contain(CheckBonuses.ProficiencyInitiativeRaceIds);
     }
 
     [Fact]
@@ -320,7 +332,9 @@ public partial class SeedDataIntegrityTests
         // 2024 Remarkable Athlete gives advantage, not a number, so it is left out on purpose
         var features = await ReadAsync<FeatureIdRow>("ClassFeatures.json");
         var feats = await ReadAsync<FeatEditionRow>("Feats.json");
+        var races = await ReadAsync<RaceSeedRow>("Races.json");
         const string RemarkableAthlete2024 = "champion-2024-3-remarkable-athlete";
+        const string Observant2024 = "observant_2024";
 
         // Act
         var jack = features
@@ -333,8 +347,22 @@ public partial class SeedDataIntegrityTests
             .Where(f => f.Name == "Alert" && !CheckBonuses.Alert2014FeatIds.Contains(f.Id) && !CheckBonuses.Alert2024FeatIds.Contains(f.Id))
             .Select(f => $"feat {f.Id}");
 
+        var observant = feats
+            .Where(f => f.Name == "Observant" && f.Id != Observant2024 && !CheckBonuses.Observant2014FeatIds.Contains(f.Id))
+            .Select(f => $"feat {f.Id}");
+        var initiativeFeatures = features
+            .Where(f => f.Name is "Dread Ambusher" or "Rakish Audacity" or "Tactical Wit" or "Temporal Awareness" && !CheckBonuses.InitiativeAbilityFeatures.ContainsKey(f.Id))
+            .Concat(features.Where(f => f.Name == "Aura of the Sentinel" && !CheckBonuses.ProficiencyInitiativeFeatureIds.Contains(f.Id)))
+            .Concat(features.Where(f => f.Name == "Otherworldly Glamour" && !CheckBonuses.OtherworldlyGlamourFeatureIds.Contains(f.Id)))
+            .Concat(features.Where(f => f.Name == "Elegant Courtier" && !CheckBonuses.ElegantCourtierFeatureIds.Contains(f.Id)))
+            .Select(f => $"feature {f.Id}");
+        var hareTrigger = RaceAndSubraceTraits(races)
+            .Where(t => t.Name == "Hare-Trigger" && !CheckBonuses.ProficiencyInitiativeRaceIds.Contains(t.Owner))
+            .Select(t => $"trait of {t.Owner}: {t.Name}");
+
         // Assert
-        jack.Concat(athlete).Concat(alert).Should().BeEmpty("CheckBonuses has to list every source of a check or initiative bonus");
+        jack.Concat(athlete).Concat(alert).Concat(observant).Concat(initiativeFeatures).Concat(hareTrigger)
+            .Should().BeEmpty("CheckBonuses has to list every source of a check or initiative bonus");
     }
 
     [Fact]
@@ -357,8 +385,8 @@ public partial class SeedDataIntegrityTests
         // Fast Movement or a Mobile would otherwise give nothing
         var features = await ReadAsync<FeatureIdRow>("ClassFeatures.json");
         var feats = await ReadAsync<FeatEditionRow>("Feats.json");
-        string[] featureNames = ["Unarmored Movement", "Fast Movement", "Roving", "Superior Mobility"];
-        string[] featNames = ["Mobile", "Speedy", "Squat Nimbleness", "Boon of Speed"];
+        string[] featureNames = ["Unarmored Movement", "Fast Movement", "Roving", "Superior Mobility", "Aura of Alacrity"];
+        string[] featNames = ["Mobile", "Speedy", "Squat Nimbleness", "Boon of Speed", "Mark of Passage", "Transmuted Anatomy"];
 
         // Act
         var missingFeatures = features
@@ -371,6 +399,35 @@ public partial class SeedDataIntegrityTests
         // Assert
         missingFeatures.Concat(missingFeats).Should().BeEmpty("SpeedBonuses has to list every source of a speed bonus");
     }
+
+    [Fact]
+    public async Task TheIdsArmorClassSourcesNames_AreInTheSeedData()
+    {
+        // Arrange - the domain names these ids to give an armour class; renamed data would drop it
+        var feats = await ReadAsync<IdRow>("Feats.json");
+
+        // Act & Assert
+        feats.Select(f => f.Id).Should().Contain(ArmorClassSources.DragonHideFeatIds);
+    }
+
+    [Fact]
+    public async Task EveryArmorClassFeatInTheSeedData_IsOneArmorClassSourcesCounts()
+    {
+        // Arrange - the other way round: a reprint of Dragon Hide would otherwise give no armour class
+        var feats = await ReadAsync<FeatEditionRow>("Feats.json");
+
+        // Act
+        var missing = feats
+            .Where(f => f.Name == "Dragon Hide" && !ArmorClassSources.DragonHideFeatIds.Contains(f.Id))
+            .Select(f => $"feat {f.Id}");
+
+        // Assert
+        missing.Should().BeEmpty("ArmorClassSources has to list every feat that gives an armour class");
+    }
+
+    private static IEnumerable<(string Owner, string Name)> RaceAndSubraceTraits(IEnumerable<RaceSeedRow> races) =>
+        races.SelectMany(r => r.Traits.Select(t => (Owner: r.Id, t.Name)))
+            .Concat(races.SelectMany(r => r.Subraces).SelectMany(s => s.Traits.Select(t => (Owner: s.Id, t.Name))));
 
     [Fact]
     public async Task FeatsInBothEditions_HaveTheirEditionInTheirIdAndOneNamePerEdition()

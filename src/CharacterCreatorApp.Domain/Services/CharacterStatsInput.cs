@@ -71,7 +71,7 @@ public sealed record CharacterStatsInput(
             SubclassId: subclass?.Id,
             FeatIds: featIds,
             FeatureIds: CharacterFeatures.ClassFeaturesFor(@class, subclass, level).Select(f => f.Id).ToList(),
-            UnarmoredArmorClasses: new[] { race.UnarmoredArmorClass }.OfType<UnarmoredArmorClass>().Concat(@class.UnarmoredArmorClassesWith(subclass)).ToList(),
+            UnarmoredArmorClasses: new[] { race.UnarmoredArmorClass }.OfType<UnarmoredArmorClass>().Concat(@class.UnarmoredArmorClassesWith(subclass)).Concat(ArmorClassSources.For(featIds)).ToList(),
             ArmorClassBonus: race.ArmorClassBonus,
             SpellSlots: @class.SpellSlotsAt(level, subclass),
             SpellcastingSources: new[] { @class.SpellcastingAt(level, subclass) }.OfType<SpellcastingSource>().Concat(bonusSpellcasting).ToList(),

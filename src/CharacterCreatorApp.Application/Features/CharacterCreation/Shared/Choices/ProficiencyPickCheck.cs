@@ -15,6 +15,11 @@ namespace CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Choi
 /// skill, proficiency, tool and improvements steps for what is known by then, and at finalize for
 /// all of it. A tool picked twice (a dwarf's smith's tools and a Guild Artisan's), or a skill two
 /// Skilled feats both pick, is refused the same way.
+///
+/// What the subclass gives refuses only the picks of the proficiencies step, which asks for another
+/// whenever a subclass comes or gives more (a monk's Insight, then the Way of Mercy's). A race's or
+/// feat's pick stays, as the books have it ("if you don't already have it"): no step of the level-up
+/// that brings the subclass could pick another.
 /// </summary>
 public static class ProficiencyPickCheck
 {
@@ -36,6 +41,7 @@ public static class ProficiencyPickCheck
         IReadOnlyList<FeatProficiencyPick>? featPicks = null)
     {
         var sources = new Dictionary<string, string>();
+        var givenBySubclass = ToolPicks.GivenBySubclass(draft, @class);
 
         Add(race?.RaceProficiencies.Select(p => p.ProficiencyId), race?.Name);
         Add(subrace?.SubraceProficiencies.Select(p => p.ProficiencyId), subrace?.Name);
@@ -44,7 +50,7 @@ public static class ProficiencyPickCheck
 
         var racePicks = $"the {subrace?.Name ?? race?.Name} skill picks";
         var classPicksName = $"the {@class?.Name} proficiency picks";
-        const string toolPicksName = "another tool pick";
+        const string toolPicksName = "another skill or tool pick";
         const string featPicksName = "a feat's skill or tool picks";
 
         if (raceSkillPicks is not null)
@@ -56,14 +62,18 @@ public static class ProficiencyPickCheck
         if (classPicks is not null)
         {
             Add(draft.SelectedRaceSkillIds, racePicks);
-            return FirstRepeated(classPicks, classPicksName);
+            return FirstRepeated(classPicks, classPicksName, isProficienciesStep: true);
         }
 
         if (toolPicks is not null)
         {
             Add(draft.SelectedRaceSkillIds, racePicks);
             Add(draft.SelectedClassProficiencyIds, classPicksName);
-            return FirstRepeated(toolPicks.SelectMany(p => p), toolPicksName);
+
+            // A subclass's skills may come long after a feat's: a level-up to it has no step that
+            // could change the feat's pick, so this one says so
+            Add(draft.FeatProficiencyPicks.SelectMany(p => p.ProficiencyIds), featPicksName);
+            return FirstRepeated(toolPicks.SelectMany(p => p), toolPicksName, isProficienciesStep: true);
         }
 
         // The improvements step comes after the others, so every other pick is known by then
@@ -76,14 +86,19 @@ public static class ProficiencyPickCheck
         }
 
         return FirstRepeated(draft.SelectedRaceSkillIds, racePicks)
-            ?? FirstRepeated(draft.SelectedClassProficiencyIds, classPicksName)
-            ?? FirstRepeated(draft.ToolPicks.SelectMany(p => p), toolPicksName)
+            ?? FirstRepeated(draft.SelectedClassProficiencyIds, classPicksName, isProficienciesStep: true)
+            ?? FirstRepeated(draft.ToolPicks.SelectMany(p => p), toolPicksName, isProficienciesStep: true)
             ?? FirstRepeated(draft.FeatProficiencyPicks.SelectMany(p => p.ProficiencyIds), featPicksName);
 
-        Error? FirstRepeated(IEnumerable<string> picks, string pickedIn)
+        Error? FirstRepeated(IEnumerable<string> picks, string pickedIn, bool isProficienciesStep = false)
         {
             foreach (var id in picks)
             {
+                if (isProficienciesStep && givenBySubclass.Contains(id))
+                {
+                    return CharacterDraftErrors.ProficiencyAlreadyGiven(id, draft.SubclassIn(@class)!.Name);
+                }
+
                 if (sources.TryGetValue(id, out var source))
                 {
                     return CharacterDraftErrors.ProficiencyAlreadyGiven(id, source);

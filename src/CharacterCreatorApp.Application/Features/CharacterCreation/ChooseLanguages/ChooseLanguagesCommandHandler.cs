@@ -40,7 +40,7 @@ public class ChooseLanguagesCommandHandler(
         }
 
         // A 2024 ranger's two picks come at level 2
-        if (draft.Level is not { } level)
+        if (draft.Level is null)
         {
             return CharacterDraftErrors.LevelRequired("selecting languages");
         }
@@ -78,16 +78,8 @@ public class ChooseLanguagesCommandHandler(
             return CharacterDraftErrors.InvalidLanguageIds(invalid);
         }
 
-        // A pick the character already has from their race, background or class would be wasted:
-        // the built character knows each language once, so it would end up a language short.
-        var alreadyKnown = LanguageResolver
-            .ResolveIds(LanguageResolver.GivenBy(race, background, @class, level), choosable)
-            .ToHashSet();
-
-        var repeated = choosable
-            .Where(l => alreadyKnown.Contains(l.Id) && command.LanguageIds.Contains(l.Id))
-            .Select(l => l.Name)
-            .ToList();
+        // A pick the character already has would leave it a language short
+        var repeated = LanguageResolver.FindAlreadyGiven(draft, command.LanguageIds, race, background, @class, choosable);
 
         if (repeated.Count != 0)
         {

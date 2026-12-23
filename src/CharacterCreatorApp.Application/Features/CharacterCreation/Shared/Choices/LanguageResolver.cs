@@ -1,5 +1,6 @@
 using CharacterCreatorApp.Application.ReadModels.Languages;
 using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
+using CharacterCreatorApp.Domain.DomainModels.Characters;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
 using CharacterCreatorApp.Domain.DomainModels.Races;
 
@@ -16,13 +17,21 @@ namespace CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Choi
 public static class LanguageResolver
 {
     /// <summary>
-    /// The languages the character knows without picking them, as the data names them: the race's,
-    /// the background's and the class's by this level. What is not chosen yet gives none.
+    /// The names of the picks the race, background, class or subclass gives already: each would be
+    /// wasted, since the character knows a language once. The languages step and finalize both refuse them.
     /// </summary>
-    public static IEnumerable<string> GivenBy(Race? race, Background? background, Class? @class, int? level) =>
-        (race?.RaceLanguages.Select(l => l.Language) ?? [])
-            .Concat(background?.NamedLanguages ?? [])
-            .Concat(@class != null && level is { } reached ? @class.NamedLanguagesAt(reached) : []);
+    public static List<string> FindAlreadyGiven(
+        CharacterDraft draft,
+        IReadOnlyCollection<string> picks,
+        Race race,
+        Background background,
+        Class @class,
+        IReadOnlyCollection<LanguageReadModel> languages)
+    {
+        var given = ResolveIds(draft.LanguagesGiven(race, background, @class), languages).ToHashSet();
+
+        return languages.Where(l => given.Contains(l.Id) && picks.Contains(l.Id)).Select(l => l.Name).ToList();
+    }
 
     public static List<string> ResolveIds(IEnumerable<string> namesOrIds, IReadOnlyCollection<LanguageReadModel> languages)
     {

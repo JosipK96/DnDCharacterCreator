@@ -79,7 +79,7 @@ public class Class
     public string AlwaysPreparedSourceNameOf(string spellId, int level, Subclass? subclass) =>
         subclass != null && !AlwaysPreparedSpells.Any(s => s.SpellId == spellId && s.Level <= level) ? subclass.Name : Name;
 
-    /// <summary>The languages the class's own features give, from the level each is given. A subclass's are not read.</summary>
+    /// <summary>The languages the class's own features give, from the level each is given. A subclass's are its own (Subclass.LanguageGrants).</summary>
     public List<ClassLanguageGrant> LanguageGrants { get; set; } = [];
 
     /// <summary>How many languages the class lets a character of this level pick in all: a 2014 ranger's one at 1, two at 6, three at 14.</summary>
@@ -88,7 +88,7 @@ public class Class
     /// <summary>The languages the class itself teaches by this level, by display name: a druid's Druidic.</summary>
     public IEnumerable<string> NamedLanguagesAt(int level) => LanguageGrants.Where(g => g.Level <= level).SelectMany(g => g.Languages);
 
-    /// <summary>The expertise the class's own features let the player pick, from the level each is given. A subclass's is not read.</summary>
+    /// <summary>The expertise the class's own features let the player pick, from the level each is given. A subclass's comes with its proficiencies (SubclassProficiencyGrant.GivesExpertise).</summary>
     public List<ClassExpertiseGrant> ExpertiseGrants { get; set; } = [];
 
     /// <summary>
@@ -177,11 +177,12 @@ public class Class
     /// <summary>
     /// The choices a character of this class gains on reaching this level from the one before,
     /// as DraftChoice names: a subclass from SubclassLevel on, a language a feature lets the player
-    /// pick, the improvements step for an improvement at one of AsiLevels, or a Fighting Style or
-    /// expertise a feature gives, and spells when the spell table, the prepared count
-    /// or the subclass's own spells change. A subclass picked at this level may be any of the
-    /// class's, so what any of them would bring counts. The scores are the character's final
-    /// ones, which a 2014 cleric's prepared count follows.
+    /// pick, the languages or proficiencies step for what the subclass gives, picked or not (one it
+    /// gives may be picked already, and another is then picked in its place), the improvements step
+    /// for an improvement at one of AsiLevels, or a Fighting Style or expertise a feature gives, and
+    /// spells when the spell table, the prepared count or the subclass's own spells change. A
+    /// subclass picked at this level may be any of the class's, so what any of them would bring
+    /// counts. The scores are the character's final ones, which a 2014 cleric's prepared count follows.
     /// </summary>
     public IReadOnlyList<string> ChoicesGainedAt(int level, Subclass? subclass, IReadOnlyDictionary<string, int> abilityScores)
     {
@@ -196,9 +197,18 @@ public class Class
             choices.Add(DraftChoice.Subclass);
         }
 
-        if (LanguageChoiceCountAt(level) > LanguageChoiceCountAt(level - 1))
+        // A subclass picked now brings everything it gives up to this level
+        bool IsGained(int grantLevel) => picksSubclass ? grantLevel <= level : grantLevel == level;
+
+        if (LanguageChoiceCountAt(level) > LanguageChoiceCountAt(level - 1)
+            || subclassesAfter.Any(s => s?.LanguageGrants.Exists(g => IsGained(g.Level)) == true))
         {
             choices.Add(DraftChoice.Languages);
+        }
+
+        if (subclassesAfter.Any(s => s?.ProficiencyGrants.Exists(g => IsGained(g.Level)) == true))
+        {
+            choices.Add(DraftChoice.Proficiencies);
         }
 
         var gainsImprovement = AsiLevels.Contains(level);

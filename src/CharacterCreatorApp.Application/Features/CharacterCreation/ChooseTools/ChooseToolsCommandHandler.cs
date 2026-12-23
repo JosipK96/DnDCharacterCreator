@@ -9,8 +9,9 @@ using CharacterCreatorApp.Domain.Common.Results;
 namespace CharacterCreatorApp.Application.Features.CharacterCreation.ChooseTools;
 
 /// <summary>
-/// Saves the tools picked for what the race, background and class offer (ToolPicks.SlotsFor),
-/// one pick per choice. A tool the character already has, or one picked twice, is refused.
+/// Saves the tools picked for what the race, background and class offer, and the skills and tools
+/// for what the subclass does (ToolPicks.SlotsFor), one pick per choice. One the character already
+/// has, or one picked twice, is refused.
 /// </summary>
 public class ChooseToolsCommandHandler(
     ICharacterDraftRepository characterDraftRepository,
@@ -44,7 +45,7 @@ public class ChooseToolsCommandHandler(
         }
 
         var (race, background, @class) = selections.Value;
-        var invalid = ToolPicks.FindInvalidPick(command.Picks, ToolPicks.SlotsFor(race, background, @class));
+        var invalid = ToolPicks.FindInvalidPick(command.Picks, ToolPicks.SlotsFor(draft, race, background, @class));
 
         if (invalid is not null)
         {

@@ -23,6 +23,7 @@ public static class CharacterMappings
         BackgroundFeatId: owed.BackgroundFeatId,
         Languages: owed.Languages,
         KnownLanguageIds: owed.KnownLanguageIds,
+        SubclassProficiencyIds: owed.SubclassProficiencyIds,
         HitDieSize: owed.HitDieSize,
         HitDieFixedValue: owed.HitDieFixedValue);
 

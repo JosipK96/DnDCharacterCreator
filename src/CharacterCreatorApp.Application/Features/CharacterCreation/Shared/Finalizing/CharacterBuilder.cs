@@ -69,7 +69,11 @@ public static class CharacterBuilder
             sources.Class,
             sources.Feats,
             draft.FeatProficiencyPicks.SelectMany(pick => pick.ProficiencyIds)));
-        character.SetExpertise(draft.ExpertisePicks.SelectMany(pick => pick.ProficiencyIds));
+
+        // A Scout's and a Knowledge cleric's come with the skill, without a pick of their own
+        character.SetExpertise(draft.ExpertisePicks.SelectMany(pick => pick.ProficiencyIds)
+            .Concat(sources.Subclass?.ExpertiseIdsAt(draft.Level!.Value) ?? [])
+            .Concat(ToolPicks.PickedWithExpertise(draft, sources.Race, sources.Background, sources.Class)));
 
         // What the player picked, for the class, the race (a high elf's cantrip) and feats (Magic
         // Initiate's), what feats grant, what the class and subclass always have prepared at this level (a
@@ -125,8 +129,8 @@ public static class CharacterBuilder
             .Concat(draft.SelectedFeatIds);
 
     /// <summary>
-    /// Every proficiency the character ends up with: what the race, subrace, background, class and
-    /// feats give, and what the player picked for them. The expertise step picks from these before
+    /// Every proficiency the character ends up with: what the race, subrace, background, class,
+    /// subclass and feats give, and what the player picked for them. The expertise step picks from these before
     /// the character is built, so it passes the feats and their picks as the step has them, and
     /// null for what is not chosen yet.
     /// </summary>
@@ -142,6 +146,7 @@ public static class CharacterBuilder
             .Concat(subrace?.SubraceProficiencies.Select(p => p.ProficiencyId) ?? [])
             .Concat(background?.BackgroundProficiencies.Select(p => p.ProficiencyId) ?? [])
             .Concat(@class.ClassProficiencies.Select(p => p.ProficiencyId))
+            .Concat(ToolPicks.GivenBySubclass(draft, @class))
             .Concat(draft.SelectedClassProficiencyIds)
             .Concat(draft.SelectedRaceSkillIds)
             .Concat(draft.ToolPicks.SelectMany(pick => pick))
@@ -169,12 +174,12 @@ public static class CharacterBuilder
     }
 
     /// <summary>
-    /// Every language the character ends up knowing: the race's, the background's and the class's
-    /// own (a druid's Druidic), the ones feats grant, and the ones the player picked.
+    /// Every language the character ends up knowing: the race's, the background's, the class's and
+    /// the subclass's own (a druid's Druidic), the ones feats grant, and the ones the player picked.
     /// </summary>
     private static List<string> ResolveLanguageIds(CharacterDraft draft, CharacterSources sources) =>
         LanguageResolver.ResolveIds(
-            LanguageResolver.GivenBy(sources.Race, sources.Background, sources.Class, draft.Level)
+            draft.LanguagesGiven(sources.Race, sources.Background, sources.Class)
                 .Concat(sources.Feats.SelectMany(f => f.GrantedLanguageIds))
                 .Concat(draft.SelectedLanguageIds),
             sources.Languages);

@@ -115,8 +115,17 @@ public static class DraftCompletenessChecker
                 level, race.Name, @class.Name, background.Name, requiredLanguages, draft.SelectedLanguageIds.Count);
         }
 
-        // A dwarf's artisan's tools, a Criminal's gaming set, a bard's instruments
-        var toolError = ToolPicks.FindInvalidPick(draft.ToolPicks, ToolPicks.SlotsFor(race, background, @class));
+        // The step refuses these too, but the subclass may have changed since
+        var repeatedLanguages = LanguageResolver.FindAlreadyGiven(
+            draft, draft.SelectedLanguageIds, race, background, @class, sources.Languages);
+
+        if (repeatedLanguages.Count != 0)
+        {
+            return CharacterDraftErrors.LanguagesAlreadyKnown(repeatedLanguages);
+        }
+
+        // A dwarf's artisan's tools, a Criminal's gaming set, a bard's instruments, a Lore bard's skills
+        var toolError = ToolPicks.FindInvalidPick(draft.ToolPicks, ToolPicks.SlotsFor(draft, race, background, @class));
 
         if (toolError is not null)
         {
@@ -190,7 +199,8 @@ public static class DraftCompletenessChecker
                 sources.Background,
                 sources.Class,
                 sources.Feats,
-                draft.FeatProficiencyPicks.SelectMany(pick => pick.ProficiencyIds)));
+                draft.FeatProficiencyPicks.SelectMany(pick => pick.ProficiencyIds)),
+            ToolPicks.PickedWithExpertise(draft, sources.Race, sources.Background, sources.Class));
 
     // A level-up adds its hit points, and every result kept is for a level the character has and
     // one its die rolls: an edit may have lowered the level, or a reseed changed the die

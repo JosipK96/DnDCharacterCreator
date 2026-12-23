@@ -60,7 +60,8 @@ public class ChooseExpertiseCommandHandler(
             command.Picks,
             ExpertisePicks.ChoicesFor(@class, level, feats),
             CharacterBuilder.ProficiencyIds(
-                draft, race, subrace, background, @class, feats, draft.FeatProficiencyPicks.SelectMany(pick => pick.ProficiencyIds)));
+                draft, race, subrace, background, @class, feats, draft.FeatProficiencyPicks.SelectMany(pick => pick.ProficiencyIds)),
+            ToolPicks.PickedWithExpertise(draft, race, background, @class));
 
         if (invalidPick is not null)
         {

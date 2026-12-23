@@ -24,18 +24,23 @@ public static class ExpertisePicks
 
     /// <summary>
     /// Why the picks are not the ones the character owes, or null when they fill every choice:
-    /// each with proficiencies the character has, and none picked twice. The order of the picks
-    /// says nothing; each names the class or feat it is for.
+    /// each with proficiencies the character has, and none picked twice or picked with expertise
+    /// for the subclass already (ToolPicks.PickedWithExpertise). The order of the picks says
+    /// nothing; each names the class or feat it is for. One a subclass gives expertise in without a
+    /// pick may stay: a rogue's Survival from level 1, then the Scout's.
     /// </summary>
     public static Error? FindInvalidPick(
-        IReadOnlyList<ExpertisePick> picks, IReadOnlyList<ExpertiseChoice> choices, IReadOnlyCollection<string> proficiencyIds)
+        IReadOnlyList<ExpertisePick> picks,
+        IReadOnlyList<ExpertiseChoice> choices,
+        IReadOnlyCollection<string> proficiencyIds,
+        IEnumerable<string> pickedForSubclass)
     {
         if (picks.Count != choices.Count || choices.Any(c => picks.All(p => p.SourceId != c.SourceId)))
         {
             return CharacterErrors.ExpertiseIncomplete(choices, picks.Count);
         }
 
-        var picked = new HashSet<string>();
+        var picked = pickedForSubclass.ToHashSet();
 
         foreach (var choice in choices)
         {

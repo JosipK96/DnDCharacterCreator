@@ -5,6 +5,7 @@ using CharacterCreatorApp.Application.ReadModels.Feats;
 using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Characters;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Feats;
 using CharacterCreatorApp.Domain.ValueObjects;
 
 using FluentAssertions;
@@ -131,6 +132,56 @@ public class ChooseExpertiseCommandHandlerTests : IDisposable
         AssertRefused(result, draft, "CharacterDraft.ExpertiseAlreadyPicked");
     }
 
+    [Fact]
+    public async Task Handle_WithASkillAFeatGivesExpertiseIn_ReturnsExpertiseAlreadyPicked()
+    {
+        // Arrange - a feat like Boon of Terror gives deception and its expertise; the rogue has it from the background
+        var draft = ArrangeDraft(level: 1);
+        ArrangeFeat(draft, new FeatReadModel
+        {
+            Id = "boon_of_terror", Name = "Boon of Terror", Description = "A feat.", Edition = RulesEdition.Edition2014, Source = "FRHoF",
+            GrantedProficiencyIds = ["deception"], GrantedExpertiseIds = ["deception"],
+        });
+
+        // Act
+        var result = await _sut.Handle(new ChooseExpertiseCommand(_draftId, [Pick("rogue", "stealth", "deception")]), _cts.Token);
+
+        // Assert
+        AssertRefused(result, draft, "CharacterDraft.ExpertiseAlreadyPicked");
+    }
+
+    [Theory]
+    // Stealth is the background's, so Keen Mind's pick of it is expertise; arcana is new, so it is only proficiency
+    [InlineData("stealth", "stealth", "CharacterDraft.ExpertiseAlreadyPicked")]
+    [InlineData("arcana", "arcana", null)]
+    public async Task Handle_WithTheSkillOfAKeenMindPick_RefusesItOnlyWhenThePickGaveExpertise(string keenMindPick, string rogueSecondPick, string? refusal)
+    {
+        // Arrange
+        var draft = ArrangeDraft(level: 1);
+        ArrangeFeat(
+            draft,
+            new FeatReadModel
+            {
+                Id = "keen_mind_2024", Name = "Keen Mind", Description = "A feat.", Edition = RulesEdition.Edition2014, Source = "XPHB",
+                Choice = new FeatChoice { Type = FeatChoice.Skills, Count = 1, Options = ["stealth", "arcana"], ExpertiseWhenProficient = true },
+            },
+            keenMindPick);
+
+        // Act
+        var result = await _sut.Handle(new ChooseExpertiseCommand(_draftId, [Pick("rogue", "perception", rogueSecondPick)]), _cts.Token);
+
+        // Assert
+        if (refusal is null)
+        {
+            result.IsSuccess.Should().BeTrue(because: string.Join("; ", result.Errors.Select(e => e.Description)));
+            draft.ExpertisePicks.Should().ContainSingle();
+        }
+        else
+        {
+            AssertRefused(result, draft, refusal);
+        }
+    }
+
     [Theory]
     // None, another class's, and a feat's the character has not taken beside its own
     [InlineData]
@@ -242,6 +293,17 @@ public class ChooseExpertiseCommandHandlerTests : IDisposable
         _featRepositoryMock
             .Setup(r => r.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { skillExpert.Id })), _cts.Token))
             .ReturnsAsync([skillExpert]);
+    }
+
+    private void ArrangeFeat(CharacterDraft draft, FeatReadModel feat, params string[] proficiencyPicks)
+    {
+        draft.SetFeats(
+            [feat.Id],
+            null,
+            proficiencyPicks.Length == 0 ? null : [new FeatProficiencyPick { FeatId = feat.Id, ProficiencyIds = [.. proficiencyPicks] }]);
+        _featRepositoryMock
+            .Setup(r => r.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { feat.Id })), _cts.Token))
+            .ReturnsAsync([feat]);
     }
 
     private static Class Rogue()

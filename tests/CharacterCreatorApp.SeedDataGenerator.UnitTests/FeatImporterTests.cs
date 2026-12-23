@@ -170,6 +170,36 @@ public sealed class FeatImporterTests : IDisposable
     }
 
     [Fact]
+    public async Task Import_ExpertiseInANamedSkill_IsGivenWithoutAPick()
+    {
+        // Arrange - Aberrant Anatomy's Perception
+        WithFeats("""{"name": "Test Feat", "source": "PHB", "skillProficiencies": [{"perception": true}], "expertise": [{"perception": true}]}""");
+
+        // Act
+        var feat = (await ImporterAsync()).Import(new Dictionary<string, string>(), new RaceNames()).Single();
+
+        // Assert
+        feat.GrantedExpertiseIds.Should().Equal("perception");
+        feat.ExpertiseCount.Should().Be(0);
+    }
+
+    [Theory]
+    // The 2024 Keen Mind's wording; Skill Expert's expertise is a pick of its own
+    [InlineData("If you lack proficiency in the chosen skill, you gain proficiency in it, and if you already have proficiency in it, you gain {@variantrule Expertise|XPHB} in it.", true)]
+    [InlineData("Choose one skill.", false)]
+    public async Task Import_ASkillPickThatBecomesExpertiseWhenKnown_IsMarked(string text, bool expected)
+    {
+        // Arrange
+        WithFeats($$$"""{"name": "Test Feat", "source": "PHB", "skillProficiencies": [{"choose": {"from": ["insight", "perception"]}}], "entries": ["{{{text}}}"]}""");
+
+        // Act
+        var feat = (await ImporterAsync()).Import(new Dictionary<string, string>(), new RaceNames()).Single();
+
+        // Assert
+        feat.Choice!.ExpertiseWhenProficient.Should().Be(expected);
+    }
+
+    [Fact]
     public async Task Import_AChoiceFromAList_IsThatList()
     {
         // Arrange

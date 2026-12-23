@@ -6,6 +6,7 @@ using CharacterCreatorApp.Application.ReadModels.Proficiencies;
 using CharacterCreatorApp.Domain.DomainModels.Backgrounds;
 using CharacterCreatorApp.Domain.DomainModels.Characters;
 using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Domain.DomainModels.Feats;
 using CharacterCreatorApp.Domain.ValueObjects;
 
 using FluentAssertions;
@@ -145,6 +146,45 @@ public class GetExpertiseChoicesQueryHandlerTests : IDisposable
         choice.Options.Select(o => o.Id).Should().Equal("perception", "stealth");
     }
 
+    [Theory]
+    // Perception is the class's pick, so Keen Mind's pick of it is expertise; arcana is new, so it is only proficiency
+    [InlineData("perception", new[] { "stealth" })]
+    [InlineData("arcana", new[] { "arcana", "perception", "stealth" })]
+    public async Task Handle_WithAKeenMindPick_LeavesOutTheSkillItGaveExpertiseIn(string pick, string[] expected)
+    {
+        // Arrange
+        ArrangeDraft(level: 3);
+        ArrangeFeat(new FeatReadModel
+        {
+            Id = "keen_mind_2024", Name = "Keen Mind", Description = "A feat.", Edition = RulesEdition.Edition2014, Source = "XPHB",
+            Choice = new FeatChoice { Type = FeatChoice.Skills, Count = 1, Options = ["arcana", "perception"], ExpertiseWhenProficient = true },
+        });
+
+        // Act
+        var result = await _sut.Handle(new GetExpertiseChoicesQuery(_draftId, ["keen_mind_2024"], [pick]), _cts.Token);
+
+        // Assert
+        result.Value.Should().ContainSingle().Which.Options.Select(o => o.Id).Should().Equal(expected);
+    }
+
+    [Fact]
+    public async Task Handle_WithAFeatThatNamesItsExpertise_LeavesThatSkillOut()
+    {
+        // Arrange - Boon of Terror gives Intimidation and its expertise; the test's feat names stealth, a skill the bard has
+        ArrangeDraft(level: 3);
+        ArrangeFeat(new FeatReadModel
+        {
+            Id = "boon_of_terror", Name = "Boon of Terror", Description = "A feat.", Edition = RulesEdition.Edition2014, Source = "FRHoF",
+            GrantedProficiencyIds = ["stealth"], GrantedExpertiseIds = ["stealth"],
+        });
+
+        // Act
+        var result = await _sut.Handle(new GetExpertiseChoicesQuery(_draftId, ["boon_of_terror"], []), _cts.Token);
+
+        // Assert
+        result.Value.Should().ContainSingle().Which.Options.Select(o => o.Id).Should().Equal("perception");
+    }
+
     [Fact]
     public async Task Handle_WhenTheDraftIsNotTheirs_ReturnsNotFound()
     {
@@ -193,6 +233,11 @@ public class GetExpertiseChoicesQueryHandlerTests : IDisposable
         _cts.Dispose();
         GC.SuppressFinalize(this);
     }
+
+    private void ArrangeFeat(FeatReadModel feat) =>
+        _featRepositoryMock
+            .Setup(r => r.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { feat.Id })), _cts.Token))
+            .ReturnsAsync([feat]);
 
     private void ArrangeDraft(int level, bool hasClass = true)
     {

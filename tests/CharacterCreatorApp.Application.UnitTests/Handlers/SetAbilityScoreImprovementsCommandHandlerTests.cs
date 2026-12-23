@@ -709,6 +709,26 @@ public class SetAbilityScoreImprovementsCommandHandlerTests : IDisposable
         result.Errors[0].Code.Should().Be("CharacterDraft.ProficiencyAlreadyGiven");
     }
 
+    [Fact]
+    public async Task Handle_WithAKeenMindPickThatGivesExpertiseWhenKnown_AcceptsASkillTheCharacterHasAlready()
+    {
+        // Arrange - the 2024 Keen Mind: a skill the proficiencies step picked gives expertise in it
+        var draft = ArrangeDraft(level: 4, Fighter2024());
+        draft.SetClassProficiencies(["arcana"]);
+        var keenMind = KeenMind2024();
+        keenMind.Choice!.ExpertiseWhenProficient = true;
+        ArrangeFeats(keenMind);
+
+        var command = new SetAbilityScoreImprovementsCommand(_draftId, [], ["keen_mind_2024"], null, [Pick("keen_mind_2024", "arcana")]);
+
+        // Act
+        var result = await _sut.Handle(command, _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue(because: string.Join("; ", result.Errors.Select(e => e.Description)));
+        draft.FeatProficiencyPicks.Should().BeEquivalentTo([Pick("keen_mind_2024", "arcana")]);
+    }
+
     public static TheoryData<string[]> PicksKeenMindDoesNotOffer => new()
     {
         // Too many, too few, and one that is not among its five

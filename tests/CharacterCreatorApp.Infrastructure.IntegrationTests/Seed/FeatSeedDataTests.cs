@@ -77,6 +77,33 @@ public class FeatSeedDataTests
         });
     }
 
+    [Fact]
+    public async Task Feats_TheFixedExpertiseIsInASkillTheFeatGives()
+    {
+        // Act
+        var feats = await ReadFeatsAsync();
+
+        // Assert - Zhentarim Tactics' is for the day only, and not modelled
+        feats.Where(f => f.GrantedExpertiseIds.Count > 0).ToDictionary(f => f.Id, f => f.GrantedExpertiseIds).Should().BeEquivalentTo(
+            new Dictionary<string, List<string>>
+            {
+                ["aberrant_anatomy"] = ["perception"],
+                ["boon_of_terror"] = ["intimidation"],
+            });
+        feats.Where(f => f.GrantedExpertiseIds.Count > 0).Should().AllSatisfy(
+            f => f.GrantedProficiencyIds.Should().Contain(f.GrantedExpertiseIds));
+    }
+
+    [Fact]
+    public async Task Feats_OnlyTheOnesThatTurnAKnownSkillIntoExpertiseSayWhenProficient()
+    {
+        // Act
+        var feats = await ReadFeatsAsync();
+
+        // Assert
+        feats.Where(f => f.Choice?.ExpertiseWhenProficient == true).Select(f => f.Id).Should().BeEquivalentTo("keen_mind_2024", "observant_2024");
+    }
+
     [Theory]
     [InlineData("resilient_2014")]
     [InlineData("resilient_2024")]

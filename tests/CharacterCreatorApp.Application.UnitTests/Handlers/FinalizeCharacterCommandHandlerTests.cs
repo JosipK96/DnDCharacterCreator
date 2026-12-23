@@ -1484,6 +1484,70 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
         await AssertRogueIsRefused(draft, "CharacterDraft.ExpertiseAlreadyPicked");
     }
 
+    [Fact]
+    public async Task Handle_ARogueWithAFeatThatGivesExpertise_AddsItBesideThePicks()
+    {
+        // Arrange - Boon of Terror's way: the feat names the skill, which the rogue is proficient in from its class
+        var draft = CreateRogueDraft(level: 4, "stealth", "perception");
+        draft.SetAbilityScoreImprovements([]);
+        draft.SetFeats(["boon_of_terror"]);
+        ArrangeFeatsOf(NamedExpertiseFeat());
+
+        // Act
+        var created = await ArrangeAndFinalize(_draftId, _userId, draft, @class: Rogue());
+
+        // Assert
+        created.ExpertiseIds.Should().Equal("stealth", "perception", "insight");
+    }
+
+    [Fact]
+    public async Task Handle_ARogueWhoPicksTheExpertiseAFeatGives_ReturnsExpertiseAlreadyPicked()
+    {
+        // Arrange
+        var draft = CreateRogueDraft(level: 4, "stealth", "insight");
+        draft.SetAbilityScoreImprovements([]);
+        draft.SetFeats(["boon_of_terror"]);
+        ArrangeFeatsOf(NamedExpertiseFeat());
+
+        // Act & Assert
+        await AssertRogueIsRefused(draft, "CharacterDraft.ExpertiseAlreadyPicked");
+    }
+
+    [Theory]
+    // Perception comes with the class, so the pick is expertise; arcana is new, so it is only proficiency
+    [InlineData("perception", true)]
+    [InlineData("arcana", false)]
+    public async Task Handle_AKeenMindPickOfASkillTheCharacterHas_GivesExpertiseInIt(string pick, bool givesExpertise)
+    {
+        // Arrange
+        var draft = CreateRogueDraft(level: 4, "stealth", "insight");
+        draft.SetAbilityScoreImprovements([]);
+        draft.SetFeats(["keen_mind_2024"], null, [new FeatProficiencyPick { FeatId = "keen_mind_2024", ProficiencyIds = [pick] }]);
+        ArrangeFeatsOf(new FeatReadModel
+        {
+            Id = "keen_mind_2024", Name = "Keen Mind", Description = "A feat.", Edition = RulesEdition.Edition2014, Source = "PHB",
+            Choice = new FeatChoice { Type = FeatChoice.Skills, Count = 1, Options = ["perception", "arcana"], ExpertiseWhenProficient = true },
+        });
+
+        // Act
+        var created = await ArrangeAndFinalize(_draftId, _userId, draft, @class: Rogue());
+
+        // Assert
+        created.ProficiencyIds.Should().Contain(pick);
+        created.ExpertiseIds.Should().Equal(givesExpertise ? ["stealth", "insight", "perception"] : ["stealth", "insight"]);
+    }
+
+    private static FeatReadModel NamedExpertiseFeat() => new()
+    {
+        Id = "boon_of_terror", Name = "Boon of Terror", Description = "A feat.", Edition = RulesEdition.Edition2014, Source = "PHB",
+        GrantedProficiencyIds = ["insight"], GrantedExpertiseIds = ["insight"],
+    };
+
+    private void ArrangeFeatsOf(params FeatReadModel[] feats) =>
+        _featRepositoryMock
+            .Setup(r => r.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(feats.Select(f => f.Id))), _cts.Token))
+            .ReturnsAsync([.. feats]);
+
     [Theory]
     // A 2014 bard's level 3 and a 2024 bard's level 2
     [InlineData(3, false)]

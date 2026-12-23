@@ -79,6 +79,21 @@ public class CharacterDraftExpertiseTests
     }
 
     [Fact]
+    public void DropExpertisePicksIn_TakesBackThePicksThatNameThoseSkillsAndKeepsTheRest()
+    {
+        // Arrange - a rogue's pair that has Boon of Terror's Perception, and Skill Expert's other skill
+        var edit = CharacterDraft.StartEdit(Build(level: 1, Pick("rogue", "stealth", "perception"), Pick("skill_expert_2014", "insight")), Clock);
+
+        // Act
+        edit.DropExpertisePicksIn(["perception"]);
+        edit.AskForMissingExpertise([Rogue().ExpertiseChoiceAt(1)!, ExpertiseChoice.OfFeat("skill_expert_2014", "Skill Expert", 1)]);
+
+        // Assert
+        edit.ExpertisePicks.Should().BeEquivalentTo([Pick("skill_expert_2014", "insight")]);
+        edit.ChoicesNeeded.Should().Equal(DraftChoice.Improvements);
+    }
+
+    [Fact]
     public void AskForMissingExpertise_WithEveryPickMade_MarksNothing()
     {
         // Arrange - the class's two and Skill Expert's one

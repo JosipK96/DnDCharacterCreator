@@ -319,6 +319,21 @@ public class ImprovementsStepTests : WizardStepTestBase
     }
 
     [Fact]
+    public void Render_ForAFeatThatGivesExpertiseInASkillTheCharacterHas_StillOffersThatSkill()
+    {
+        // Arrange - the 2024 Keen Mind's skill pick becomes expertise when the Scholar's History is the one picked
+        var keenMind = Feat("keen-mind-xphb", "Keen Mind", choice: new(FeatChoiceApiResponse.Skills, 1, ["arcana", "history"], ExpertiseWhenProficient: true));
+        var background = Background("scholar-xphb", "Scholar", new("keen-mind-xphb", "Keen Mind", true), new BackgroundProficiencyApiResponse("history", "History", "skill"));
+        ArrangeLoad(Draft(level: 4, backgroundId: "scholar-xphb"), [Alert, keenMind], background: background);
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        OptionValues(cut.FindAll("select")[0]).Should().Equal("arcana", "history");
+    }
+
+    [Fact]
     public void Render_ForABackgroundFeatAskingForSkills_OffersOnlySkillsTheCharacterLacksAndSendsThemFirst()
     {
         // Arrange: a background that gives History and Skilled

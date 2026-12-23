@@ -177,6 +177,37 @@ public class StartCharacterEditCommandHandlerTests : IDisposable
         _created!.ChoicesNeeded.Should().Equal(isPicked ? [] : [DraftChoice.Improvements]);
     }
 
+    [Fact]
+    public async Task Handle_WithABuildThatPickedTheExpertiseItsFeatGivesNow_TakesThePickBackAndMarksTheStep()
+    {
+        // Arrange - saved before Boon of Terror's expertise was counted, with the wizard's pick on the same skill
+        var wizard = Wizard();
+        wizard.ExpertiseGrants = [new ClassExpertiseGrant { Level = 2, Count = 1, Options = ["arcana", "history"] }];
+        var build = Build(draft =>
+        {
+            draft.SetFeats(["boon_of_terror"]);
+            draft.ChooseExpertise([new ExpertisePick { SourceId = "wizard", ProficiencyIds = ["arcana"] }]);
+        });
+        var boon = new FeatReadModel
+        {
+            Id = "boon_of_terror", Name = "Boon of Terror", Description = "A feat.", Edition = RulesEdition.Edition2014, Source = "TCE",
+            GrantedProficiencyIds = ["arcana"], GrantedExpertiseIds = ["arcana"],
+        };
+        _draftRepositoryMock.Setup(r => r.GetBuildAsync(_character.Id, _userId, _cts.Token)).ReturnsAsync(build);
+        _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("wizard", _cts.Token)).ReturnsAsync(wizard);
+        _featRepositoryMock
+            .Setup(r => r.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { boon.Id })), _cts.Token))
+            .ReturnsAsync([boon]);
+
+        // Act
+        var result = await _sut.Handle(new StartCharacterEditCommand(_character.Id), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _created!.ExpertisePicks.Should().BeEmpty();
+        _created.ChoicesNeeded.Should().Equal(DraftChoice.Improvements);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

@@ -110,6 +110,8 @@ The rules that say *when* a character gets something are members of the entity i
 - `Class.SavingThrowAbilityIds` — the two saves a class is proficient in.
 - `Class.LanguageGrants` — the languages a class names and the picks it gives, by level
   (`Class.NamedLanguagesAt`, `Class.LanguageChoiceCountAt`).
+- `Class.SkillGrants` — the skills a class's features add to its level-1 pick, by level
+  (`Class.SkillChoiceCountAt`): a 2024 barbarian's third at 3.
 - `Class.ExpertiseGrants` — the expertise a class lets the player pick, by level
   (`Class.ExpertiseChoiceAt`); a feat's is `Feat.ExpertiseCount`.
 - `Subclass.ProficiencyGrants` and `Subclass.LanguageGrants` — what a subclass gives and lets the

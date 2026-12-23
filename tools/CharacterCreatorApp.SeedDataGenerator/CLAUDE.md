@@ -28,7 +28,9 @@ data feeds in `docs/conventions/dnd-rules.md`.
   `SubclassProficiencyParser` reads a subclass's proficiencies into `Subclass.ProficiencyGrants` the same way
   (with a Cavalier's or Samurai's language in place of its skill, `LanguagesInstead`),
   and the run fails on a sentence it cannot read; `ClassExpertiseParser` reads the
-  expertise it lets the player pick into `Class.ExpertiseGrants` the same way. A feat's is in its data
+  expertise it lets the player pick into `Class.ExpertiseGrants` the same way, and `ClassSkillParser`
+  the skills a class feature adds to the class's own pick into `Class.SkillGrants` (a 2024
+  barbarian's Primal Knowledge). A feat's is in its data
   (`Feat.ExpertiseCount`).
 - A new book needs its title in `SourceBooks`, which stops the run on one it does not know.
 - After a run, run `SeedDataIntegrityTests` (Infrastructure tests, no database).

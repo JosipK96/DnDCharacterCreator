@@ -115,6 +115,13 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   entity and never hardcode one at a call site — two separate bugs came from assuming every
   class picks a subclass at level 3. `ClassSeedDataTests` and `RaceSeedDataTests` pin the
   values to the book, a row per class and race.
+- A class's skills are picked from its own list (`Class.ProficiencyChoice`), and a feature may add
+  to the count from a level (`Class.SkillGrants`, a `jsonb` column): a 2024 barbarian picks two at
+  levels 1 and 2 and a third from 3 (Primal Knowledge). `Class.SkillChoiceCountAt` is the count at
+  a level; `ClassProficiencyPicks.CountOwed` reads it for the proficiencies step, `GET choices-owed`,
+  finalize and `CharacterEditStarter`, and `Class.ChoicesGainedAt` puts the proficiencies step on a
+  level-up where it rises. The generator's `ClassSkillParser` reads it from the feature text. The
+  2014 Primal Knowledge is an optional class feature, which the app leaves out.
 - Whether a proficiency is a skill is `Skill.IsSkill`, never a comparison with its `Type`
   string: comparing with `"Skill"` against the data's `"skill"` locked half-elves out.
 

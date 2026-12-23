@@ -80,7 +80,7 @@ public static class DraftCompletenessChecker
             return hitPointsError;
         }
 
-        var requiredProficiencies = @class.ProficiencyChoice?.Count ?? 0;
+        var requiredProficiencies = ClassProficiencyPicks.CountOwed(draft, race, background, @class);
 
         if (draft.SelectedClassProficiencyIds.Count != requiredProficiencies)
         {

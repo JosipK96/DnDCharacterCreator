@@ -212,8 +212,9 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   tool or language pick the subclass gives by itself is refused too, so another is made in its place;
   a race's or feat's pick stays, as no step of the level-up that brings the subclass could change it.
 - Where fewer options are left than the feature asks for, the count is what is left once the class's
-  own skill picks have what they need (`ToolPicks.SlotsFor`), so both can always be made. A choice with
-  none left is not asked.
+  own skill picks have what they need (`ToolPicks.SlotsFor`), so both can always be made. The class's own
+  count shrinks the same way (`ClassProficiencyPicks`, for the step, `GET choices-owed` and finalize): a
+  2024 monk whose other skills are taken and whose Way of Mercy brings Insight. A choice with none left is not asked.
 - A character saved before these were asked for lacks the picks, or has a pick its subclass has come
   to give. Its edit and level-up mark the proficiencies step (`CharacterDraft.AskForMissingProficiencies`,
   called by `CharacterEditStarter`) and the languages step, even at a level that brings no pick.

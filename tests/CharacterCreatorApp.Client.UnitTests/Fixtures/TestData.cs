@@ -66,6 +66,8 @@ public static class TestData
         string? backgroundFeatId = null,
         int languages = 0,
         List<string>? knownLanguageIds = null,
+        int classProficiencies = 0,
+        List<string>? classProficiencyIds = null,
         List<string>? subclassProficiencyIds = null,
         int hitDieSize = 0,
         int hitDieFixedValue = 0) =>
@@ -78,6 +80,8 @@ public static class TestData
             backgroundFeatId,
             languages,
             knownLanguageIds ?? [],
+            classProficiencies,
+            classProficiencyIds ?? [],
             subclassProficiencyIds ?? [],
             hitDieSize,
             hitDieFixedValue);

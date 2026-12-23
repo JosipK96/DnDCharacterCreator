@@ -155,14 +155,7 @@ public class SubclassGrantsTests : IDisposable
         var draft = ArrangeDraft(Monk(), "mercy", level: 3);
 
         // Act
-        var result = await new ChooseProficienciesCommandHandler(
-                _draftRepositoryMock.Object,
-                _classRepositoryMock.Object,
-                _raceRepositoryMock.Object,
-                _backgroundRepositoryMock.Object,
-                _unitOfWorkMock.Object,
-                _userContextMock.Object)
-            .Handle(new ChooseProficienciesCommand(draft.Id, ["stealth", "insight"]), _cts.Token);
+        var result = await SendProficienciesAsync(draft, "stealth", "insight");
 
         // Assert
         result.IsSuccess.Should().BeFalse();
@@ -246,13 +239,8 @@ public class SubclassGrantsTests : IDisposable
         // Arrange - a half-elf sage or acolyte: of the cleric's five skills two are left, which it
         // needs both of, and one of them is among the domain's last two
         ArrangeHumanWithSkillPicks(2);
-        var background = Soldier();
-        background.BackgroundProficiencies =
-            [.. backgroundSkills.Split(',').Select(id => new BackgroundProficiency { BackgroundId = "soldier", ProficiencyId = id })];
-        _backgroundRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("soldier", _cts.Token)).ReturnsAsync(background);
-        var cleric = Cleric();
-        string[] clericSkills = ["history", "insight", "medicine", "persuasion", "religion"];
-        cleric.ProficiencyChoice!.Options = [.. clericSkills.Select(id => new ProficiencyChoiceOption { ProficiencyId = id })];
+        ArrangeBackgroundGiving(backgroundSkills.Split(','));
+        var cleric = Offering(Cleric(), "history", "insight", "medicine", "persuasion", "religion");
         var draft = ArrangeDraft(cleric, "knowledge", level: 1);
         draft.SetRaceSkills([.. raceSkills.Split(',')]);
         draft.SetClassProficiencies([.. classPicks.Split(',')]);
@@ -566,6 +554,66 @@ public class SubclassGrantsTests : IDisposable
         _opened!.ChoicesNeeded.Should().Equal(expected is null ? [] : [expected]);
     }
 
+    // A 2024 monk has six skills to pick from. A sailor has Acrobatics, the race's and feats' picks
+    // have most of the others, and the Way of Mercy came to give the Insight it had picked
+    [Theory]
+    [InlineData("athletics,history,stealth", "religion")]
+    [InlineData("athletics,history,stealth,religion", "")]
+    public async Task LevelUp_AMercyMonkWithFewerSkillsLeftThanItsClassAsksFor_PicksWhatIsLeftAndSaves(string otherPicks, string left)
+    {
+        // Arrange
+        string[] elsewhere = otherPicks.Split(',');
+        string[] expected = left.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        ArrangeHumanWithSkillPicks(elsewhere.Length);
+        ArrangeBackgroundGiving("acrobatics", "perception");
+        var monk = Offering(Monk(), "acrobatics", "athletics", "history", "insight", "religion", "stealth");
+        var character = ArrangeSaved(monk, "mercy", 4, draft =>
+        {
+            draft.SetRaceSkills([.. elsewhere]);
+            draft.SetClassProficiencies(["insight", "religion"]);
+        });
+        await StartLevelUpAsync(character);
+        var levelUp = _opened!;
+        _draftRepositoryMock.Setup(r => r.GetByIdForUpdateAsync(levelUp.Id, _userId, _cts.Token)).ReturnsAsync(levelUp);
+        _draftRepositoryMock.Setup(r => r.GetByIdAsync(levelUp.Id, _userId, _cts.Token)).ReturnsAsync(levelUp);
+        _draftRepositoryMock.Setup(r => r.DeleteAsync(It.IsAny<CharacterDraft>(), _cts.Token)).Returns(Task.CompletedTask);
+        levelUp.SetHitDieResults(new Dictionary<int, int> { [5] = 5 });
+
+        var asked = levelUp.LevelUpChoices.ToList();
+
+        // Act
+        var owed = await ChoicesOwedAsync(levelUp);
+        var tooMany = await ChooseProficienciesAsync(levelUp, "insight", "religion");
+        var saved = await ChooseProficienciesAsync(levelUp, expected);
+        var finalized = await FinalizeAsync(levelUp);
+
+        // Assert
+        asked.Should().Contain(DraftChoice.Proficiencies);
+        owed.ClassProficiencies.Should().Be(expected.Length);
+        owed.ClassProficiencyIds.Should().Equal(expected);
+        tooMany.Should().Be("CharacterDraft.InvalidProficiencyCount");
+        saved.Should().BeNull();
+        finalized.Should().BeNull();
+        character.Level.Should().Be(5);
+        character.ProficiencyIds.Should().Contain(["insight", "religion", .. elsewhere]);
+    }
+
+    [Fact]
+    public async Task ClassSkills_WithOneAFeatPicked_AreCountedWithoutIt()
+    {
+        // Arrange - the class offers two and asks for two, and Skilled has one of them
+        ArrangeBackgroundGiving();
+        var draft = ArrangeDraft(Offering(Monk(), "history", "stealth"), subclassId: null, level: 1);
+        draft.SetFeats(["skilled"], proficiencyPicks: [new FeatProficiencyPick { FeatId = "skilled", ProficiencyIds = ["history"] }]);
+
+        // Act
+        var owed = await ChoicesOwedAsync(draft);
+
+        // Assert
+        owed.ClassProficiencies.Should().Be(1);
+        owed.ClassProficiencyIds.Should().Equal("stealth");
+    }
+
     [Fact]
     public async Task Edit_ASavedRuneKnightWhoPickedGiant_AsksForAnotherLanguage()
     {
@@ -620,6 +668,23 @@ public class SubclassGrantsTests : IDisposable
     {
         _cts.Dispose();
         GC.SuppressFinalize(this);
+    }
+
+    private Task<Response> SendProficienciesAsync(CharacterDraft draft, params string[] skills) =>
+        new ChooseProficienciesCommandHandler(
+                _draftRepositoryMock.Object,
+                _classRepositoryMock.Object,
+                _raceRepositoryMock.Object,
+                _backgroundRepositoryMock.Object,
+                _unitOfWorkMock.Object,
+                _userContextMock.Object)
+            .Handle(new ChooseProficienciesCommand(draft.Id, [.. skills]), _cts.Token);
+
+    private async Task<string?> ChooseProficienciesAsync(CharacterDraft draft, params string[] skills)
+    {
+        var result = await SendProficienciesAsync(draft, skills);
+
+        return result.IsSuccess ? null : result.Errors[0].Code;
     }
 
     private Task<Response> SendToolsAsync(CharacterDraft draft, params List<string>[] picks) =>
@@ -812,6 +877,13 @@ public class SubclassGrantsTests : IDisposable
             .ReturnsAsync((List<string> ids, CancellationToken _) =>
                 ids.ConvertAll(id => new ProficiencyReadModel { Id = id, Name = id, Type = Skill.IsSkill(id) ? "skill" : "tool" }));
 
+    private void ArrangeBackgroundGiving(params string[] skills)
+    {
+        var background = Soldier();
+        background.BackgroundProficiencies = [.. skills.Select(id => new BackgroundProficiency { BackgroundId = "soldier", ProficiencyId = id })];
+        _backgroundRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("soldier", _cts.Token)).ReturnsAsync(background);
+    }
+
     private void ArrangeHumanWithASkillPick() => ArrangeHumanWithSkillPicks(1);
 
     private void ArrangeHumanWithSkillPicks(int count)
@@ -892,6 +964,13 @@ public class SubclassGrantsTests : IDisposable
         rogue.ExpertiseGrants = [new ClassExpertiseGrant { Level = 1, Count = 2, Options = [.. AllSkills] }];
 
         return rogue;
+    }
+
+    private static Class Offering(Class @class, params string[] skills)
+    {
+        @class.ProficiencyChoice!.Options = [.. skills.Select(id => new ProficiencyChoiceOption { ProficiencyId = id })];
+
+        return @class;
     }
 
     private static Class Monk() => Class(

@@ -14,6 +14,15 @@
     else
     {
         <div class="space-y-6">
+            @* Stays until a try loads it: another call clears ErrorMessage, and Next waits for it *@
+            @if (NotLoaded() is { } notLoaded)
+            {
+                <Message Kind="MessageKind.Error" data-testid="not-loaded">
+                    <p class="text-sm">@notLoaded</p>
+                    <button type="button" class="btn-secondary mt-2" disabled="@(stylesChecks + expertiseChecks > 0)" @onclick="RetryAsync">Try again</button>
+                </Message>
+            }
+
             @if (!string.IsNullOrEmpty(ErrorMessage))
             {
                 <Message Kind="MessageKind.Error">
@@ -144,13 +153,23 @@
     // The class's Fighting Style features: the styles it offers, and one pick per style owed
     private List<FeatApiResponse> fightingStyleOptions = [];
     private List<string?> chosenStyles = [];
+    private List<string> savedStyleIds = [];
+    private int stylesChecks;
 
     // The expertise the class and feats give, as the API answered for the feats and skills picked
-    // so far; a reply to an earlier request is dropped
+    // so far; a reply to an earlier request is dropped. Until one comes the picks are the draft's
     private List<ExpertiseSlot> expertiseSlots = [];
+    private List<ExpertisePickApiModel> savedExpertisePicks = [];
+    private bool hasExpertiseAnswer;
     private int expertiseRequest;
     private int expertiseChecks;
-    private bool isExpertiseUnknown;
+
+    // What could not be loaded, by the message its call failed with: the step's start, the
+    // fighting styles owed, the expertise owed. Each keeps Next disabled until a try loads it
+    private bool isLoaded;
+    private string? loadError;
+    private string? stylesError;
+    private string? expertiseError;
 
     // The background's feat when it asks for skills or tools (a Noble's Skilled), and its picks
     private FeatApiResponse? backgroundFeat;
@@ -160,7 +179,18 @@
     private Dictionary<string, string> proficiencyNames = [];
     private HashSet<string> proficienciesHeld = [];
 
-    protected override Task OnInitializedAsync() => LoadAsync(LoadImprovementsAsync, "Failed to load ASI data");
+    protected override Task OnInitializedAsync() => LoadAllAsync();
+
+    private async Task LoadAllAsync()
+    {
+        await LoadAsync(LoadImprovementsAsync, "Failed to load ASI data");
+
+        if (!isLoaded)
+        {
+            loadError = ErrorMessage ?? "Failed to load ASI data.";
+            ErrorMessage = null;
+        }
+    }
 
     private async Task LoadImprovementsAsync()
     {
@@ -231,14 +261,64 @@
             eligibility = (await DraftService.GetFeatEligibilityAsync(DraftId, DraftImprovements.SpentPoints(slots))).ToDictionary(e => e.FeatId);
         }
 
-        var fightingStyles = await DraftService.GetFightingStylesAsync(DraftId);
-        fightingStyleOptions = fightingStyles.Options;
-        chosenStyles = Enumerable.Range(0, fightingStyles.Owed)
-            .Select(i => i < draft.FightingStyleIds.Count ? draft.FightingStyleIds[i] : null)
-            .ToList();
+        isLoaded = true;
+        loadError = null;
+        savedStyleIds = draft.FightingStyleIds;
+        savedExpertisePicks = draft.ExpertisePicks;
+        hasExpertiseAnswer = false;
 
-        expertiseSlots = ExpertiseSlot.Restore(await GetExpertiseChoicesAsync(), draft.ExpertisePicks);
+        // Each keeps a failure of its own, so the step shows what did load and says what did not
+        await LoadFightingStylesAsync();
+        await RefreshExpertiseAsync();
     }
+
+    private async Task LoadFightingStylesAsync()
+    {
+        FightingStylesApiResponse? answer = null;
+
+        if (!await RunAsync(
+                async () => answer = await DraftService.GetFightingStylesAsync(DraftId),
+                busy => stylesChecks += busy ? 1 : -1,
+                "Failed to load the fighting styles"))
+        {
+            stylesError = ErrorMessage;
+            ErrorMessage = null;
+            return;
+        }
+
+        stylesError = null;
+        fightingStyleOptions = answer!.Options;
+        chosenStyles = Enumerable.Range(0, answer.Owed)
+            .Select(i => i < savedStyleIds.Count ? savedStyleIds[i] : null)
+            .ToList();
+    }
+
+    // The start again when it failed, else what of the styles and expertise did not load
+    private async Task RetryAsync()
+    {
+        if (!isLoaded)
+        {
+            await LoadAllAsync();
+            return;
+        }
+
+        if (stylesError != null)
+        {
+            await LoadFightingStylesAsync();
+        }
+
+        if (expertiseError != null)
+        {
+            await RefreshExpertiseAsync();
+        }
+    }
+
+    private string? NotLoaded() =>
+        !isLoaded
+            ? loadError
+            : stylesError is null && expertiseError is null
+                ? null
+                : string.Join(" ", new[] { stylesError, expertiseError }.OfType<string>().Select(e => e.TrimEnd('.') + "."));
 
     private Task<List<ExpertiseChoiceApiResponse>> GetExpertiseChoicesAsync() =>
         DraftService.GetExpertiseChoicesAsync(
@@ -349,21 +429,28 @@
         }
 
         // Without an answer the slots shown may miss a pick the new feat gives
-        isExpertiseUnknown = !answered;
-
-        if (answered)
+        if (!answered)
         {
-            expertiseSlots = ExpertiseSlot.Restore(answer, expertiseSlots.ConvertAll(slot => slot.ToPick()));
+            expertiseError = ErrorMessage;
+            ErrorMessage = null;
+            return;
         }
+
+        expertiseError = null;
+        expertiseSlots = ExpertiseSlot.Restore(answer, hasExpertiseAnswer ? expertiseSlots.ConvertAll(slot => slot.ToPick()) : savedExpertisePicks);
+        hasExpertiseAnswer = true;
     }
 
     // A feat the character can't take blocks the save, as does a check still on its way. So does
-    // the load: before it ends there is nothing to fill in, and a save then sent no Fighting Style
+    // the load: before it ends there is nothing to fill in, and a save then sent no Fighting Style.
+    // A part that failed to load leaves picks owed that the step does not know of
     private bool CanProceed() =>
         !IsLoading
+        && isLoaded
+        && NotLoaded() is null
         && eligibilityChecks == 0
+        && stylesChecks == 0
         && expertiseChecks == 0
-        && !isExpertiseUnknown
         && expertiseSlots.TrueForAll(slot => slot.IsComplete)
         && chosenStyles.All(id => !string.IsNullOrEmpty(id))
         && backgroundFeatPicks.All(id => !string.IsNullOrEmpty(id))

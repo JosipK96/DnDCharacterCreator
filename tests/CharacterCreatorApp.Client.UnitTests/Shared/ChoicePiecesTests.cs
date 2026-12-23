@@ -15,6 +15,9 @@ public class ChoicePiecesTests : BunitContext
     [InlineData(4, 6, "4 of 6 chosen: choose 2 more", "border-amber")]
     [InlineData(0, 1, "0 of 1 chosen: choose 1 more", "border-amber")]
     [InlineData(3, 3, "3 of 3 chosen", "border-green")]
+
+    // An edit that lowered the level leaves more picks than are owed (a 2014 ranger from 6 to 5)
+    [InlineData(2, 1, "2 of 1 chosen: remove 1", "border-amber")]
     public void ChoiceCount_ForAPartOrAllOfTheChoices_SaysHowManyAndTakesItsColour(int chosen, int total, string text, string border)
     {
         // Act

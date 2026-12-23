@@ -617,6 +617,81 @@ public class ImprovementsStepTests : WizardStepTestBase
     }
 
     [Fact]
+    public void Next_WhenTheExpertiseFailsToLoad_StaysDisabledKeepsTheMessageAndTriesAgain()
+    {
+        // Arrange - the expertise owed is not known as the step opens; a fighter's improvement is
+        ArrangeLoad(Draft(), [Alert]);
+        Api.Unreachable("GET", DraftPath("expertise-choices"));
+        var cut = RenderStep();
+        PlusOf(cut, "Strength").Click();
+
+        // Act - a point spent asks the API again, which once cleared the message
+        PlusOf(cut, "Strength").Click();
+
+        // Assert
+        NotLoaded(cut).Should().Contain("Failed to check the expertise you can pick");
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+
+        // Act - the API is back, and owes a rogue's pick
+        Api.Get(DraftPath("expertise-choices"), new List<ExpertiseChoiceApiResponse> { RogueExpertise(1) });
+        Button(cut, "Try again").Click();
+        cut.WaitForElement("[data-testid=expertise] select").Change("stealth");
+
+        // Assert
+        cut.FindAll("[data-testid=not-loaded]").Should().BeEmpty();
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeFalse();
+    }
+
+    [Fact]
+    public void Next_WhenTheFightingStylesFailToLoad_StaysDisabledUntilATryLoadsThem()
+    {
+        // Arrange - a fighter owes a style the step could not learn of
+        ArrangeLoad(Draft(level: 1), [Alert], stylesOwed: 1, styles: [Archery, Defense]);
+        Api.Unreachable("GET", DraftPath("fighting-styles"));
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        NotLoaded(cut).Should().Contain("Failed to load the fighting styles");
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+
+        // Act
+        Api.Get(DraftPath("fighting-styles"), new FightingStylesApiResponse(1, [Archery, Defense]));
+        Button(cut, "Try again").Click();
+        cut.WaitForElement("select").Change("defense-xphb");
+
+        // Assert
+        cut.FindAll("[data-testid=not-loaded]").Should().BeEmpty();
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeFalse();
+    }
+
+    [Fact]
+    public void Next_WhenTheStepFailsToLoad_StaysDisabledUntilATryLoadsIt()
+    {
+        // Arrange
+        ArrangeLoad(Draft(), [Alert]);
+        Api.Unreachable("GET", DraftPath("choices-owed"));
+
+        // Act
+        var cut = RenderStep();
+
+        // Assert
+        NotLoaded(cut).Should().Contain("Failed to load ASI data");
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeTrue();
+
+        // Act
+        ArrangeLoad(Draft(), [Alert]);
+        Button(cut, "Try again").Click();
+        cut.WaitForAssertion(() => cut.FindAll("[data-testid=improvement]").Should().ContainSingle());
+        PlusOf(cut, "Strength").Click();
+        PlusOf(cut, "Strength").Click();
+
+        // Assert
+        Button(cut, "Next: Spells").HasAttribute("disabled").Should().BeFalse();
+    }
+
+    [Fact]
     public void Next_WhenTheServerRefusesTheExpertise_ShowsItsMessageAndStays()
     {
         // Arrange
@@ -651,6 +726,9 @@ public class ImprovementsStepTests : WizardStepTestBase
     private static IElement PlusOf(IRenderedComponent<ImprovementsStep> cut, string ability) =>
         cut.FindAll("p").First(p => p.TextContent.Trim() == ability).ParentElement!
             .QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "+");
+
+    private static string NotLoaded(IRenderedComponent<ImprovementsStep> cut) =>
+        cut.WaitForElement("[data-testid=not-loaded]").TextContent;
 
     private static IElement ModeButton(IRenderedComponent<ImprovementsStep> cut, string mode) =>
         cut.FindAll("button").Single(b => b.TextContent.Trim() == mode);

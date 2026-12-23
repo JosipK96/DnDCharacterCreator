@@ -1,6 +1,7 @@
 @* How many of a section's picks are made: Green with a check once complete ("3 of 3 chosen"),
-   Amber while choices remain ("4 of 6 chosen: choose 2 more"). The numbers come from the step,
-   which has them from the API. *@
+   Amber while choices remain ("4 of 6 chosen: choose 2 more") or when there are too many ("2 of 1
+   chosen: remove 1", as after an edit lowered the level). The numbers come from the step, which
+   has them from the API. *@
 
 <span data-testid="choice-count" data-chosen="@Chosen" data-total="@Total"
       class="inline-flex items-center gap-1.5 border-2 px-2 py-0.5 text-sm font-medium @(IsComplete ? "border-green bg-green-tint text-green-text" : "border-amber bg-amber-tint text-amber-text")">
@@ -21,9 +22,12 @@
     [Parameter]
     public int Total { get; set; }
 
-    private bool IsComplete => Chosen >= Total;
+    private bool IsComplete => Chosen == Total;
 
-    private string Text => IsComplete
-        ? $"{Chosen} of {Total} chosen"
-        : $"{Chosen} of {Total} chosen: choose {Total - Chosen} more";
+    private string Text => Chosen.CompareTo(Total) switch
+    {
+        0 => $"{Chosen} of {Total} chosen",
+        < 0 => $"{Chosen} of {Total} chosen: choose {Total - Chosen} more",
+        _ => $"{Chosen} of {Total} chosen: remove {Chosen - Total}",
+    };
 }

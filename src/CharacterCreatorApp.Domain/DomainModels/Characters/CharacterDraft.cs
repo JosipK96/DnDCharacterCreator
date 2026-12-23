@@ -727,11 +727,15 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         }
 
         /// <summary>
-        /// How many of the language picks may be rare languages: the class's own in 2024 (a rogue's
-        /// one, a ranger's two), none otherwise. A race's, background's and subclass's stay standard.
+        /// How many of the language picks may be rare languages: the class's and the subclass's in
+        /// 2024 (a rogue's one, a ranger's two, a Banneret's one: each feature lets the
+        /// player pick from the book's language tables, the rare one included), none otherwise. A race's and background's stay standard.
         /// </summary>
-        public int RareLanguagePicksAllowed(Class? @class) =>
-            Edition == RulesEdition.Edition2024 ? @class?.LanguageChoiceCountAt(Level ?? 0) ?? 0 : 0;
+        public int RareLanguagePicksAllowed(Race? race, Background? background, Class? @class) =>
+            Edition == RulesEdition.Edition2024
+                ? (@class?.LanguageChoiceCountAt(Level ?? 0) ?? 0)
+                    + (SubclassIn(@class)?.LanguageChoiceCountAt(Level ?? 0, LanguagesGivenBeforeSubclass(race, background, @class)) ?? 0)
+                : 0;
 
         /// <summary>
         /// The languages the character knows without picking them, as the data names them: the

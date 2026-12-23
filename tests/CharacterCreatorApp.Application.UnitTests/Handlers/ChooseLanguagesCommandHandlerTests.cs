@@ -279,6 +279,44 @@ public class ChooseLanguagesCommandHandlerTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData(new[] { "draconic-xphb", "giant-xphb", "celestial-xphb" }, true)]
+    [InlineData(new[] { "draconic-xphb", "sylvan-xphb", "celestial-xphb" }, false)]
+    public async Task Handle_ForA2024SubclassWithAPick_AllowsOneRareLanguage(string[] languageIds, bool accepted)
+    {
+        // Arrange - the background's two, and a Banneret's one at level 3
+        var draft = ArrangeDwarfAcolyte2024(level: 3);
+        draft.SetSubclass("banneret-2024");
+        _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("fighter", _cts.Token)).ReturnsAsync(new Class
+        {
+            Id = "fighter",
+            Name = "Fighter",
+            Edition = RulesEdition.Edition2024,
+            HitDie = "1d10",
+            Subclasses =
+            [
+                new Subclass
+                {
+                    Id = "banneret-2024",
+                    Name = "Banneret",
+                    ClassId = "fighter",
+                    LanguageGrants = [new ClassLanguageGrant { Level = 3, ChoiceCount = 1 }],
+                },
+            ],
+        });
+
+        // Act
+        var result = await _sut.Handle(new ChooseLanguagesCommand(_draftId, [.. languageIds]), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().Be(accepted);
+
+        if (!accepted)
+        {
+            result.Errors.Should().ContainSingle().Which.Code.Should().Be("CharacterDraft.TooManyRareLanguages");
+        }
+    }
+
     [Fact]
     public async Task Handle_ForA2024RogueWithALanguageItAlreadyKnows_ReturnsLanguagesAlreadyKnown()
     {

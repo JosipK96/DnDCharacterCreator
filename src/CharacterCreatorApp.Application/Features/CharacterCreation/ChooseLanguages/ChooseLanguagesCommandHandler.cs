@@ -69,7 +69,7 @@ public class ChooseLanguagesCommandHandler(
         // its class gives picks of its own
         var choosable = await _languageRepository.GetChoosableAsync(draft.Edition, cancellationToken);
 
-        if (draft.RareLanguagePicksAllowed(@class) > 0)
+        if (draft.RareLanguagePicksAllowed(race, background, @class) > 0)
         {
             choosable = [.. choosable, .. await _languageRepository.GetRareAsync(draft.Edition, cancellationToken)];
         }
@@ -83,11 +83,11 @@ public class ChooseLanguagesCommandHandler(
             return CharacterDraftErrors.InvalidLanguageIds(invalid);
         }
 
-        var tooManyRare = LanguageResolver.FindTooManyRare(draft, command.LanguageIds, @class, choosable);
+        var tooManyRare = LanguageResolver.FindTooManyRare(draft, command.LanguageIds, race, background, @class, choosable);
 
         if (tooManyRare.Count != 0)
         {
-            return CharacterDraftErrors.TooManyRareLanguages(tooManyRare, draft.RareLanguagePicksAllowed(@class));
+            return CharacterDraftErrors.TooManyRareLanguages(tooManyRare, draft.RareLanguagePicksAllowed(race, background, @class));
         }
 
         // A pick the character already has would leave it a language short

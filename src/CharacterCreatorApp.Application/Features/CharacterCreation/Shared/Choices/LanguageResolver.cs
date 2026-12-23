@@ -35,13 +35,15 @@ public static class LanguageResolver
     }
 
     /// <summary>
-    /// The names of the rare languages picked when there are more than the class's own picks
+    /// The names of the rare languages picked when there are more than the class's and subclass's picks
     /// allow (CharacterDraft.RareLanguagePicksAllowed); empty when the count fits and for 2014,
     /// which has no rare ones. The languages step and finalize both refuse them.
     /// </summary>
     public static List<string> FindTooManyRare(
         CharacterDraft draft,
         IReadOnlyCollection<string> picks,
+        Race race,
+        Background background,
         Class @class,
         IReadOnlyCollection<LanguageReadModel> languages)
     {
@@ -55,7 +57,7 @@ public static class LanguageResolver
             .Select(l => l.Name)
             .ToList();
 
-        return rare.Count > draft.RareLanguagePicksAllowed(@class) ? rare : [];
+        return rare.Count > draft.RareLanguagePicksAllowed(race, background, @class) ? rare : [];
     }
 
     public static List<string> ResolveIds(IEnumerable<string> namesOrIds, IReadOnlyCollection<LanguageReadModel> languages)

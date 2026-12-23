@@ -191,11 +191,13 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   mark the languages step (`CharacterDraft.AskForMissingLanguages`, called by
   `CharacterEditStarter`), so a level-up that brings no pick of its own still has the step
   finalize needs.
-- A 2024 rogue's one pick and ranger's two may be rare languages (the book says "from the language
-  tables"); the others stay standard: `CharacterDraft.RareLanguagePicksAllowed`, checked by
-  `ChooseLanguages` and finalize. The subclass picks stay standard: no 2024 subclass names the
-  rare table in the data (the only one with a pick, Banneret's, points to a book page the
-  seed data does not hold the text of).
+- A 2024 rogue's one pick, ranger's two and Banneret's one may be rare languages (each feature
+  lets the player pick from the Player's Handbook's language tables, both of them); the race's and
+  background's stay standard: `CharacterDraft.RareLanguagePicksAllowed`, checked by
+  `ChooseLanguages` and finalize. The Banneret's feature text is not in the seed data (it is not
+  SRD), so this was read from the 5etools source, and the rule is "every 2024 class and subclass pick".
+  A known limit: that feature also offers the Forgotten Realms book's own languages, which the
+  step does not list.
 
 ## What a subclass gives
 

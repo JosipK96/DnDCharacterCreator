@@ -147,7 +147,7 @@ public static class CharacterDraftErrors
         Error.Validation("CharacterDraft.InvalidLanguageIds", $"These languages can't be chosen: {string.Join(", ", ids)}. Only the standard and exotic Player's Handbook languages can.");
 
     public static Error TooManyRareLanguages(IEnumerable<string> names, int allowed) =>
-        Error.Validation("CharacterDraft.TooManyRareLanguages", $"Only your class's own language picks may be rare languages ({allowed} here), but you picked {string.Join(", ", names)}.");
+        Error.Validation("CharacterDraft.TooManyRareLanguages", $"Only your class's and subclass's own language picks may be rare languages ({allowed} here), but you picked {string.Join(", ", names)}.");
 
     public static Error LanguagesAlreadyKnown(IEnumerable<string> names) =>
         Error.Validation("CharacterDraft.LanguagesAlreadyKnown", $"Your race, background, class or subclass already gives you {string.Join(", ", names)}; choose other languages.");

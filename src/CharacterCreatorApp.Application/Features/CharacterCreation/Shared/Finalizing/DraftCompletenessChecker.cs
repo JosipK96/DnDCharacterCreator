@@ -124,11 +124,11 @@ public static class DraftCompletenessChecker
             return CharacterDraftErrors.LanguagesAlreadyKnown(repeatedLanguages);
         }
 
-        var rareLanguages = LanguageResolver.FindTooManyRare(draft, draft.SelectedLanguageIds, @class, sources.Languages);
+        var rareLanguages = LanguageResolver.FindTooManyRare(draft, draft.SelectedLanguageIds, race, background, @class, sources.Languages);
 
         if (rareLanguages.Count != 0)
         {
-            return CharacterDraftErrors.TooManyRareLanguages(rareLanguages, draft.RareLanguagePicksAllowed(@class));
+            return CharacterDraftErrors.TooManyRareLanguages(rareLanguages, draft.RareLanguagePicksAllowed(race, background, @class));
         }
 
         // A dwarf's artisan's tools, a Criminal's gaming set, a bard's instruments, a Lore bard's skills

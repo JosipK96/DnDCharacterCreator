@@ -220,7 +220,7 @@ public class CharacterDraftEditTests
     [InlineData(RulesEdition.Edition2024, 1, 0)]
     [InlineData(RulesEdition.Edition2024, 2, 2)]
     [InlineData(RulesEdition.Edition2014, 2, 0)]
-    public void RareLanguagePicksAllowed_IsTheClassesOwnPicksIn2024Only(string edition, int level, int allowed)
+    public void RareLanguagePicksAllowed_IsTheClassesPicksIn2024Only(string edition, int level, int allowed)
     {
         // Arrange - a class's two picks from level 2; a race's and background's never count
         var draft = CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
@@ -228,8 +228,25 @@ public class CharacterDraftEditTests
         draft.SetNameAndLevel("Aldo", level);
 
         // Act & Assert
-        draft.RareLanguagePicksAllowed(ClericGiving([[2, 2]])).Should().Be(allowed);
-        draft.RareLanguagePicksAllowed(null).Should().Be(0);
+        draft.RareLanguagePicksAllowed(HalfElf(), Acolyte(), ClericGiving([[2, 2]])).Should().Be(allowed);
+        draft.RareLanguagePicksAllowed(null, null, null).Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(2, 0)]
+    [InlineData(3, 1)]
+    public void RareLanguagePicksAllowed_In2024_AddsTheSubclassesPickFromItsLevel(int level, int allowed)
+    {
+        // Arrange - a subclass's one pick from level 3 (a Banneret's), and no pick of the class's own
+        var @class = ClericGiving([]);
+        @class.Subclasses = [new Subclass { Id = "banneret", Name = "Banneret", ClassId = @class.Id, LanguageGrants = [new ClassLanguageGrant { Level = 3, ChoiceCount = 1 }] }];
+        var draft = CharacterDraft.CreateEmpty(UserId, FakeTimeProvider);
+        draft.ChooseEdition(RulesEdition.Edition2024);
+        draft.SetNameAndLevel("Aldo", level);
+        draft.SetSubclass("banneret");
+
+        // Act & Assert
+        draft.RareLanguagePicksAllowed(HalfElf(), Acolyte(), @class).Should().Be(allowed);
     }
 
     [Fact]

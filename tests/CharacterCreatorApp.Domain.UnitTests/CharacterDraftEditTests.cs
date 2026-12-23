@@ -372,10 +372,27 @@ public class CharacterDraftEditTests
     }
 
     [Fact]
+    public void LevelUp_ALevelWithAnImprovementAndSkillsAFeatPicked_AsksForTheProficienciesToo()
+    {
+        // Arrange - the build's feat picked Arcana, which the improvements step may let go
+        var edit = CharacterDraft.StartEdit(CompletedBuild(), FakeTimeProvider);
+        var cleric = Cleric();
+        cleric.AsiLevels = [5];
+
+        // Act
+        edit.LevelUp(cleric, Life(), StandardArray());
+
+        // Assert
+        edit.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Proficiencies);
+        edit.ChoicesNeeded.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Proficiencies);
+    }
+
+    [Fact]
     public void LevelUp_ALevelWithAnImprovement_AsksForTheHitPointsAndTheImprovement()
     {
         // Arrange - the class data gives this cleric an improvement at 5
         var edit = CharacterDraft.StartEdit(CompletedBuild(), FakeTimeProvider);
+        edit.SetFeats([]);
         var cleric = Cleric();
         cleric.AsiLevels = [5];
 

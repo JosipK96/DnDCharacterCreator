@@ -215,6 +215,8 @@ proficiency ids are explained in `ability-scores-and-ids.md`.
   own skill picks have what they need (`ToolPicks.SlotsFor`), so both can always be made. The class's own
   count shrinks the same way (`ClassProficiencyPicks`, for the step, `GET choices-owed` and finalize): a
   2024 monk whose other skills are taken and whose Way of Mercy brings Insight. A choice with none left is not asked.
+  A skill let go raises the count again, so a level-up with the improvements step, which can change
+  an earlier feat's picks, has the proficiencies step too (`CharacterDraft.LevelUp`).
 - A character saved before these were asked for lacks the picks, or has a pick its subclass has come
   to give. Its edit and level-up mark the proficiencies step (`CharacterDraft.AskForMissingProficiencies`,
   called by `CharacterEditStarter`) and the languages step, even at a level that brings no pick.

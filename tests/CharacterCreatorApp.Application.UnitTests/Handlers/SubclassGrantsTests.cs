@@ -599,12 +599,55 @@ public class SubclassGrantsTests : IDisposable
     }
 
     [Fact]
+    public async Task LevelUp_AMercyMonkWhoseFeatLetsASkillGo_HasTheStepForThePickItOwesAgain()
+    {
+        // Arrange - only Religion was left for the class at 3, so the build is right as it is
+        ArrangeBackgroundGiving("acrobatics", "perception");
+        var monk = Offering(Monk(), "acrobatics", "athletics", "history", "insight", "religion", "stealth");
+        monk.AsiLevels = [4];
+        var character = ArrangeSaved(monk, "mercy", 3, draft =>
+        {
+            draft.SetFeats([], proficiencyPicks: [SkilledPick("athletics", "history", "stealth")]);
+            draft.SetClassProficiencies(["religion"]);
+        });
+        await StartLevelUpAsync(character);
+        var levelUp = _opened!;
+        _draftRepositoryMock.Setup(r => r.GetByIdForUpdateAsync(levelUp.Id, _userId, _cts.Token)).ReturnsAsync(levelUp);
+        _draftRepositoryMock.Setup(r => r.GetByIdAsync(levelUp.Id, _userId, _cts.Token)).ReturnsAsync(levelUp);
+        var before = await ChoicesOwedAsync(levelUp);
+
+        // Act - Stealth makes room for Arcana, which no monk is offered
+        levelUp.SetFeats([], proficiencyPicks: [SkilledPick("athletics", "history", "arcana")]);
+        var after = await ChoicesOwedAsync(levelUp);
+        var saved = await ChooseProficienciesAsync(levelUp, "religion", "stealth");
+
+        // Assert
+        levelUp.LevelUpChoices.Should().Contain(DraftChoice.Proficiencies);
+        before.ClassProficiencies.Should().Be(1);
+        after.ClassProficiencies.Should().Be(2);
+        saved.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Edit_ASavedMonkWithOneClassSkillOfItsTwo_AsksForTheProficiencies()
+    {
+        // Arrange - nothing is picked twice, so the count alone is wrong
+        var character = ArrangeSaved(Monk(), null, 2, draft => draft.SetClassProficiencies(["religion"]));
+
+        // Act
+        await StartEditAsync(character);
+
+        // Assert
+        _opened!.ChoicesNeeded.Should().Equal(DraftChoice.Proficiencies);
+    }
+
+    [Fact]
     public async Task ClassSkills_WithOneAFeatPicked_AreCountedWithoutIt()
     {
         // Arrange - the class offers two and asks for two, and Skilled has one of them
         ArrangeBackgroundGiving();
         var draft = ArrangeDraft(Offering(Monk(), "history", "stealth"), subclassId: null, level: 1);
-        draft.SetFeats(["skilled"], proficiencyPicks: [new FeatProficiencyPick { FeatId = "skilled", ProficiencyIds = ["history"] }]);
+        draft.SetFeats(["skilled"], proficiencyPicks: [SkilledPick("history")]);
 
         // Act
         var owed = await ChoicesOwedAsync(draft);
@@ -972,6 +1015,8 @@ public class SubclassGrantsTests : IDisposable
 
         return @class;
     }
+
+    private static FeatProficiencyPick SkilledPick(params string[] skills) => new() { FeatId = "skilled", ProficiencyIds = [.. skills] };
 
     private static Class Monk() => Class(
         "monk",

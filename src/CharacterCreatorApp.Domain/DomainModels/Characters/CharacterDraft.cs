@@ -330,12 +330,16 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             // A spell picked before the class or subclass gave it (a ranger's Hunter's Mark, as 2024 data now has it prepared) is refused at finalize, so the step
             // that swaps it must be on the way even when the level changes no count
             var picksAPreparedSpell = SelectedSpellIds.Intersect(@class.AlwaysPreparedSpellIdsAt(level + 1, subclass)).Any();
-            LevelUpChoices = @class.ChoicesGainedAt(level + 1, subclass, abilityScores)
+            var choices = @class.ChoicesGainedAt(level + 1, subclass, abilityScores)
                 .Prepend(DraftChoice.HitPoints)
                 .Concat(picksAPreparedSpell ? [DraftChoice.Spells] : [])
-                .Concat(ChoicesNeeded)
-                .Distinct()
-                .ToList();
+                .Concat(ChoicesNeeded);
+
+            // The improvements step may change the skills an earlier feat picked. One it lets go can
+            // make the class or subclass owe a pick again that had no skill left (ClassProficiencyPicks,
+            // ToolPicks), so the step that makes it must be on the way
+            var mayFreeASkill = FeatProficiencyPicks.Count != 0 && choices.Contains(DraftChoice.Improvements);
+            LevelUpChoices = [.. choices.Concat(mayFreeASkill ? [DraftChoice.Proficiencies] : []).Distinct()];
             ChoicesNeeded = [.. LevelUpChoices];
         }
 

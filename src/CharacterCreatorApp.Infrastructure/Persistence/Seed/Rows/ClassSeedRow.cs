@@ -37,6 +37,9 @@ public sealed record ClassSeedRow
 
     /// <summary>The expertise the class's features let the player pick and from which level; see Class.ExpertiseGrants.</summary>
     public List<ClassExpertiseGrant> ExpertiseGrants { get; init; } = [];
+
+    /// <summary>The skills the class's features add to its level-1 pick and from which level; see Class.SkillGrants.</summary>
+    public List<ClassSkillGrant> SkillGrants { get; init; } = [];
 }
 
 public sealed record ProficiencyChoiceSeedRow

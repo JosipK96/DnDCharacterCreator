@@ -6,7 +6,7 @@ using CharacterCreatorApp.Domain.DomainModels.Races;
 namespace CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Choices;
 
 /// <summary>
-/// The skills a draft's class lets it pick, less the ones it has from another step or its subclass.
+/// The skills a draft's class lets it pick by its level (Class.SkillChoiceCountAt), less the ones it has from another step or its subclass.
 /// With fewer left than the class asks for, the pick is what is left, as for a subclass's
 /// (ToolPicks): a 2024 monk has six skills to pick from, and a level-up that brings the Way of
 /// Mercy's Insight has no step that could free another.
@@ -22,5 +22,5 @@ public static class ClassProficiencyPicks
     }
 
     public static int CountOwed(CharacterDraft draft, Race? race, Background? background, Class? @class) =>
-        Math.Min(@class?.ProficiencyChoice?.Count ?? 0, OptionsLeft(draft, race, background, @class).Count);
+        Math.Min(@class?.SkillChoiceCountAt(draft.Level ?? 1) ?? 0, OptionsLeft(draft, race, background, @class).Count);
 }

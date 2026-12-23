@@ -312,7 +312,8 @@
     ],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "barbarian",
@@ -362,7 +363,8 @@
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "bard",
@@ -778,7 +780,8 @@
           "survival"
         ]
       }
-    ]
+    ],
+    "SkillGrants": []
   },
   {
     "Id": "cleric",
@@ -1114,7 +1117,8 @@
     ],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "druid",
@@ -1472,7 +1476,8 @@
         "ReplacedWhenKnown": false
       }
     ],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "fighter",
@@ -1522,7 +1527,8 @@
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "monk",
@@ -1602,7 +1608,8 @@
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "paladin",
@@ -1883,7 +1890,8 @@
     ],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "ranger",
@@ -2184,7 +2192,8 @@
         "ReplacedWhenKnown": false
       }
     ],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "rogue",
@@ -2297,7 +2306,8 @@
           "thieves-tools"
         ]
       }
-    ]
+    ],
+    "SkillGrants": []
   },
   {
     "Id": "sorcerer",
@@ -2635,7 +2645,8 @@
     ],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "warlock",
@@ -2843,7 +2854,8 @@
     ],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "wizard",
@@ -3181,7 +3193,8 @@
     ],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "artificer-2024",
@@ -3496,7 +3509,8 @@
     ],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "barbarian-2024",
@@ -3546,7 +3560,13 @@
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": [
+      {
+        "Level": 3,
+        "Count": 1
+      }
+    ]
   },
   {
     "Id": "bard-2024",
@@ -3967,7 +3987,8 @@
           "survival"
         ]
       }
-    ]
+    ],
+    "SkillGrants": []
   },
   {
     "Id": "cleric-2024",
@@ -4303,7 +4324,8 @@
     ],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "druid-2024",
@@ -4660,7 +4682,8 @@
         "ReplacedWhenKnown": false
       }
     ],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "fighter-2024",
@@ -4711,7 +4734,8 @@
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "monk-2024",
@@ -4791,7 +4815,8 @@
     "SpellProgression": [],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "paladin-2024",
@@ -5091,7 +5116,8 @@
       }
     ],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "ranger-2024",
@@ -5444,7 +5470,8 @@
           "survival"
         ]
       }
-    ]
+    ],
+    "SkillGrants": []
   },
   {
     "Id": "rogue-2024",
@@ -5551,7 +5578,8 @@
           "survival"
         ]
       }
-    ]
+    ],
+    "SkillGrants": []
   },
   {
     "Id": "sorcerer-2024",
@@ -5885,7 +5913,8 @@
     ],
     "AlwaysPreparedSpells": [],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "warlock-2024",
@@ -6098,7 +6127,8 @@
       }
     ],
     "LanguageGrants": [],
-    "ExpertiseGrants": []
+    "ExpertiseGrants": [],
+    "SkillGrants": []
   },
   {
     "Id": "wizard-2024",
@@ -6446,6 +6476,7 @@
           "religion"
         ]
       }
-    ]
+    ],
+    "SkillGrants": []
   }
 ]

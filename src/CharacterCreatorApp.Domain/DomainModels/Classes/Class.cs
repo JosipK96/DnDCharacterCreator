@@ -52,7 +52,19 @@ public class Class
     public UnarmoredArmorClass? UnarmoredArmorClass { get; set; }
 
     public List<ClassProficiency> ClassProficiencies { get; set; } = [];
+
+    /// <summary>The skills the player picks at level 1, and the list any later picks (SkillGrants) come from.</summary>
     public ProficiencyChoice? ProficiencyChoice { get; set; }
+
+    /// <summary>The skills the class's features add to ProficiencyChoice's count, from the level each is given.</summary>
+    public List<ClassSkillGrant> SkillGrants { get; set; } = [];
+
+    /// <summary>
+    /// How many skills of ProficiencyChoice a character of this level picks in all: a 2024
+    /// barbarian's two at levels 1 and 2, three from 3. None for a class without the choice.
+    /// </summary>
+    public int SkillChoiceCountAt(int level) =>
+        ProficiencyChoice == null ? 0 : ProficiencyChoice.Count + SkillGrants.Where(g => g.Level <= level).Sum(g => g.Count);
 
     /// <summary>The tools or instruments the player picks for the class: a bard's three instruments.</summary>
     public List<ToolChoice> ToolChoices { get; set; } = [];
@@ -208,7 +220,8 @@ public class Class
             choices.Add(DraftChoice.Languages);
         }
 
-        if (subclassesAfter.Any(s => s?.ProficiencyGrants.Exists(g => IsGained(g.Level)) == true))
+        if (SkillChoiceCountAt(level) > SkillChoiceCountAt(level - 1)
+            || subclassesAfter.Any(s => s?.ProficiencyGrants.Exists(g => IsGained(g.Level)) == true))
         {
             choices.Add(DraftChoice.Proficiencies);
         }

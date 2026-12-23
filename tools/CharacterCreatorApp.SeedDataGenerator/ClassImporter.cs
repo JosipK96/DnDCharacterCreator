@@ -192,6 +192,10 @@ internal sealed partial class ClassImporter
                 .Select(f => ClassExpertiseParser.Parse(f.Level, _bookTextByFeatureId[f.Id]))
                 .OfType<ClassExpertiseGrant>()
                 .ToList(),
+            SkillGrants = features
+                .Select(f => ClassSkillParser.Parse(f.Level, _bookTextByFeatureId[f.Id]))
+                .OfType<ClassSkillGrant>()
+                .ToList(),
             Spellcasting = Spellcasting(@class, edition),
             SpellProgression = SpellProgression(@class, @class["classTableGroups"])
         };

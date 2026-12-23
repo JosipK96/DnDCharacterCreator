@@ -770,6 +770,66 @@ public class ClassTests
         choice.Allows(picks).Should().Be(allowed);
     }
 
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 2)]
+    [InlineData(3, 3)]
+    [InlineData(20, 3)]
+    public void SkillChoiceCountAt_A2024Barbarian_AddsPrimalKnowledgesSkillAtThree(int level, int expected)
+    {
+        // Act
+        var count = Barbarian2024().SkillChoiceCountAt(level);
+
+        // Assert
+        count.Should().Be(expected);
+    }
+
+    [Fact]
+    public void SkillChoiceCountAt_AClassWithoutASkillChoice_IsNone()
+    {
+        // Arrange - a grant with no list to pick from gives nothing to pick
+        var @class = Class("no-skills");
+        @class.SkillGrants = [new ClassSkillGrant { Level = 3, Count = 1 }];
+
+        // Act
+        var count = @class.SkillChoiceCountAt(3);
+
+        // Assert
+        count.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    [InlineData(4, false)]
+    public void ChoicesGainedAt_AClassThatGainsASkill_AsksForTheProficienciesStepOnlyAtItsLevel(int level, bool asks)
+    {
+        // Arrange - the subclass is picked already, so the level brings only the skill
+        var barbarian = Barbarian2024();
+
+        // Act
+        var choices = barbarian.ChoicesGainedAt(level, Subclass("path-of-the-berserker-2024"), NoScores);
+
+        // Assert
+        choices.Should().Equal(asks ? [DraftChoice.Proficiencies] : []);
+    }
+
+    private static Class Barbarian2024()
+    {
+        var barbarian = Class("barbarian-2024");
+        barbarian.SubclassLevel = 3;
+        barbarian.ProficiencyChoice = new ProficiencyChoice
+        {
+            ClassId = barbarian.Id,
+            Type = "skills",
+            Count = 2,
+            Options = [new ProficiencyChoiceOption { ProficiencyId = "athletics" }, new ProficiencyChoiceOption { ProficiencyId = "survival" }],
+        };
+        barbarian.SkillGrants = [new ClassSkillGrant { Level = 3, Count = 1 }];
+
+        return barbarian;
+    }
+
     private static Class Rogue()
     {
         var rogue = Class("rogue");

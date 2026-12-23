@@ -35,6 +35,7 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.Seed.Seeders
             AlwaysPreparedSpells = row.AlwaysPreparedSpells,
             LanguageGrants = row.LanguageGrants,
             ExpertiseGrants = row.ExpertiseGrants,
+            SkillGrants = row.SkillGrants,
             ClassProficiencies = row.ProficiencyIds
                 .Select(id => new ClassProficiency { ClassId = row.Id, ProficiencyId = id })
                 .ToList(),

@@ -507,6 +507,32 @@ public class ClassSeedDataTests
     }
 
     [Fact]
+    public async Task Classes_OnlyThe2024BarbarianGainsASkillAfterLevel1()
+    {
+        // Act - Primal Knowledge; the 2014 one is an optional class feature, which the app leaves out
+        var classes = await ReadAsync<ClassSeedRow>("Classes.json");
+
+        // Assert - no other class, in either edition, adds one to its level-1 pick
+        classes.Where(c => c.SkillGrants.Count > 0)
+            .ToDictionary(c => c.Id, c => c.SkillGrants.Select(g => (g.Level, g.Count)).ToList())
+            .Should().BeEquivalentTo(new Dictionary<string, List<(int, int)>>
+            {
+                ["barbarian-2024"] = [(3, 1)],
+            });
+    }
+
+    [Fact]
+    public async Task Classes_ThatGainASkill_HaveALevel1ListToPickItFrom()
+    {
+        // Act
+        var classes = (await ReadAsync<ClassSeedRow>("Classes.json")).Where(c => c.SkillGrants.Count > 0).ToList();
+
+        // Assert - Class.SkillChoiceCountAt counts nothing for a class without one
+        classes.Should().NotBeEmpty();
+        classes.Should().AllSatisfy(c => c.ProficiencyChoices.Should().NotBeNull(c.Id));
+    }
+
+    [Fact]
     public async Task Classes_OfferExpertiseInAnySkillExceptTheRoguesToolsAndTheScholarsList()
     {
         // Arrange

@@ -27,7 +27,7 @@ public static class ToolPicks
 
         if (draft.SubclassIn(@class) is { } subclass && draft.Level is { } level)
         {
-            slots.AddRange(SubclassSlots(subclass, level, HeldFromOtherSteps(draft, race, background, @class)));
+            slots.AddRange(SubclassSlots(subclass, level, HeldFromOtherSteps(draft, race, background, @class), draft.TakesLanguageInsteadOfSkill));
         }
 
         return slots;
@@ -86,13 +86,16 @@ public static class ToolPicks
         return null;
     }
 
-    private static IEnumerable<ToolSlot> SubclassSlots(Subclass subclass, int level, HashSet<string> held)
+    private static IEnumerable<ToolSlot> SubclassSlots(Subclass subclass, int level, HashSet<string> held, bool takesLanguageInstead)
     {
         var taken = held.Concat(subclass.ProficiencyIdsAt(level)).ToHashSet();
 
         foreach (var grant in subclass.ProficiencyGrantsAt(level))
         {
-            if (grant.Choice is { } choice && SlotOf(choice.Count, choice.Options, grant.GivesExpertise) is { } picked)
+            // A Cavalier who learns a language in its place picks no skill
+            var isTakenAsLanguage = takesLanguageInstead && grant.LanguagesInstead > 0;
+
+            if (grant.Choice is { } choice && !isTakenAsLanguage && SlotOf(choice.Count, choice.Options, grant.GivesExpertise) is { } picked)
             {
                 yield return picked;
             }

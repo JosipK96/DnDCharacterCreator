@@ -20,7 +20,8 @@ internal static partial class ClassLanguageParser
     /// <returns>What the feature gives from this level, or null when its text gives no language.</returns>
     public static ClassLanguageGrant? Parse(int level, string featureText)
     {
-        // A Cavalier's or Samurai's language in place of its skill is not asked for
+        // A Cavalier's or Samurai's language in place of its skill is the skill's grant's
+        // (SubclassProficiencyParser, SubclassProficiencyGrant.LanguagesInstead)
         featureText = Alternative().Replace(featureText, string.Empty);
 
         var named = ClassLanguages

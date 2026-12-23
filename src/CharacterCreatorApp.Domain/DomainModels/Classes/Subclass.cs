@@ -55,6 +55,15 @@ public class Subclass
     public IEnumerable<string> ExpertiseIdsAt(int level) =>
         ProficiencyGrantsAt(level).Where(g => g.GivesExpertise).SelectMany(g => g.ProficiencyIds);
 
+    /// <summary>
+    /// How many languages a character of this level learns in place of the subclass's skill picks,
+    /// when the player takes them (a Cavalier's or Samurai's one); zero when it offers none.
+    /// </summary>
+    public int LanguagesInsteadOfSkillAt(int level) => ProficiencyGrantsAt(level).Sum(g => g.LanguagesInstead);
+
+    /// <summary>The level from which the subclass lets the player learn a language in place of its skill, or null when it never does.</summary>
+    public int? LanguageInsteadOfSkillLevel => ProficiencyGrants.Where(g => g.LanguagesInstead > 0).Min(g => (int?)g.Level);
+
     /// <summary>The languages the subclass teaches by this level, by display name: a Storm sorcerer's Primordial.</summary>
     public IEnumerable<string> NamedLanguagesAt(int level) => LanguageGrants.Where(g => g.Level <= level).SelectMany(g => g.Languages);
 

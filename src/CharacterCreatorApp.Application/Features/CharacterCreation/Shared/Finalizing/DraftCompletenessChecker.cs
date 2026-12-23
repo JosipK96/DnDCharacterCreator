@@ -80,6 +80,12 @@ public static class DraftCompletenessChecker
             return hitPointsError;
         }
 
+        // A reseed may have taken the language away from the subclass, or the level from under it
+        if (draft.TakesLanguageInsteadOfSkill && (sources.Subclass?.LanguagesInsteadOfSkillAt(level) ?? 0) == 0)
+        {
+            return CharacterDraftErrors.LanguageInsteadOfSkillNotOffered(sources.Subclass?.Name);
+        }
+
         var requiredProficiencies = @class.ProficiencyChoice?.Count ?? 0;
 
         if (draft.SelectedClassProficiencyIds.Count != requiredProficiencies)

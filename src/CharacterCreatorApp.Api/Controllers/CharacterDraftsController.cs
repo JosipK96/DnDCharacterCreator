@@ -102,7 +102,7 @@ namespace CharacterCreatorApp.Api.Controllers
         [ProducesResponseType(typeof(CustomProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> SetClass(Guid draftId, [FromBody] SetClassApiRequest request, CancellationToken cancellationToken)
         {
-            var response = await _sender.Send(new SetCharacterClassCommand(draftId, request.ClassId, request.SubclassId), cancellationToken);
+            var response = await _sender.Send(new SetCharacterClassCommand(draftId, request.ClassId, request.SubclassId, request.TakesLanguageInsteadOfSkill), cancellationToken);
 
             return NoContentOrProblem(response);
         }

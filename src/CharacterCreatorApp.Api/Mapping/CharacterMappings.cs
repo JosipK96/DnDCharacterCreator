@@ -143,6 +143,7 @@ public static class CharacterMappings
         RaceAbilityIncreases = draft.RaceAbilityIncreases,
         ClassId = draft.ClassId,
         SubclassId = draft.SubclassId,
+        TakesLanguageInsteadOfSkill = draft.TakesLanguageInsteadOfSkill,
         BackgroundId = draft.BackgroundId,
         BackgroundFeatId = draft.BackgroundFeatId,
         BackgroundAbilityIncreases = draft.BackgroundAbilityIncreases,

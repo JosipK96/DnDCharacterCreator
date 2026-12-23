@@ -13,4 +13,7 @@ public sealed class SubclassReadModel
     public string? SpellListClassId { get; init; }
 
     public List<SpellProgressionReadModel> SpellProgression { get; init; } = [];
+
+    /// <summary>The level from which a Cavalier or Samurai may learn a language in place of its skill; null for a subclass that offers none.</summary>
+    public int? LanguageInsteadOfSkillLevel { get; init; }
 }

@@ -29,6 +29,10 @@ public class CharacterDraftDetailsReadModel
 
     public string? ClassId { get; set; }
     public string? SubclassId { get; set; }
+
+    /// <summary>Whether a Cavalier or Samurai learns a language in place of its skill.</summary>
+    public bool TakesLanguageInsteadOfSkill { get; set; }
+
     public string? BackgroundId { get; set; }
 
     /// <summary>A 2024 background's ability increases by ability id ("STR"); empty otherwise.</summary>

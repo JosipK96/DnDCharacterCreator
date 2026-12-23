@@ -38,8 +38,14 @@ public class CharacterDraftService(HttpClient http)
     public Task SetRaceAsync(Guid draftId, string raceId, string? subraceId, Dictionary<string, int>? abilityIncreases = null, string? size = null) =>
         PutAsync(draftId, "race", new SetRaceApiRequest { RaceId = raceId, SubraceId = subraceId, AbilityIncreases = abilityIncreases, Size = size });
 
-    public Task SetClassAsync(Guid draftId, string classId, string? subclassId) =>
-        PutAsync(draftId, "class", new SetClassApiRequest { ClassId = classId, SubclassId = subclassId });
+    /// <summary>The class and subclass, with whether a Cavalier or Samurai learns a language in place of its skill.</summary>
+    public Task SetClassAsync(Guid draftId, string classId, string? subclassId, bool takesLanguageInsteadOfSkill = false) =>
+        PutAsync(draftId, "class", new SetClassApiRequest
+        {
+            ClassId = classId,
+            SubclassId = subclassId,
+            TakesLanguageInsteadOfSkill = takesLanguageInsteadOfSkill,
+        });
 
     /// <summary>
     /// The hit die's results by level, rolled or the die's fixed value: a level-up's new level, or

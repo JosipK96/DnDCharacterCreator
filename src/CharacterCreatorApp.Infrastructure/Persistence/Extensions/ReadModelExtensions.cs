@@ -136,7 +136,8 @@ public static class ReadModelExtensions
         ClassId = subclass.ClassId,
         Source = subclass.Source,
         SpellListClassId = subclass.SpellListClassId,
-        SpellProgression = subclass.SpellProgression.Select(sp => sp.ToReadModel()).ToList()
+        SpellProgression = subclass.SpellProgression.Select(sp => sp.ToReadModel()).ToList(),
+        LanguageInsteadOfSkillLevel = subclass.LanguageInsteadOfSkillLevel,
     };
 
     public static SpellProgressionReadModel ToReadModel(this ClassSpellProgression sp) => new()
@@ -348,6 +349,7 @@ public static class ReadModelExtensions
             RaceSpellAbilityId = draft.RaceSpellAbilityId,
             ClassId = draft.ClassId,
             SubclassId = draft.SubclassId,
+            TakesLanguageInsteadOfSkill = draft.TakesLanguageInsteadOfSkill,
             BackgroundId = draft.BackgroundId,
             BackgroundAbilityIncreases = draft.BackgroundAbilityIncreases,
             BackgroundFeatId = draft.BackgroundFeatId,

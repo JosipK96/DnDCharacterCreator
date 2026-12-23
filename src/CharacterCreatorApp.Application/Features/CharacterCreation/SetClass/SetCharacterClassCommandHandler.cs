@@ -48,10 +48,10 @@ namespace CharacterCreatorApp.Application.Features.CharacterCreation.SetClass
                 return CharacterDraftErrors.SourceNotAllowed("class", classEntity.Name, classEntity.Source);
             }
 
+            var subclass = classEntity.Subclasses.FirstOrDefault(x => x.Id == command.SubclassId);
+
             if (!string.IsNullOrWhiteSpace(command.SubclassId))
             {
-                var subclass = classEntity.Subclasses.FirstOrDefault(x => x.Id == command.SubclassId);
-
                 if (subclass == null)
                 {
                     return SubclassErrors.NotFoundById(command.SubclassId);
@@ -63,7 +63,14 @@ namespace CharacterCreatorApp.Application.Features.CharacterCreation.SetClass
                 }
             }
 
-            characterDraft.SetClass(command.ClassId, command.SubclassId);
+            // A Cavalier's or Samurai's language in place of its skill; the languages and
+            // proficiencies steps then owe one more language and no skill
+            if (command.TakesLanguageInsteadOfSkill && (subclass?.LanguagesInsteadOfSkillAt(characterDraft.Level ?? 0) ?? 0) == 0)
+            {
+                return CharacterDraftErrors.LanguageInsteadOfSkillNotOffered(subclass?.Name);
+            }
+
+            characterDraft.SetClass(command.ClassId, command.SubclassId, command.TakesLanguageInsteadOfSkill);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return Response.Success();

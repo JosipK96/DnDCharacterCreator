@@ -26,7 +26,8 @@ public static class ClassMappings
         ClassId: subclass.ClassId,
         Source: subclass.Source,
         SpellListClassId: subclass.SpellListClassId,
-        SpellProgression: subclass.SpellProgression.Select(row => row.ToResponse()).ToList());
+        SpellProgression: subclass.SpellProgression.Select(row => row.ToResponse()).ToList(),
+        LanguageInsteadOfSkillLevel: subclass.LanguageInsteadOfSkillLevel);
 
     public static SpellcastingApiResponse ToResponse(this SpellcastingReadModel spellcasting) => new(
         SpellcastingAbility: spellcasting.SpellcastingAbility,

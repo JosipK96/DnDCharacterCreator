@@ -30,6 +30,10 @@ public class CharacterDraftDetailsApiResponse
 
     public string? ClassId { get; set; }
     public string? SubclassId { get; set; }
+
+    /// <summary>Whether a Cavalier or Samurai learns a language in place of its skill.</summary>
+    public bool TakesLanguageInsteadOfSkill { get; set; }
+
     public string? BackgroundId { get; set; }
 
     /// <summary>The feat picked for a background that lets the player choose it (a Dark Gift).</summary>

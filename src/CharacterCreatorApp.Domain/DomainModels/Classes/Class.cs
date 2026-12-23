@@ -200,8 +200,10 @@ public class Class
         // A subclass picked now brings everything it gives up to this level
         bool IsGained(int grantLevel) => picksSubclass ? grantLevel <= level : grantLevel == level;
 
+        // A Cavalier's language in place of its skill is picked in the languages step
         if (LanguageChoiceCountAt(level) > LanguageChoiceCountAt(level - 1)
-            || subclassesAfter.Any(s => s?.LanguageGrants.Exists(g => IsGained(g.Level)) == true))
+            || subclassesAfter.Any(s => s?.LanguageGrants.Exists(g => IsGained(g.Level)) == true)
+            || subclassesAfter.Any(s => s?.ProficiencyGrants.Exists(g => g.LanguagesInstead > 0 && IsGained(g.Level)) == true))
         {
             choices.Add(DraftChoice.Languages);
         }

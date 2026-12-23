@@ -60,6 +60,14 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         public string? ClassId { get; private set; }
         public string? SubclassId { get; private set; }
 
+        /// <summary>
+        /// Whether the player learns the language a Cavalier's or Samurai's Bonus Proficiency offers
+        /// in place of its skill (SubclassProficiencyGrant.LanguagesInstead): the languages step then
+        /// owes it, and the proficiencies step no skill. False, the skill, for every other subclass
+        /// and for a character saved before the language was offered.
+        /// </summary>
+        public bool TakesLanguageInsteadOfSkill { get; private set; }
+
         public string? BackgroundId { get; private set; }
 
         /// <summary>
@@ -227,6 +235,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             draft.RaceAbilityIncreases = new Dictionary<string, int>(build.RaceAbilityIncreases);
             draft.ClassId = build.ClassId;
             draft.SubclassId = build.SubclassId;
+            draft.TakesLanguageInsteadOfSkill = build.TakesLanguageInsteadOfSkill;
             draft.BackgroundId = build.BackgroundId;
             draft.BackgroundAbilityIncreases = new Dictionary<string, int>(build.BackgroundAbilityIncreases);
             draft.BackgroundFeatId = build.BackgroundFeatId;
@@ -406,6 +415,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             RaceAbilityIncreases = [];
             ClassId = null;
             SubclassId = null;
+            TakesLanguageInsteadOfSkill = false;
             BackgroundId = null;
             BackgroundFeatId = null;
             BackgroundAbilityIncreases = [];
@@ -483,6 +493,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             {
                 ClassId = null;
                 SubclassId = null;
+                TakesLanguageInsteadOfSkill = false;
                 SelectedClassProficiencyIds = [];
                 SelectedLanguageIds = [];
                 SelectedSpellIds = [];
@@ -557,10 +568,11 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         }
 
         /// <summary>
-        /// Sets the class and optionally the subclass.
+        /// Sets the class and optionally the subclass, with whether the player learns the language
+        /// the subclass offers in place of its skill (the caller checks it offers one).
         /// Use this when setting both at once, or use SetSubclass() separately.
         /// </summary>
-        public void SetClass(string classId, string? subclassId = null)
+        public void SetClass(string classId, string? subclassId = null, bool takesLanguageInsteadOfSkill = false)
         {
             if (!AllowsClass(classId))
             {
@@ -581,7 +593,7 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             }
 
             ClassId = classId;
-            SetSubclass(subclassId);
+            SetSubclass(subclassId, takesLanguageInsteadOfSkill);
         }
 
         /// <summary>
@@ -596,14 +608,24 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         /// level-up picks it, keeps both: a fighter's style from level 1 stays, and the spells
         /// step and finalize check the picks against what the subclass brings. The languages, skills
         /// and tools picked stay either way, and their steps and finalize check them the same way.
+        /// Taking a Cavalier's language in place of its skill, or the skill again, changes what both
+        /// steps owe, so an edit marks them.
         /// </summary>
-        public void SetSubclass(string? subclassId)
+        public void SetSubclass(string? subclassId, bool takesLanguageInsteadOfSkill = false)
         {
             if (SubclassId != null && SubclassId != subclassId)
             {
                 SelectedSpellIds = [];
                 ClearFightingStyles();
             }
+
+            if (TakesLanguageInsteadOfSkill != takesLanguageInsteadOfSkill && CharacterId is not null)
+            {
+                AskFor(DraftChoice.Languages);
+                AskFor(DraftChoice.Proficiencies);
+            }
+
+            TakesLanguageInsteadOfSkill = takesLanguageInsteadOfSkill;
 
             SubclassId = subclassId;
 
@@ -713,17 +735,20 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
 
         /// <summary>
         /// How many languages the player picks in all: the race's and subrace's, the background's,
-        /// and the class's and subclass's by the draft's level. What is not chosen yet counts nothing.
+        /// and the class's and subclass's by the draft's level, with a Cavalier's in place of its
+        /// skill when the player takes it. What is not chosen yet counts nothing.
         /// </summary>
         public int LanguageChoicesOwed(Race? race, Background? background, Class? @class)
         {
             var subrace = race?.Subraces.FirstOrDefault(s => s.Id == SubraceId);
+            var subclass = SubclassIn(@class);
             var level = Level ?? 0;
 
             return (race?.LanguageChoiceCountWith(subrace) ?? 0)
                 + (background?.LanguageChoiceCount ?? 0)
                 + (@class?.LanguageChoiceCountAt(level) ?? 0)
-                + (SubclassIn(@class)?.LanguageChoiceCountAt(level, LanguagesGivenBeforeSubclass(race, background, @class)) ?? 0);
+                + (subclass?.LanguageChoiceCountAt(level, LanguagesGivenBeforeSubclass(race, background, @class)) ?? 0)
+                + (TakesLanguageInsteadOfSkill ? subclass?.LanguagesInsteadOfSkillAt(level) ?? 0 : 0);
         }
 
         /// <summary>

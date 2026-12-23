@@ -39,6 +39,21 @@ internal sealed partial class SubclassProficiencyParser(ProficiencyIndex profici
                 continue;
             }
 
+            // A Cavalier's or Samurai's language in place of the skill just offered
+            if (LanguageInstead().Match(sentence) is { Success: true } instead)
+            {
+                if (grants.FindLast(g => g.Choice is not null) is { } offered)
+                {
+                    offered.LanguagesInstead = CountOf(instead.Groups["count"].Value);
+                }
+                else
+                {
+                    Unread.Add($"{featureId}: {sentence}");
+                }
+
+                continue;
+            }
+
             if (!GivesProficiency().IsMatch(sentence) || LeftOut().IsMatch(sentence))
             {
                 continue;
@@ -135,6 +150,10 @@ internal sealed partial class SubclassProficiencyParser(ProficiencyIndex profici
 
     [GeneratedRegex(@"^If you (?:already have|are already proficient)\b", RegexOptions.IgnoreCase)]
     private static partial Regex KnownAlready();
+
+    // "Alternatively, you learn one language of your choice", after the skills it replaces
+    [GeneratedRegex(@"^Alternatively, you learn (?<count>one|two|three) languages? of your choice\b", RegexOptions.IgnoreCase)]
+    private static partial Regex LanguageInstead();
 
     // Not the draconic sorcerer's Charisma checks with dragons, which no skill of its feature stands for
     [GeneratedRegex(@"\bdoubled for any ability check you make that uses\b|^You have Expertise in those\b", RegexOptions.IgnoreCase)]

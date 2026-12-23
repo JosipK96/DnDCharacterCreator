@@ -29,4 +29,10 @@ public sealed class SubclassProficiencyGrant
     /// skills, a Scout's Nature and Survival. A replacement does not.
     /// </summary>
     public bool GivesExpertise { get; set; }
+
+    /// <summary>
+    /// How many languages the player may learn in place of the picks of Choice: one for a Cavalier's
+    /// or Samurai's skill. Zero when the book offers none (CharacterDraft.TakesLanguageInsteadOfSkill).
+    /// </summary>
+    public int LanguagesInstead { get; set; }
 }

@@ -47,8 +47,22 @@
                 @if (selectedClass is not null && characterLevel >= selectedClass.SubclassLevel)
                 {
                     <SubclassPicker ClassOption="@selectedClass" Subclasses="@subclasses" IsLoading="@loadingSubclasses"
-                                    Picked="@selectedSubclass" OnPick="subclass => selectedSubclass = subclass"
+                                    Picked="@selectedSubclass" OnPick="PickSubclass"
                                     Edition="@Edition" Sources="@Sources" OnChangeBooks="@OnChangeBooks" />
+
+                    @* Asked here, before the languages and proficiencies steps, whose counts follow it *@
+                    @if (OffersLanguageInsteadOfSkill)
+                    {
+                        <Room Title="Skill or Language">
+                            <p class="mb-4 text-sm text-pencil">
+                                The @selectedSubclass!.Name gives a skill, picked in the Proficiencies step, or one language of your choice in its place, picked in the Languages step.
+                            </p>
+                            <div class="flex flex-wrap gap-2" role="group" aria-label="Skill or language" data-testid="language-instead">
+                                <button type="button" class="chip" aria-pressed="@(takesLanguageInsteadOfSkill ? "false" : "true")" @onclick="() => takesLanguageInsteadOfSkill = false">A skill</button>
+                                <button type="button" class="chip" aria-pressed="@(takesLanguageInsteadOfSkill ? "true" : "false")" @onclick="() => takesLanguageInsteadOfSkill = true">A language</button>
+                            </div>
+                        </Room>
+                    }
                 }
                 else if (selectedClass is not null)
                 {
@@ -99,6 +113,11 @@
     private SubclassApiResponse? selectedSubclass;
     private int characterLevel = 1;
     private bool loadingSubclasses = false;
+    private bool takesLanguageInsteadOfSkill;
+
+    // A Cavalier or Samurai from the level its Bonus Proficiency comes
+    private bool OffersLanguageInsteadOfSkill =>
+        selectedSubclass?.LanguageInsteadOfSkillLevel is { } level && characterLevel >= level;
 
     protected override async Task OnInitializedAsync()
     {
@@ -116,7 +135,19 @@
         {
             await SelectClass(saved);
             selectedSubclass = subclasses.Find(s => s.Id == draft!.SubclassId);
+            takesLanguageInsteadOfSkill = draft!.TakesLanguageInsteadOfSkill;
         }
+    }
+
+    // Another subclass starts with its skill again
+    private void PickSubclass(SubclassApiResponse subclass)
+    {
+        if (selectedSubclass?.Id != subclass.Id)
+        {
+            takesLanguageInsteadOfSkill = false;
+        }
+
+        selectedSubclass = subclass;
     }
 
     private async Task SelectClass(ClassApiResponse classOption)
@@ -129,6 +160,7 @@
 
         selectedClass = classOption;
         selectedSubclass = null;
+        takesLanguageInsteadOfSkill = false;
         StateHasChanged();
 
         if (characterLevel >= classOption.SubclassLevel)
@@ -175,7 +207,8 @@
             return;
         }
 
-        if (await SaveAsync(() => DraftService.SetClassAsync(DraftId, selectedClass!.Id, selectedSubclass?.Id)))
+        if (await SaveAsync(() => DraftService.SetClassAsync(
+                DraftId, selectedClass!.Id, selectedSubclass?.Id, OffersLanguageInsteadOfSkill && takesLanguageInsteadOfSkill)))
         {
             await OnNext.InvokeAsync();
         }

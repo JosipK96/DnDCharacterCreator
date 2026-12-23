@@ -146,6 +146,73 @@ public class SetCharacterClassCommandHandlerTests : IDisposable
         _unitOfWorkMock.Verify(u => u.SaveChangesAsync(_cts.Token), Times.Once);
     }
 
+    [Fact]
+    public async Task Handle_ACavalierTakingTheLanguageInPlaceOfItsSkill_SetsItAndMarksBothSteps()
+    {
+        // Arrange
+        var draft = ArrangeLevelUpToThree();
+        ArrangeFighterWithCavalier();
+
+        // Act
+        var result = await _sut.Handle(new SetCharacterClassCommand(_draftId, "fighter", "cavalier", TakesLanguageInsteadOfSkill: true), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        draft.SubclassId.Should().Be("cavalier");
+        draft.TakesLanguageInsteadOfSkill.Should().BeTrue();
+        draft.ChoicesNeeded.Should().Contain([DraftChoice.Languages, DraftChoice.Proficiencies]);
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(_cts.Token), Times.Once);
+    }
+
+    [Theory]
+    [InlineData("champion", "The Champion offers no language in place of its skill at the character's level.")]
+    [InlineData(null, "Only a subclass that offers it, such as a Cavalier or Samurai, lets the character learn a language in place of its skill.")]
+    public async Task Handle_TheLanguageInPlaceOfASkillTheSubclassDoesNotOffer_ReturnsLanguageInsteadOfSkillNotOffered(
+        string? subclassId, string expected)
+    {
+        // Arrange
+        var draft = ArrangeLevelUpToThree();
+        ArrangeFighterWithCavalier();
+
+        // Act
+        var result = await _sut.Handle(new SetCharacterClassCommand(_draftId, "fighter", subclassId, TakesLanguageInsteadOfSkill: true), _cts.Token);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.Errors.Should().ContainSingle().Which.Code.Should().Be("CharacterDraft.LanguageInsteadOfSkillNotOffered");
+        result.Errors[0].Description.Should().Be(expected);
+        draft.SubclassId.Should().BeNull();
+        draft.TakesLanguageInsteadOfSkill.Should().BeFalse();
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    // A Cavalier's Bonus Proficiency at 3, as Subclasses.json has it, and a Champion with none
+    private void ArrangeFighterWithCavalier()
+    {
+        var fighter = ArrangeClass("fighter", RulesEdition.Edition2014);
+        fighter.Subclasses =
+        [
+            new Subclass { Id = "champion", ClassId = "fighter", Name = "Champion", Source = "PHB", Features = [] },
+            new Subclass
+            {
+                Id = "cavalier",
+                ClassId = "fighter",
+                Name = "Cavalier",
+                Source = "PHB",
+                Features = [],
+                ProficiencyGrants =
+                [
+                    new SubclassProficiencyGrant
+                    {
+                        Level = 3,
+                        Choice = new() { Count = 1, Options = ["animal_handling", "history", "insight", "performance", "persuasion"] },
+                        LanguagesInstead = 1,
+                    },
+                ],
+            },
+        ];
+    }
+
     // A level 2 fighter's build opened one level up, where the class data gives the subclass
     private CharacterDraft ArrangeLevelUpToThree()
     {

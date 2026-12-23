@@ -76,6 +76,16 @@ public static class CharacterDraftErrors
             "CharacterDraft.LevelUpKeepsClass",
             $"A level-up keeps the character's class: taking a level of {className} is multiclassing, which the app does not support yet.");
 
+    /// <summary>A language in place of the subclass's skill, for a subclass (or none) that offers no such thing by the draft's level.</summary>
+    public static Error LanguageInsteadOfSkillNotOffered(string? subclassName)
+    {
+        var description = subclassName is null
+            ? "Only a subclass that offers it, such as a Cavalier or Samurai, lets the character learn a language in place of its skill."
+            : $"The {subclassName} offers no language in place of its skill at the character's level.";
+
+        return Error.Validation("CharacterDraft.LanguageInsteadOfSkillNotOffered", description);
+    }
+
     public static Error NoIncompleteDraft() =>
         Error.NotFound("CharacterDraft.NoIncompleteDraft", "There is no unfinished character draft to resume");
 

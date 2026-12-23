@@ -27,7 +27,7 @@ public static class ToolPicks
 
         if (draft.SubclassIn(@class) is { } subclass && draft.Level is { } level)
         {
-            slots.AddRange(SubclassSlots(subclass, level, HeldFromOtherSteps(draft, race, background, @class)));
+            slots.AddRange(SubclassSlots(subclass, level, HeldFromOtherSteps(draft, race, background, @class), @class!.ProficiencyChoice));
         }
 
         return slots;
@@ -86,9 +86,10 @@ public static class ToolPicks
         return null;
     }
 
-    private static IEnumerable<ToolSlot> SubclassSlots(Subclass subclass, int level, HashSet<string> held)
+    private static IEnumerable<ToolSlot> SubclassSlots(Subclass subclass, int level, HashSet<string> held, ProficiencyChoice? classChoice)
     {
         var taken = held.Concat(subclass.ProficiencyIdsAt(level)).ToHashSet();
+        var classOptions = classChoice?.Options.Select(o => o.ProficiencyId).Where(id => !taken.Contains(id)).ToList() ?? [];
 
         foreach (var grant in subclass.ProficiencyGrantsAt(level))
         {
@@ -104,11 +105,15 @@ public static class ToolPicks
             }
         }
 
-        // With fewer options left than the feature asks for (a sage with a half-elf's skills in the
-        // Knowledge domain), the pick is what is left: no other step could free one on a level-up
+        // With fewer options left than the feature asks for, the pick is what is left: no other step
+        // could free one on a level-up. The class's own picks come first, from the same step: a
+        // cleric with only Medicine and Religion left needs both, so its Knowledge domain cannot
+        // count on Religion
         ToolSlot? SlotOf(int count, List<string> options, bool givesExpertise)
         {
-            var free = Math.Min(count, options.Count(id => !taken.Contains(id)));
+            var left = options.Where(id => !taken.Contains(id)).ToList();
+            var neededByClass = Math.Max(0, Math.Min(classChoice?.Count ?? 0, classOptions.Count) - classOptions.Except(left).Count());
+            var free = Math.Min(count, left.Count - neededByClass);
 
             return free == 0 ? null : new ToolSlot(subclass.Name, new ToolChoice { Count = free, Options = options }, givesExpertise);
         }

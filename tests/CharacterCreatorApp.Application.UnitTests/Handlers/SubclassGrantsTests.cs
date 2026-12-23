@@ -151,8 +151,8 @@ public class SubclassGrantsTests : IDisposable
     [Fact]
     public async Task ChooseProficiencies_ASkillTheSubclassGives_ReturnsProficiencyAlreadyGiven()
     {
-        // Arrange - a Scout has Nature and Survival
-        var draft = ArrangeDraft(Rogue(), "scout", level: 3);
+        // Arrange
+        var draft = ArrangeDraft(Monk(), "mercy", level: 3);
 
         // Act
         var result = await new ChooseProficienciesCommandHandler(
@@ -162,12 +162,12 @@ public class SubclassGrantsTests : IDisposable
                 _backgroundRepositoryMock.Object,
                 _unitOfWorkMock.Object,
                 _userContextMock.Object)
-            .Handle(new ChooseProficienciesCommand(draft.Id, ["stealth", "nature"]), _cts.Token);
+            .Handle(new ChooseProficienciesCommand(draft.Id, ["stealth", "insight"]), _cts.Token);
 
         // Assert
         result.IsSuccess.Should().BeFalse();
         result.Errors[0].Code.Should().Be("CharacterDraft.ProficiencyAlreadyGiven");
-        result.Errors[0].Description.Should().Be("nature comes with Scout already; pick another in its place.");
+        result.Errors[0].Description.Should().Be("insight comes with Way of Mercy already; pick another in its place.");
         draft.SelectedClassProficiencyIds.Should().BeEmpty();
     }
 
@@ -235,6 +235,40 @@ public class SubclassGrantsTests : IDisposable
         // Assert
         choices.Sum(c => c.Count).Should().Be(expected);
         choices.SelectMany(c => c.Options).Select(o => o.Id).Intersect(raceSkills).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("insight,persuasion", "arcana,history", "medicine,religion", "nature")]
+    [InlineData("arcana,medicine", "insight,religion", "history,persuasion", "nature")]
+    public async Task KnowledgeSkills_WhenTheClassNeedsOneOfTheLastTwo_AsksForTheOtherAndFinalizes(
+        string raceSkills, string backgroundSkills, string classPicks, string domainPick)
+    {
+        // Arrange - a half-elf sage or acolyte: of the cleric's five skills two are left, which it
+        // needs both of, and one of them is among the domain's last two
+        ArrangeHumanWithSkillPicks(2);
+        var background = Soldier();
+        background.BackgroundProficiencies =
+            [.. backgroundSkills.Split(',').Select(id => new BackgroundProficiency { BackgroundId = "soldier", ProficiencyId = id })];
+        _backgroundRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("soldier", _cts.Token)).ReturnsAsync(background);
+        var cleric = Cleric();
+        string[] clericSkills = ["history", "insight", "medicine", "persuasion", "religion"];
+        cleric.ProficiencyChoice!.Options = [.. clericSkills.Select(id => new ProficiencyChoiceOption { ProficiencyId = id })];
+        var draft = ArrangeDraft(cleric, "knowledge", level: 1);
+        draft.SetRaceSkills([.. raceSkills.Split(',')]);
+        draft.SetClassProficiencies([.. classPicks.Split(',')]);
+        draft.SetLanguages(["giant-phb", "orc-phb"]);
+        ArrangeProficiencies();
+
+        // Act
+        var choices = await ToolChoicesAsync(draft);
+        var saved = await ChooseToolsAsync(draft, [domainPick]);
+        var finalized = await FinalizeAsync(draft);
+
+        // Assert
+        choices.Should().ContainSingle().Which.Count.Should().Be(1);
+        saved.Should().BeNull();
+        finalized.Should().BeNull();
+        _created!.ExpertiseIds.Should().Equal(domainPick);
     }
 
     [Theory]
@@ -518,16 +552,12 @@ public class SubclassGrantsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("scout", "nature", DraftChoice.Proficiencies)]
-    [InlineData("scout", "stealth", null)]
-    public async Task Edit_ASavedCharacterWhoPickedWhatItsSubclassGives_AsksForAnother(string subclassId, string skill, string? expected)
+    [InlineData("insight", DraftChoice.Proficiencies)]
+    [InlineData("acrobatics", null)]
+    public async Task Edit_ASavedMercyMonk_AsksForAnotherSkillOnlyInPlaceOfOneItsSubclassGives(string skill, string? expected)
     {
         // Arrange
-        var character = ArrangeSaved(Rogue(), subclassId, 4, draft =>
-        {
-            draft.SetClassProficiencies([skill, "perception"]);
-            draft.ChooseExpertise([new ExpertisePick { SourceId = "rogue", ProficiencyIds = ["perception", "athletics"] }]);
-        });
+        var character = ArrangeSaved(Monk(), "mercy", 4, draft => draft.SetClassProficiencies([skill, "stealth"]));
 
         // Act
         await StartEditAsync(character);
@@ -782,10 +812,12 @@ public class SubclassGrantsTests : IDisposable
             .ReturnsAsync((List<string> ids, CancellationToken _) =>
                 ids.ConvertAll(id => new ProficiencyReadModel { Id = id, Name = id, Type = Skill.IsSkill(id) ? "skill" : "tool" }));
 
-    private void ArrangeHumanWithASkillPick()
+    private void ArrangeHumanWithASkillPick() => ArrangeHumanWithSkillPicks(1);
+
+    private void ArrangeHumanWithSkillPicks(int count)
     {
         var human = Human();
-        human.SkillChoiceCount = 1;
+        human.SkillChoiceCount = count;
         _raceRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("human", _cts.Token)).ReturnsAsync(human);
     }
 
@@ -861,6 +893,13 @@ public class SubclassGrantsTests : IDisposable
 
         return rogue;
     }
+
+    private static Class Monk() => Class(
+        "monk",
+        "Monk",
+        subclassLevel: 3,
+        skills: 2,
+        Giving("mercy", "Way of Mercy", new SubclassProficiencyGrant { Level = 3, ProficiencyIds = ["herbalism-kit", "insight", "medicine"] }));
 
     private static Class Artificer() => Class(
         "artificer",

@@ -188,7 +188,8 @@ public partial class WizardSmokeTests(WizardHost host) : IAsyncLifetime
         await LevelUpNextAsync("Review", 2);
         await SaveLevelUpAsync(sheet, "Level 2 Fighter");
 
-        // The third brings the subclass too, and the spells an Eldritch Knight would cast
+        // The third brings the subclass too, and what any of them would: a Rune Knight's Giant, a
+        // Battle Master's tools, the spells an Eldritch Knight would cast. A Champion has none
         await _page.GetByRole(AriaRole.Button, new() { Name = "Level Up" }).ClickAsync();
         await Expect(_page.GetByRole(AriaRole.Heading, new() { Name = "Level up Grom to level 3" })).ToBeVisibleAsync();
         await _page.Locator("#hit-die-roll-3").FillAsync("8");
@@ -196,9 +197,12 @@ public partial class WizardSmokeTests(WizardHost host) : IAsyncLifetime
         await LevelUpNextAsync("Class", 2);
         await Expect(_page.GetByRole(AriaRole.Button, new() { Name = "Change" })).ToHaveCountAsync(0);
         await PickAsync("Champion");
-        await LevelUpNextAsync("Spells", 3);
+        await LevelUpNextAsync("Languages", 3);
+        await Expect(_page.GetByText("No Language Choices")).ToBeVisibleAsync();
+        await LevelUpNextAsync("Proficiencies", 4);
+        await LevelUpNextAsync("Spells", 5);
         await Expect(_page.GetByText("No Spells Available")).ToBeVisibleAsync();
-        await LevelUpNextAsync("Review", 4);
+        await LevelUpNextAsync("Review", 6);
         await SaveLevelUpAsync(sheet, "Level 3 Fighter (Champion)");
 
         // Assert: still one Grom, at the new level

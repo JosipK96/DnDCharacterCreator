@@ -4,7 +4,7 @@ namespace CharacterCreatorApp.SeedDataGenerator.UnitTests;
 
 /// <summary>
 /// The texts are the features' sentences from the SRD, as the renderer writes them with the
-/// markup taken out.
+/// markup taken out; those of subclasses outside the SRD are made up in the same wording.
 /// </summary>
 public class ClassLanguageParserTests
 {
@@ -38,6 +38,27 @@ public class ClassLanguageParserTests
     }
 
     [Theory]
+    [InlineData("You learn to speak, read, and write Sylvan.", "Sylvan", 0, false)]
+    [InlineData("You can speak, read, and write Primordial.", "Primordial", 0, false)]
+    [InlineData("You gain a tool, and you learn to speak, read, and write Giant.", "Giant", 0, false)]
+    [InlineData("You learn Druidic and one cantrip from the Druid spell list.", "Druidic", 0, false)]
+    [InlineData("You learn to speak, read, and write Draconic or one other language of your choice.", null, 1, false)]
+    [InlineData("You learn to speak, read, and write Giant or one other language of your choice if you already know Giant.", "Giant", 0, true)]
+    [InlineData("You learn one language from the language tables in some book.", null, 1, false)]
+    [InlineData("You also learn two languages of your choice.", null, 2, false)]
+    public void Parse_ASubclassFeatureThatGivesLanguages_ReadsItsNamesPicksAndReplacement(string text, string? named, int choices, bool isReplaced)
+    {
+        // Act
+        var grant = ClassLanguageParser.Parse(3, text);
+
+        // Assert
+        grant.Should().BeEquivalentTo(
+            new { Level = 3, Languages = named is null ? Array.Empty<string>() : [named], ChoiceCount = choices, ReplacedWhenKnown = isReplaced });
+    }
+
+    [Theory]
+    [InlineData("You gain a skill. Alternatively, you learn one language of your choice.")]
+    [InlineData("When you finish a rest, you can replace a language learned from this benefit with another language you have heard.")]
     [InlineData("You understand all spoken languages. Moreover, any creature that can understand a language can understand what you say.")]
     [InlineData("You can use a druidic focus as a spellcasting focus for your druid spells.")]
     [InlineData("You retain your personality; class features; languages; and feats.")]

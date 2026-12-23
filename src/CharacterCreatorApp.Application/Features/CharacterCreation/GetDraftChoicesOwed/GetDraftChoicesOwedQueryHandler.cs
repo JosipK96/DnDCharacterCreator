@@ -52,7 +52,7 @@ public class GetDraftChoicesOwedQueryHandler(
         {
             // A 2024 character picks from the 2024 book's standard languages
             var choosable = await _languageRepository.GetChoosableAsync(draft.Edition, cancellationToken);
-            knownLanguageIds = LanguageResolver.ResolveIds(LanguageResolver.GivenBy(race, background, @class, draft.Level), choosable);
+            knownLanguageIds = LanguageResolver.ResolveIds(draft.LanguagesGiven(race, background, @class), choosable);
         }
 
         return new DraftChoicesOwedReadModel
@@ -65,6 +65,9 @@ public class GetDraftChoicesOwedQueryHandler(
             BackgroundFeatId = background?.FeatIdWith(draft.BackgroundFeatId),
             Languages = draft.LanguageChoicesOwed(race, background, @class),
             KnownLanguageIds = knownLanguageIds,
+            ClassProficiencies = ClassProficiencyPicks.CountOwed(draft, race, background, @class),
+            ClassProficiencyIds = ClassProficiencyPicks.OptionsLeft(draft, race, background, @class),
+            SubclassProficiencyIds = ToolPicks.GivenBySubclass(draft, @class),
             HitDieSize = @class?.HitDieSize ?? 0,
             HitDieFixedValue = @class?.HitDieFixedValue ?? 0,
         };

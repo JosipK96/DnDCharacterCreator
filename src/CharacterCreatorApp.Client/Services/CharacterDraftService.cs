@@ -64,7 +64,7 @@ public class CharacterDraftService(HttpClient http)
     public Task ChooseRaceSkillsAsync(Guid draftId, List<string> proficiencyIds) =>
         PutAsync(draftId, "race-skills", new ChooseRaceSkillsApiRequest(proficiencyIds));
 
-    /// <summary>The tool choices the race, background and class offer, in the order ChooseToolsAsync takes the picks.</summary>
+    /// <summary>The tool choices the race, background and class offer and the subclass's skills and tools, in the order ChooseToolsAsync takes the picks.</summary>
     public async Task<List<ToolChoiceApiResponse>> GetToolChoicesAsync(Guid draftId)
     {
         var response = await _http.GetAsync($"/api/character-drafts/{draftId}/tool-choices");
@@ -137,7 +137,7 @@ public class CharacterDraftService(HttpClient http)
 
     /// <summary>
     /// What the draft's race, class, background and level owe the player to pick: the
-    /// improvements, the race's feats, the background's feat, the languages and the hit die.
+    /// improvements, the race's feats, the background's feat, the languages, what the subclass gives without a pick and the hit die.
     /// </summary>
     public async Task<DraftChoicesOwedApiResponse> GetChoicesOwedAsync(Guid draftId)
     {

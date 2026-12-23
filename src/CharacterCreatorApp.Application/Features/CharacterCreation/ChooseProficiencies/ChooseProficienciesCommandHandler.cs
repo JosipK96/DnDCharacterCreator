@@ -46,7 +46,9 @@ public class ChooseProficienciesCommandHandler(
             return Response.Success();
         }
 
-        var requiredCount = @class.ProficiencyChoice.Count;
+        var race = await _selections.LoadRaceIfChosenAsync(draft, cancellationToken);
+        var background = await _selections.LoadBackgroundIfChosenAsync(draft, cancellationToken);
+        var requiredCount = ClassProficiencyPicks.CountOwed(draft, race, background, @class);
 
         if (command.ProficiencyIds.Count != requiredCount)
         {
@@ -72,8 +74,6 @@ public class ChooseProficienciesCommandHandler(
         }
 
         // A skill the race, its picks or the background give already is picked again in vain
-        var race = await _selections.LoadRaceIfChosenAsync(draft, cancellationToken);
-        var background = await _selections.LoadBackgroundIfChosenAsync(draft, cancellationToken);
         var repeated = ProficiencyPickCheck.FindRepeated(
             draft,
             race,

@@ -147,7 +147,7 @@ public static class CharacterDraftErrors
         Error.Validation("CharacterDraft.InvalidLanguageIds", $"These languages can't be chosen: {string.Join(", ", ids)}. Only the standard and exotic Player's Handbook languages can.");
 
     public static Error LanguagesAlreadyKnown(IEnumerable<string> names) =>
-        Error.Validation("CharacterDraft.LanguagesAlreadyKnown", $"Your race, background or class already gives you {string.Join(", ", names)}; choose other languages.");
+        Error.Validation("CharacterDraft.LanguagesAlreadyKnown", $"Your race, background, class or subclass already gives you {string.Join(", ", names)}; choose other languages.");
 
     // --- Class proficiency choices ---
     public static Error InvalidProficiencyCount(int required, string type, string classId, int selected) =>
@@ -196,7 +196,7 @@ public static class CharacterDraftErrors
 
     /// <summary>A picked proficiency the character has already, from the race, background, class or the other pick.</summary>
     public static Error InvalidToolPick(string offeredBy, int count, IEnumerable<string> options) =>
-        Error.Validation("CharacterDraft.InvalidToolPick", $"{offeredBy} offers {count} different tool(s) from {string.Join(", ", options)}.");
+        Error.Validation("CharacterDraft.InvalidToolPick", $"{offeredBy} offers {count} different proficiencies from {string.Join(", ", options)}.");
 
     public static Error ProficiencyAlreadyGiven(string proficiencyId, string source) =>
         Error.Validation("CharacterDraft.ProficiencyAlreadyGiven", $"{proficiencyId} comes with {source} already; pick another in its place.");

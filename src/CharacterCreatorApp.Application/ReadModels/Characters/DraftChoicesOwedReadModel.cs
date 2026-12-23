@@ -25,11 +25,23 @@ public sealed class DraftChoicesOwedReadModel
     /// <summary>The feat the background gives: the one picked, where it allows a pick, else its own (Background.FeatIdWith).</summary>
     public string? BackgroundFeatId { get; init; }
 
-    /// <summary>The languages the player picks for the race, subrace, background and class together: CharacterDraft.LanguageChoicesOwed.</summary>
+    /// <summary>The languages the player picks for the race, subrace, background, class and subclass together: CharacterDraft.LanguageChoicesOwed.</summary>
     public int Languages { get; init; }
 
-    /// <summary>The choosable languages the race, background and class give already, by id, as ChooseLanguages matches them.</summary>
+    /// <summary>The choosable languages the race, background, class and subclass give already, by id, as ChooseLanguages matches them.</summary>
     public List<string> KnownLanguageIds { get; init; } = [];
+
+    /// <summary>How many skills the player picks for the class: its own count, or what is left (ClassProficiencyPicks.CountOwed).</summary>
+    public int ClassProficiencies { get; init; }
+
+    /// <summary>The skills the class offers that the character does not have from another step or its subclass, by id.</summary>
+    public List<string> ClassProficiencyIds { get; init; } = [];
+
+    /// <summary>
+    /// The proficiencies the subclass gives by the draft's level without a pick, by id, which no
+    /// step offers again: Subclass.ProficiencyIdsAt.
+    /// </summary>
+    public List<string> SubclassProficiencyIds { get; init; } = [];
 
     /// <summary>The class's hit die size (10 for a d10), 0 without a class.</summary>
     public int HitDieSize { get; init; }

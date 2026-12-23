@@ -23,8 +23,10 @@ data feeds in `docs/conventions/dnd-rules.md`.
   (Eldritch Blast). A cantrip whose damage starts at level 5 adds to a weapon's hit and gets no
   dice; `SeedDataIntegrityTests` checks every other damaging cantrip has them.
 - `SpellImporter` also reads a class's own `additionalSpells` ("prepared" blocks without a name) into `Class.AlwaysPreparedSpells`, so `Classes.json` is written after the spells, from `ClassImport.ClassData`.
-- `ClassLanguageParser` reads the languages a class feature names and lets the player pick from its text
-  into `Class.LanguageGrants`, as 5etools has no field for them; `ClassExpertiseParser` reads the
+- `ClassLanguageParser` reads the languages a class or subclass feature names and lets the player pick from its text
+  into `Class.LanguageGrants` and `Subclass.LanguageGrants`, as 5etools has no field for them;
+  `SubclassProficiencyParser` reads a subclass's proficiencies into `Subclass.ProficiencyGrants` the same way,
+  and the run fails on a sentence it cannot read; `ClassExpertiseParser` reads the
   expertise it lets the player pick into `Class.ExpertiseGrants` the same way. A feat's is in its data
   (`Feat.ExpertiseCount`).
 - A new book needs its title in `SourceBooks`, which stops the run on one it does not know.

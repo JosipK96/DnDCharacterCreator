@@ -30,5 +30,6 @@ public static class ProficiencyMappings
     public static ToolChoiceApiResponse ToResponse(this ToolChoiceReadModel choice) => new(
         OfferedBy: choice.OfferedBy,
         Count: choice.Count,
+        AreSkills: choice.AreSkills,
         Options: choice.Options.Select(option => option.ToResponse()).ToList());
 }

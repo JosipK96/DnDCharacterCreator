@@ -112,6 +112,9 @@ The rules that say *when* a character gets something are members of the entity i
   (`Class.NamedLanguagesAt`, `Class.LanguageChoiceCountAt`).
 - `Class.ExpertiseGrants` — the expertise a class lets the player pick, by level
   (`Class.ExpertiseChoiceAt`); a feat's is `Feat.ExpertiseCount`.
+- `Subclass.ProficiencyGrants` and `Subclass.LanguageGrants` — what a subclass gives and lets the
+  player pick, by level (`Subclass.ProficiencyIdsAt`, `Subclass.ExpertiseIdsAt`,
+  `Subclass.NamedLanguagesAt`, `Subclass.LanguageChoiceCountAt`).
 - `Race.SkillChoiceCount` and `Race.SkillChoiceOptions` (`Race.OffersSkill`), and
   `Race.LanguageChoiceCount`, which a subrace can add to (`Race.LanguageChoiceCountWith`).
 - `Background.LanguageChoiceCount` and `Background.NamedLanguages` — the `"any"` placeholders in

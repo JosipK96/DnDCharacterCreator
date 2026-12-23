@@ -1,4 +1,5 @@
 ﻿using CharacterCreatorApp.Domain.DomainModels.Classes;
+using CharacterCreatorApp.Infrastructure.Persistence.Extensions;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -22,6 +23,12 @@ namespace CharacterCreatorApp.Infrastructure.Persistence.EntityConfigurations.Cl
 
             builder.Property(x => x.SpellSchools);
             builder.Property(x => x.AnySchoolSpellLevels);
+
+            builder.Property(x => x.ProficiencyGrants)
+                .HasJsonConversion();
+
+            builder.Property(x => x.LanguageGrants)
+                .HasJsonConversion();
 
             builder.OwnsOne(x => x.UnarmoredArmorClass).ToJson();
 

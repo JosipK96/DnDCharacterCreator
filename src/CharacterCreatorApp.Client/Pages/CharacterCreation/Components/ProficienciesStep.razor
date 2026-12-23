@@ -21,25 +21,31 @@
         <div class="space-y-6">
             @if (classDetails?.ProficiencyChoice != null)
             {
-                <p class="text-pencil">Choose your @classDetails.Name proficiencies from the options below.</p>
+                @if (classPickCount > 0)
+                {
+                    <p class="text-pencil">Choose your @classDetails.Name proficiencies from the options below.</p>
+                }
 
                 @if (alreadyGrantedNames.Any())
                 {
                     <Message Kind="MessageKind.Info">
-                        <strong>Note:</strong> The following skills are already granted by your background and have been removed from the list:
+                        <strong>Note:</strong> You already have these @classDetails.Name skills from your race, background, subclass or feats, so they are not in the list:
                         @string.Join(", ", alreadyGrantedNames).
                     </Message>
                 }
 
-                <ChoiceSection Title="@($"{classDetails.Name} skills")" Chosen="@selectedProficiencies.Count" Total="@proficiencyChoice!.Count">
-                    @foreach (var proficiency in availableOptions)
-                    {
-                        var isSelected = selectedProficiencies.Contains(proficiency.Id);
-                        <ChoiceRow Name="@proficiency.Name" Picked="@isSelected"
-                                   Disabled="@(!isSelected && selectedProficiencies.Count >= proficiencyChoice.Count)"
-                                   OnClick="() => ToggleProficiency(proficiency.Id)" />
-                    }
-                </ChoiceSection>
+                @if (classPickCount > 0)
+                {
+                    <ChoiceSection Title="@($"{classDetails.Name} skills")" Chosen="@selectedProficiencies.Count" Total="@classPickCount">
+                        @foreach (var proficiency in availableOptions)
+                        {
+                            var isSelected = selectedProficiencies.Contains(proficiency.Id);
+                            <ChoiceRow Name="@proficiency.Name" Picked="@isSelected"
+                                       Disabled="@(!isSelected && (selectedProficiencies.Count >= classPickCount || toolPicks.Exists(p => p.Contains(proficiency.Id))))"
+                                       OnClick="() => ToggleProficiency(proficiency.Id)" />
+                        }
+                    </ChoiceSection>
+                }
             }
             else if (toolChoices.Count == 0)
             {
@@ -55,7 +61,7 @@
                 var choice = toolChoices[index];
                 var picked = toolPicks[index];
 
-                <ChoiceSection Title="@($"{choice.OfferedBy}: choose {choice.Count} tool{(choice.Count == 1 ? "" : "s")}")"
+                <ChoiceSection Title="@($"{choice.OfferedBy}: choose {choice.Count} {(choice.AreSkills ? "skill" : "tool")}{(choice.Count == 1 ? "" : "s")}")"
                                Chosen="@picked.Count" Total="@choice.Count">
                     @foreach (var tool in choice.Options)
                     {
@@ -79,11 +85,13 @@
 
     private ClassApiResponse? classDetails;
     private ProficiencyChoiceApiResponse? proficiencyChoice;
+    private int classPickCount;
     private List<ProficiencyApiResponse> availableOptions = [];
     private List<string> alreadyGrantedNames = [];
     private HashSet<string> selectedProficiencies = new();
     private List<ToolChoiceApiResponse> toolChoices = [];
     private List<List<string>> toolPicks = [];
+    private bool hasSavedToolPicks;
 
     protected override Task OnInitializedAsync() =>
         LoadAsync(LoadProficiencyChoicesAsync, "Failed to load proficiency options");
@@ -117,42 +125,30 @@
         // STEP 3: Get the proficiency choice (singular, nullable)
         proficiencyChoice = classDetails.ProficiencyChoice;
 
-        // STEP 4: Build the filtered options list, removing skills the background already grants
+        // STEP 4: The API counts the class's picks and says which of its skills are left, once the
+        // race, background, subclass and feats have given theirs
         if (proficiencyChoice != null)
         {
-            HashSet<string> backgroundProficiencyIds = [];
-
-            if (!string.IsNullOrEmpty(draft.BackgroundId))
-            {
-                var background = await LookupService.GetBackgroundByIdAsync(draft.BackgroundId);
-                if (background?.Proficiencies != null)
-                {
-                    foreach (var bp in background.Proficiencies)
-                        backgroundProficiencyIds.Add(bp.Id);
-                }
-            }
-
-            alreadyGrantedNames = proficiencyChoice.Options
-                .Where(o => backgroundProficiencyIds.Contains(o.Id))
-                .Select(o => o.Name)
-                .ToList();
-
-            availableOptions = proficiencyChoice.Options
-                .Where(o => !backgroundProficiencyIds.Contains(o.Id))
-                .ToList();
+            var owed = await DraftService.GetChoicesOwedAsync(DraftId);
+            classPickCount = owed.ClassProficiencies;
+            availableOptions = proficiencyChoice.Options.Where(o => owed.ClassProficiencyIds.Contains(o.Id)).ToList();
+            alreadyGrantedNames = proficiencyChoice.Options.Except(availableOptions).Select(o => o.Name).ToList();
         }
-
-        // The race's, background's and class's tool picks, kept only while they still fit
+        // The race's, background's, class's and subclass's picks, each kept while its choice still
+        // offers it: the subclass's come last, so a new one leaves the others where they were
         toolChoices = await DraftService.GetToolChoicesAsync(DraftId);
-        toolPicks = toolChoices.Count == draft.ToolPicks.Count
-            ? draft.ToolPicks.ConvertAll(pick => pick.ToList())
-            : toolChoices.ConvertAll(_ => new List<string>());
+        hasSavedToolPicks = draft.ToolPicks.Count > 0;
+        toolPicks = toolChoices
+            .Select((choice, i) => draft.ToolPicks.ElementAtOrDefault(i) is { } saved
+                ? saved.Where(id => choice.Options.Exists(o => o.Id == id)).ToList()
+                : [])
+            .ToList();
 
-        // STEP 5: Load any previously selected proficiencies from the draft
-        if (draft.SelectedClassProficiencyIds != null && draft.SelectedClassProficiencyIds.Any())
-        {
-            selectedProficiencies = new HashSet<string>(draft.SelectedClassProficiencyIds);
-        }
+        // STEP 5: Load any previously selected proficiencies from the draft, less one the subclass
+        // has come to give: another is picked instead
+        selectedProficiencies = (draft.SelectedClassProficiencyIds ?? [])
+            .Where(id => availableOptions.Exists(o => o.Id == id))
+            .ToHashSet();
     }
 
     private void ToggleProficiency(string proficiencyId)
@@ -166,7 +162,7 @@
         {
             selectedProficiencies.Remove(proficiencyId);
         }
-        else if (selectedProficiencies.Count < proficiencyChoice.Count)
+        else if (selectedProficiencies.Count < classPickCount)
         {
             selectedProficiencies.Add(proficiencyId);
         }
@@ -187,19 +183,10 @@
         ErrorMessage = null;
     }
 
-    // The same tool picked for two choices would count once, so the server refuses it
+    // The same tool or skill picked for two choices would count once, so the server refuses it
     private bool IsPickedElsewhere(int index, string toolId) =>
-        toolPicks.Where((_, i) => i != index).Any(pick => pick.Contains(toolId));
+        selectedProficiencies.Contains(toolId) || toolPicks.Where((_, i) => i != index).Any(pick => pick.Contains(toolId));
 
-    private bool IsComplete()
-    {
-        if (proficiencyChoice == null)
-        {
-            return true;
-        }
-
-        return selectedProficiencies.Count == proficiencyChoice.Count;
-    }
 
     private bool CanProceed()
     {
@@ -213,14 +200,8 @@
             return false;
         }
 
-        // If no proficiency choice, can proceed
-        if (proficiencyChoice == null)
-        {
-            return true;
-        }
-
-        // Must select exactly the required count
-        return selectedProficiencies.Count == proficiencyChoice.Count;
+        // Exactly the count the API gives, 0 for a class with no choice
+        return selectedProficiencies.Count == classPickCount;
     }
 
     private async Task HandleNext()
@@ -231,19 +212,19 @@
             return;
         }
 
-        // Only save if there are proficiencies to choose
-        var hasChoices = proficiencyChoice != null && selectedProficiencies.Any();
-
-        if (hasChoices && !await SaveAsync(
+        // With nothing left to pick the empty list is saved too: an earlier pick may be one the
+        // subclass has come to give
+        if (proficiencyChoice != null && !await SaveAsync(
                 () => DraftService.ChooseProficienciesAsync(DraftId, selectedProficiencies.ToList()),
                 "Failed to save proficiencies"))
         {
             return;
         }
 
-        if (toolChoices.Count != 0 && !await SaveAsync(
+        // A subclass that offers nothing in place of one that did leaves its picks to clear
+        if ((toolChoices.Count != 0 || hasSavedToolPicks) && !await SaveAsync(
                 () => DraftService.ChooseToolsAsync(DraftId, toolPicks),
-                "Failed to save tools"))
+                "Failed to save the skill and tool picks"))
         {
             return;
         }

@@ -6,12 +6,14 @@ using CharacterCreatorApp.Application.Features.CharacterCreation.Shared.Loaders;
 using CharacterCreatorApp.Application.Persistence;
 using CharacterCreatorApp.Application.ReadModels.Proficiencies;
 using CharacterCreatorApp.Domain.Common.Results;
+using CharacterCreatorApp.Domain.ValueObjects;
 
 namespace CharacterCreatorApp.Application.Features.CharacterCreation.GetToolChoices;
 
 /// <summary>
-/// What the proficiencies step asks below the class's skills: the tool choices the draft owes,
-/// worked out as ChooseTools and finalize check them, so the client decides nothing.
+/// What the proficiencies step asks below the class's skills: the tool choices the draft owes and
+/// the subclass's skills and tools, worked out as ChooseTools and finalize check them, so the
+/// client decides nothing. What the character has from another step is not offered.
 /// </summary>
 public class GetToolChoicesQueryHandler(
     ICharacterDraftRepository characterDraftRepository,
@@ -45,13 +47,14 @@ public class GetToolChoicesQueryHandler(
         }
 
         var (race, background, @class) = selections.Value;
-        var slots = ToolPicks.SlotsFor(race, background, @class);
+        var slots = ToolPicks.SlotsFor(draft, race, background, @class);
 
         if (slots.Count == 0)
         {
             return new List<ToolChoiceReadModel>();
         }
 
+        var held = ToolPicks.HeldFromOtherSteps(draft, race, background, @class).Union(ToolPicks.GivenBySubclass(draft, @class)).ToHashSet();
         var proficiencies = (await _proficiencyRepository.GetByIdsAsync(
             slots.SelectMany(s => s.Choice.Options).Distinct().ToList(), cancellationToken)).ToDictionary(p => p.Id);
 
@@ -59,8 +62,9 @@ public class GetToolChoicesQueryHandler(
         {
             OfferedBy = slot.Name,
             Count = slot.Choice.Count,
+            AreSkills = slot.Choice.Options.TrueForAll(Skill.IsSkill),
             Options = slot.Choice.Options
-                .Where(proficiencies.ContainsKey)
+                .Where(id => !held.Contains(id) && proficiencies.ContainsKey(id))
                 .Select(id => proficiencies[id])
                 .OrderBy(p => p.Name, StringComparer.Ordinal)
                 .ToList(),

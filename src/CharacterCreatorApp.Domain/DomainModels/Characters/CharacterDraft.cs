@@ -87,9 +87,10 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         public List<string> SelectedLanguageIds { get; private set; } = [];
 
         /// <summary>
-        /// The tools picked for each ToolChoice the race, background and class offer, one list per
-        /// choice in that order: a dwarf bard's smith's tools, then its three instruments. Another
-        /// race, background or class clears it.
+        /// The tools picked for each ToolChoice the race, background and class offer, then the skills
+        /// or tools for each the subclass does, one list per choice in that order: a dwarf Lore bard's
+        /// smith's tools, its three instruments, then its three skills. Another race, background or
+        /// class clears it. Another subclass or level keeps it, and finalize refuses what no longer fits.
         /// </summary>
         public List<List<string>> ToolPicks { get; private set; } = [];
 
@@ -329,12 +330,16 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             // A spell picked before the class or subclass gave it (a ranger's Hunter's Mark, as 2024 data now has it prepared) is refused at finalize, so the step
             // that swaps it must be on the way even when the level changes no count
             var picksAPreparedSpell = SelectedSpellIds.Intersect(@class.AlwaysPreparedSpellIdsAt(level + 1, subclass)).Any();
-            LevelUpChoices = @class.ChoicesGainedAt(level + 1, subclass, abilityScores)
+            var choices = @class.ChoicesGainedAt(level + 1, subclass, abilityScores)
                 .Prepend(DraftChoice.HitPoints)
                 .Concat(picksAPreparedSpell ? [DraftChoice.Spells] : [])
-                .Concat(ChoicesNeeded)
-                .Distinct()
-                .ToList();
+                .Concat(ChoicesNeeded);
+
+            // The improvements step may change the skills an earlier feat picked. One it lets go can
+            // make the class or subclass owe a pick again that had no skill left (ClassProficiencyPicks,
+            // ToolPicks), so the step that makes it must be on the way
+            var mayFreeASkill = FeatProficiencyPicks.Count != 0 && choices.Contains(DraftChoice.Improvements);
+            LevelUpChoices = [.. choices.Concat(mayFreeASkill ? [DraftChoice.Proficiencies] : []).Distinct()];
             ChoicesNeeded = [.. LevelUpChoices];
         }
 
@@ -593,7 +598,8 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         /// (an Eldritch Knight's wizard spells) and the spell table itself. It clears the Fighting
         /// Styles too, a Champion having one more than another fighter. A first subclass, as a
         /// level-up picks it, keeps both: a fighter's style from level 1 stays, and the spells
-        /// step and finalize check the picks against what the subclass brings.
+        /// step and finalize check the picks against what the subclass brings. The languages, skills
+        /// and tools picked stay either way, and their steps and finalize check them the same way.
         /// </summary>
         public void SetSubclass(string? subclassId)
         {
@@ -710,17 +716,37 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
         }
 
         /// <summary>
-        /// How many languages the player picks in all: the race's and subrace's, the background's
-        /// and the class's by the draft's level. What is not chosen yet counts nothing.
+        /// How many languages the player picks in all: the race's and subrace's, the background's,
+        /// and the class's and subclass's by the draft's level. What is not chosen yet counts nothing.
         /// </summary>
         public int LanguageChoicesOwed(Race? race, Background? background, Class? @class)
         {
             var subrace = race?.Subraces.FirstOrDefault(s => s.Id == SubraceId);
+            var level = Level ?? 0;
 
             return (race?.LanguageChoiceCountWith(subrace) ?? 0)
                 + (background?.LanguageChoiceCount ?? 0)
-                + (Level is { } level ? @class?.LanguageChoiceCountAt(level) ?? 0 : 0);
+                + (@class?.LanguageChoiceCountAt(level) ?? 0)
+                + (SubclassIn(@class)?.LanguageChoiceCountAt(level, LanguagesGivenBeforeSubclass(race, background, @class)) ?? 0);
         }
+
+        /// <summary>
+        /// The languages the character knows without picking them, as the data names them: the
+        /// race's, the background's, and the class's and subclass's by the draft's level. What is
+        /// not chosen yet gives none.
+        /// </summary>
+        public IEnumerable<string> LanguagesGiven(Race? race, Background? background, Class? @class) =>
+            LanguagesGivenBeforeSubclass(race, background, @class).Concat(SubclassIn(@class)?.NamedLanguagesAt(Level ?? 0) ?? []);
+
+        private List<string> LanguagesGivenBeforeSubclass(Race? race, Background? background, Class? @class) =>
+        [
+            .. race?.RaceLanguages.Select(l => l.Language) ?? [],
+            .. background?.NamedLanguages ?? [],
+            .. @class?.NamedLanguagesAt(Level ?? 0) ?? [],
+        ];
+
+        /// <summary>The draft's subclass among its class's; null when either is not chosen yet.</summary>
+        public Subclass? SubclassIn(Class? @class) => @class?.Subclasses.Find(s => s.Id == SubclassId);
 
         public void SetLanguages(List<string> languageIds)
         {
@@ -864,30 +890,40 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             var subrace = race.Subraces.FirstOrDefault(s => s.Id == SubraceId);
 
             if (RaceSpellAbilityId is null
-                && race.SpellcastingAbilityOptionsWith(subrace).Count > 0
-                && !ChoicesNeeded.Contains(DraftChoice.Spells))
+                && race.SpellcastingAbilityOptionsWith(subrace).Count > 0)
             {
-                ChoicesNeeded = [.. ChoicesNeeded, DraftChoice.Spells];
+                AskFor(DraftChoice.Spells);
             }
         }
 
         /// <summary>
         /// Marks the Languages step of an edit whose build holds another number of picks than it
-        /// owes: a ranger or 2024 rogue made before the class's own were asked for. Finalize
-        /// refuses the draft without them, and a level-up would otherwise skip the step.
+        /// owes, or one the character is given by now: a ranger, 2024 rogue or Knowledge cleric made
+        /// before the class's and subclass's own were asked for, a Storm sorcerer who picked
+        /// Primordial. Finalize refuses the draft as it is, and a level-up would otherwise skip the
+        /// step. The ids are those of LanguagesGiven.
         /// </summary>
-        public void AskForMissingLanguages(Race race, Background background, Class @class)
+        public void AskForMissingLanguages(Race race, Background background, Class @class, IReadOnlyCollection<string> givenLanguageIds)
         {
             ArgumentNullException.ThrowIfNull(race);
             ArgumentNullException.ThrowIfNull(background);
             ArgumentNullException.ThrowIfNull(@class);
+            ArgumentNullException.ThrowIfNull(givenLanguageIds);
 
             if (SelectedLanguageIds.Count != LanguageChoicesOwed(race, background, @class)
-                && !ChoicesNeeded.Contains(DraftChoice.Languages))
+                || SelectedLanguageIds.Exists(givenLanguageIds.Contains))
             {
-                ChoicesNeeded = [.. ChoicesNeeded, DraftChoice.Languages];
+                AskFor(DraftChoice.Languages);
             }
         }
+
+        /// <summary>
+        /// Marks the Proficiencies step of an edit whose build lacks a pick its subclass gives, or
+        /// holds one the subclass gives by now: a Lore bard or an Armorer made before they were read.
+        /// The caller compares the picks with what is owed; finalize refuses the draft as it is, and
+        /// a level-up would otherwise skip the step.
+        /// </summary>
+        public void AskForMissingProficiencies() => AskFor(DraftChoice.Proficiencies);
 
         /// <summary>
         /// Marks the Improvements step of an edit whose build has no pick, or one of another count,
@@ -901,9 +937,17 @@ namespace CharacterCreatorApp.Domain.DomainModels.Characters
             var isMissing = owed.Any(choice =>
                 !ExpertisePicks.Exists(pick => pick.SourceId == choice.SourceId && pick.ProficiencyIds.Count == choice.Count));
 
-            if (isMissing && !ChoicesNeeded.Contains(DraftChoice.Improvements))
+            if (isMissing)
             {
-                ChoicesNeeded = [.. ChoicesNeeded, DraftChoice.Improvements];
+                AskFor(DraftChoice.Improvements);
+            }
+        }
+
+        private void AskFor(string choice)
+        {
+            if (!ChoicesNeeded.Contains(choice))
+            {
+                ChoicesNeeded = [.. ChoicesNeeded, choice];
             }
         }
 

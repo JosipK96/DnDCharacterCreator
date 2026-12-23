@@ -9,7 +9,37 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "alchemist_supplies"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "alchemist_supplies",
+          "brewer_supplies",
+          "calligrapher_supplies",
+          "carpenter_tools",
+          "cartographer_tools",
+          "cobbler_tools",
+          "cook_utensils",
+          "glassblower_tools",
+          "jeweler_tools",
+          "leatherworker_tools",
+          "mason_tools",
+          "painter_supplies",
+          "potter_tools",
+          "smith_tools",
+          "tinkers-tools",
+          "weaver_tools",
+          "woodcarver_tools"
+        ],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "armorer",
@@ -21,7 +51,46 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "heavy-armor"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "smith_tools"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "alchemist_supplies",
+          "brewer_supplies",
+          "calligrapher_supplies",
+          "carpenter_tools",
+          "cartographer_tools",
+          "cobbler_tools",
+          "cook_utensils",
+          "glassblower_tools",
+          "jeweler_tools",
+          "leatherworker_tools",
+          "mason_tools",
+          "painter_supplies",
+          "potter_tools",
+          "smith_tools",
+          "tinkers-tools",
+          "weaver_tools",
+          "woodcarver_tools"
+        ],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "artillerist",
@@ -33,7 +102,37 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "woodcarver_tools"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "alchemist_supplies",
+          "brewer_supplies",
+          "calligrapher_supplies",
+          "carpenter_tools",
+          "cartographer_tools",
+          "cobbler_tools",
+          "cook_utensils",
+          "glassblower_tools",
+          "jeweler_tools",
+          "leatherworker_tools",
+          "mason_tools",
+          "painter_supplies",
+          "potter_tools",
+          "smith_tools",
+          "tinkers-tools",
+          "weaver_tools",
+          "woodcarver_tools"
+        ],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "battle-smith",
@@ -45,7 +144,46 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "smith_tools"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "alchemist_supplies",
+          "brewer_supplies",
+          "calligrapher_supplies",
+          "carpenter_tools",
+          "cartographer_tools",
+          "cobbler_tools",
+          "cook_utensils",
+          "glassblower_tools",
+          "jeweler_tools",
+          "leatherworker_tools",
+          "mason_tools",
+          "painter_supplies",
+          "potter_tools",
+          "smith_tools",
+          "tinkers-tools",
+          "weaver_tools",
+          "woodcarver_tools"
+        ],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "martial-weapons"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "wild-magic",
@@ -57,7 +195,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "ancestral-guardian",
@@ -69,7 +209,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "battlerager",
@@ -81,7 +223,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "beast",
@@ -93,7 +237,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "berserker",
@@ -105,7 +251,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "giant",
@@ -117,7 +265,18 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": [
+      {
+        "Level": 3,
+        "Languages": [
+          "Giant"
+        ],
+        "ChoiceCount": 0,
+        "ReplacedWhenKnown": true
+      }
+    ]
   },
   {
     "Id": "storm-herald",
@@ -129,7 +288,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "totem-warrior",
@@ -141,7 +302,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "zealot",
@@ -153,7 +316,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "creation",
@@ -165,7 +330,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "eloquence",
@@ -177,7 +344,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "glamour",
@@ -189,7 +358,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "lore",
@@ -201,7 +372,39 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 3,
+          "Options": [
+            "acrobatics",
+            "animal_handling",
+            "arcana",
+            "athletics",
+            "deception",
+            "history",
+            "insight",
+            "intimidation",
+            "investigation",
+            "medicine",
+            "nature",
+            "perception",
+            "performance",
+            "persuasion",
+            "religion",
+            "sleight_of_hand",
+            "stealth",
+            "survival"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "spirits",
@@ -213,7 +416,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "swords",
@@ -225,7 +430,20 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "medium-armor",
+          "scimitars"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "valor",
@@ -237,7 +455,21 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "martial-weapons",
+          "medium-armor",
+          "shields"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "whispers",
@@ -249,7 +481,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "ambition",
@@ -261,7 +495,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "arcana",
@@ -273,7 +509,19 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "arcana"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "death",
@@ -285,7 +533,19 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "martial-weapons"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "forge",
@@ -297,7 +557,20 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "heavy-armor",
+          "smith_tools"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "grave",
@@ -309,7 +582,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "knowledge",
@@ -321,7 +596,32 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 2,
+          "Options": [
+            "arcana",
+            "history",
+            "nature",
+            "religion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": true
+      }
+    ],
+    "LanguageGrants": [
+      {
+        "Level": 1,
+        "Languages": [],
+        "ChoiceCount": 2,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "knowledge-psa",
@@ -333,7 +633,32 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 2,
+          "Options": [
+            "arcana",
+            "history",
+            "nature",
+            "religion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": true
+      }
+    ],
+    "LanguageGrants": [
+      {
+        "Level": 1,
+        "Languages": [],
+        "ChoiceCount": 2,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "life",
@@ -345,7 +670,19 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "heavy-armor"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "light",
@@ -357,7 +694,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "nature",
@@ -369,7 +708,33 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "animal_handling",
+            "nature",
+            "survival"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "heavy-armor"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "order",
@@ -381,7 +746,32 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "heavy-armor"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 1,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "intimidation",
+            "persuasion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "peace",
@@ -393,7 +783,24 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "insight",
+            "performance",
+            "persuasion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "solidarity",
@@ -405,7 +812,19 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "heavy-armor"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "strength",
@@ -417,7 +836,34 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "animal_handling",
+            "athletics",
+            "nature",
+            "survival"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "heavy-armor"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "tempest",
@@ -429,7 +875,20 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "heavy-armor",
+          "martial-weapons"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "trickery",
@@ -441,7 +900,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "twilight",
@@ -453,7 +914,20 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "heavy-armor",
+          "martial-weapons"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "war-domain",
@@ -465,7 +939,20 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "heavy-armor",
+          "martial-weapons"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "zeal",
@@ -477,7 +964,20 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "heavy-armor",
+          "martial-weapons"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "dreams",
@@ -489,7 +989,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "spores",
@@ -501,7 +1003,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "stars",
@@ -513,7 +1017,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "wildfire",
@@ -525,7 +1031,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "land",
@@ -537,7 +1045,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "moon",
@@ -549,7 +1059,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "shepherd",
@@ -561,7 +1073,18 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": [
+      {
+        "Level": 2,
+        "Languages": [
+          "Sylvan"
+        ],
+        "ChoiceCount": 0,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "arcane-archer",
@@ -573,7 +1096,23 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "arcana",
+            "nature"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "battle-master",
@@ -585,7 +1124,38 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "alchemist_supplies",
+            "brewer_supplies",
+            "calligrapher_supplies",
+            "carpenter_tools",
+            "cartographer_tools",
+            "cobbler_tools",
+            "cook_utensils",
+            "glassblower_tools",
+            "jeweler_tools",
+            "leatherworker_tools",
+            "mason_tools",
+            "painter_supplies",
+            "potter_tools",
+            "smith_tools",
+            "tinkers-tools",
+            "weaver_tools",
+            "woodcarver_tools"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "cavalier",
@@ -597,7 +1167,26 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "animal_handling",
+            "history",
+            "insight",
+            "performance",
+            "persuasion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "champion",
@@ -609,7 +1198,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "echo-knight",
@@ -621,7 +1212,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "eldritch-knight",
@@ -846,7 +1439,9 @@
       14,
       20
     ],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "psi-warrior",
@@ -858,7 +1453,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "purple-dragon-knight",
@@ -870,7 +1467,24 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 7,
+        "ProficiencyIds": [
+          "persuasion"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "animal_handling",
+          "insight",
+          "intimidation",
+          "performance"
+        ],
+        "GivesExpertise": true
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "rune-knight",
@@ -882,7 +1496,28 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "smith_tools"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": [
+      {
+        "Level": 3,
+        "Languages": [
+          "Giant"
+        ],
+        "ChoiceCount": 0,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "samurai",
@@ -894,7 +1529,25 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "history",
+            "insight",
+            "performance",
+            "persuasion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "mercy",
@@ -906,7 +1559,21 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "herbalism-kit",
+          "insight",
+          "medicine"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "shadow-monk",
@@ -918,7 +1585,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "ascendant-dragon",
@@ -930,7 +1599,16 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": [
+      {
+        "Level": 3,
+        "Languages": [],
+        "ChoiceCount": 1,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "astral-self",
@@ -942,7 +1620,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "drunken-master",
@@ -954,7 +1634,28 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "performance"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "brewer_supplies"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "four-elements",
@@ -966,7 +1667,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "kensei",
@@ -978,7 +1681,23 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "calligrapher_supplies",
+            "painter_supplies"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "long-death",
@@ -990,7 +1709,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "open-hand",
@@ -1002,7 +1723,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "sun-soul",
@@ -1014,7 +1737,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "conquest",
@@ -1026,7 +1751,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "devotion",
@@ -1038,7 +1765,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "glory",
@@ -1050,7 +1779,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "redemption",
@@ -1062,7 +1793,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "vengeance",
@@ -1074,7 +1807,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "ancients",
@@ -1086,7 +1821,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "crown",
@@ -1098,7 +1835,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "watchers",
@@ -1110,7 +1849,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "oathbreaker",
@@ -1122,7 +1863,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "beast-master",
@@ -1134,7 +1877,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "drakewarden",
@@ -1146,7 +1891,16 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": [
+      {
+        "Level": 3,
+        "Languages": [],
+        "ChoiceCount": 1,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "fey-wanderer",
@@ -1158,7 +1912,24 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "deception",
+            "performance",
+            "persuasion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "gloom-stalker",
@@ -1170,7 +1941,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "horizon-walker",
@@ -1182,7 +1955,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "hunter",
@@ -1194,7 +1969,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "monster-slayer",
@@ -1206,7 +1983,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "swarmkeeper",
@@ -1218,7 +1997,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "arcane-trickster",
@@ -1443,7 +2224,9 @@
       14,
       20
     ],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "assassin",
@@ -1455,7 +2238,20 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "disguise_kit",
+          "poisoners_kit"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "inquisitive",
@@ -1467,7 +2263,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "mastermind",
@@ -1479,7 +2277,35 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "disguise_kit",
+          "forgery_kit"
+        ],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "dice_set",
+            "dragonchess",
+            "playing_card_set",
+            "three_dragon_ante"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": [
+      {
+        "Level": 3,
+        "Languages": [],
+        "ChoiceCount": 2,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "phantom",
@@ -1491,7 +2317,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "scout",
@@ -1503,7 +2331,20 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "nature",
+          "survival"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": true
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "soulknife",
@@ -1515,7 +2356,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "swashbuckler",
@@ -1527,7 +2370,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "thief",
@@ -1539,7 +2384,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "aberrant-mind",
@@ -1551,7 +2398,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "clockwork-soul",
@@ -1563,7 +2412,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "divine-soul",
@@ -1575,7 +2426,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "draconic",
@@ -1592,7 +2445,18 @@
       "AbilityId": null,
       "AddsDexterity": true,
       "AllowsShield": true
-    }
+    },
+    "ProficiencyGrants": [],
+    "LanguageGrants": [
+      {
+        "Level": 1,
+        "Languages": [
+          "Draconic"
+        ],
+        "ChoiceCount": 0,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "lunar",
@@ -1604,7 +2468,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "pyromancer",
@@ -1616,7 +2482,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "shadow-sorcerer",
@@ -1628,7 +2496,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "storm",
@@ -1640,7 +2510,18 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": [
+      {
+        "Level": 1,
+        "Languages": [
+          "Primordial"
+        ],
+        "ChoiceCount": 0,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "wild",
@@ -1652,7 +2533,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "archfey",
@@ -1664,7 +2547,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "celestial",
@@ -1676,7 +2561,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "fathomless",
@@ -1688,7 +2575,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "fiend",
@@ -1700,7 +2589,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "genie",
@@ -1712,7 +2603,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "great-old-one",
@@ -1724,7 +2617,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "hexblade",
@@ -1736,7 +2631,21 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 1,
+        "ProficiencyIds": [
+          "martial-weapons",
+          "medium-armor",
+          "shields"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "undead",
@@ -1748,7 +2657,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "undying",
@@ -1760,7 +2671,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "bladesinging",
@@ -1772,7 +2685,28 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 2,
+        "ProficiencyIds": [
+          "light-armor"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 2,
+        "ProficiencyIds": [
+          "performance"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "chronurgy",
@@ -1784,7 +2718,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "graviturgy",
@@ -1796,7 +2732,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "scribes",
@@ -1808,7 +2746,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "abjuration",
@@ -1820,7 +2760,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "conjuration",
@@ -1832,7 +2774,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "divination",
@@ -1844,7 +2788,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "enchantment",
@@ -1856,7 +2802,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "evocation",
@@ -1868,7 +2816,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "illusion",
@@ -1880,7 +2830,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "necromancy",
@@ -1892,7 +2844,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "transmutation",
@@ -1904,7 +2858,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "war",
@@ -1916,7 +2872,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "alchemist-2024",
@@ -1928,7 +2886,38 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "alchemist_supplies",
+          "herbalism-kit"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "alchemist_supplies",
+          "brewer_supplies",
+          "calligrapher_supplies",
+          "carpenter_tools",
+          "cartographer_tools",
+          "cobbler_tools",
+          "cook_utensils",
+          "glassblower_tools",
+          "jeweler_tools",
+          "leatherworker_tools",
+          "mason_tools",
+          "painter_supplies",
+          "potter_tools",
+          "smith_tools",
+          "tinkers-tools",
+          "weaver_tools",
+          "woodcarver_tools"
+        ],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "armorer-2024",
@@ -1940,7 +2929,46 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "heavy-armor"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "smith_tools"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "alchemist_supplies",
+          "brewer_supplies",
+          "calligrapher_supplies",
+          "carpenter_tools",
+          "cartographer_tools",
+          "cobbler_tools",
+          "cook_utensils",
+          "glassblower_tools",
+          "jeweler_tools",
+          "leatherworker_tools",
+          "mason_tools",
+          "painter_supplies",
+          "potter_tools",
+          "smith_tools",
+          "tinkers-tools",
+          "weaver_tools",
+          "woodcarver_tools"
+        ],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "artillerist-2024",
@@ -1952,7 +2980,46 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "martial-ranged-weapons"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "woodcarver_tools"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "alchemist_supplies",
+          "brewer_supplies",
+          "calligrapher_supplies",
+          "carpenter_tools",
+          "cartographer_tools",
+          "cobbler_tools",
+          "cook_utensils",
+          "glassblower_tools",
+          "jeweler_tools",
+          "leatherworker_tools",
+          "mason_tools",
+          "painter_supplies",
+          "potter_tools",
+          "smith_tools",
+          "tinkers-tools",
+          "weaver_tools",
+          "woodcarver_tools"
+        ],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "battle-smith-2024",
@@ -1964,7 +3031,46 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "smith_tools"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "alchemist_supplies",
+          "brewer_supplies",
+          "calligrapher_supplies",
+          "carpenter_tools",
+          "cartographer_tools",
+          "cobbler_tools",
+          "cook_utensils",
+          "glassblower_tools",
+          "jeweler_tools",
+          "leatherworker_tools",
+          "mason_tools",
+          "painter_supplies",
+          "potter_tools",
+          "smith_tools",
+          "tinkers-tools",
+          "weaver_tools",
+          "woodcarver_tools"
+        ],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "martial-weapons"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "cartographer-2024",
@@ -1976,7 +3082,38 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "calligrapher_supplies",
+          "cartographer_tools"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "alchemist_supplies",
+          "brewer_supplies",
+          "calligrapher_supplies",
+          "carpenter_tools",
+          "cartographer_tools",
+          "cobbler_tools",
+          "cook_utensils",
+          "glassblower_tools",
+          "jeweler_tools",
+          "leatherworker_tools",
+          "mason_tools",
+          "painter_supplies",
+          "potter_tools",
+          "smith_tools",
+          "tinkers-tools",
+          "weaver_tools",
+          "woodcarver_tools"
+        ],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "reanimator-2024",
@@ -1988,7 +3125,37 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "alchemist_supplies"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "alchemist_supplies",
+          "brewer_supplies",
+          "calligrapher_supplies",
+          "carpenter_tools",
+          "cartographer_tools",
+          "cobbler_tools",
+          "cook_utensils",
+          "glassblower_tools",
+          "jeweler_tools",
+          "leatherworker_tools",
+          "mason_tools",
+          "painter_supplies",
+          "potter_tools",
+          "smith_tools",
+          "tinkers-tools",
+          "weaver_tools",
+          "woodcarver_tools"
+        ],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "berserker-2024",
@@ -2000,7 +3167,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "wild-heart-2024",
@@ -2012,7 +3181,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "world-tree-2024",
@@ -2024,7 +3195,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "zealot-2024",
@@ -2036,7 +3209,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "dance-2024",
@@ -2053,7 +3228,9 @@
       "AbilityId": "CHA",
       "AddsDexterity": true,
       "AllowsShield": false
-    }
+    },
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "glamour-2024",
@@ -2065,7 +3242,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "lore-2024",
@@ -2077,7 +3256,39 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 3,
+          "Options": [
+            "acrobatics",
+            "animal_handling",
+            "arcana",
+            "athletics",
+            "deception",
+            "history",
+            "insight",
+            "intimidation",
+            "investigation",
+            "medicine",
+            "nature",
+            "perception",
+            "performance",
+            "persuasion",
+            "religion",
+            "sleight_of_hand",
+            "stealth",
+            "survival"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "spirits-2024",
@@ -2089,7 +3300,19 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "playing_card_set"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "valor-2024",
@@ -2101,7 +3324,21 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "martial-weapons",
+          "medium-armor",
+          "shields"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "moon-bard-2024",
@@ -2113,7 +3350,36 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "animal_handling",
+            "insight",
+            "medicine",
+            "nature",
+            "perception",
+            "survival"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": [
+      {
+        "Level": 3,
+        "Languages": [
+          "Druidic"
+        ],
+        "ChoiceCount": 0,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "arcana-2024",
@@ -2125,7 +3391,27 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "arcana",
+            "history",
+            "insight",
+            "medicine",
+            "persuasion",
+            "religion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "grave-2024",
@@ -2137,7 +3423,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "knowledge-2024",
@@ -2149,7 +3437,53 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "alchemist_supplies",
+            "brewer_supplies",
+            "calligrapher_supplies",
+            "carpenter_tools",
+            "cartographer_tools",
+            "cobbler_tools",
+            "cook_utensils",
+            "glassblower_tools",
+            "jeweler_tools",
+            "leatherworker_tools",
+            "mason_tools",
+            "painter_supplies",
+            "potter_tools",
+            "smith_tools",
+            "tinkers-tools",
+            "weaver_tools",
+            "woodcarver_tools"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 2,
+          "Options": [
+            "arcana",
+            "history",
+            "nature",
+            "religion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": true
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "life-2024",
@@ -2161,7 +3495,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "light-2024",
@@ -2173,7 +3509,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "trickery-2024",
@@ -2185,7 +3523,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "war-domain-2024",
@@ -2197,7 +3537,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "land-2024",
@@ -2209,7 +3551,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "moon-druid-2024",
@@ -2221,7 +3565,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "sea-2024",
@@ -2233,7 +3579,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "stars-2024",
@@ -2245,7 +3593,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "arcane-archer-2024",
@@ -2257,7 +3607,30 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "arcana",
+          "nature"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [
+          "acrobatics",
+          "animal_handling",
+          "athletics",
+          "history",
+          "insight",
+          "intimidation",
+          "perception",
+          "persuasion",
+          "survival"
+        ],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "banneret-2024",
@@ -2269,7 +3642,32 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "insight",
+            "intimidation",
+            "performance",
+            "persuasion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": [
+      {
+        "Level": 3,
+        "Languages": [],
+        "ChoiceCount": 1,
+        "ReplacedWhenKnown": false
+      }
+    ]
   },
   {
     "Id": "battle-master-2024",
@@ -2281,7 +3679,58 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "alchemist_supplies",
+            "brewer_supplies",
+            "calligrapher_supplies",
+            "carpenter_tools",
+            "cartographer_tools",
+            "cobbler_tools",
+            "cook_utensils",
+            "glassblower_tools",
+            "jeweler_tools",
+            "leatherworker_tools",
+            "mason_tools",
+            "painter_supplies",
+            "potter_tools",
+            "smith_tools",
+            "tinkers-tools",
+            "weaver_tools",
+            "woodcarver_tools"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "acrobatics",
+            "animal_handling",
+            "athletics",
+            "history",
+            "insight",
+            "intimidation",
+            "perception",
+            "persuasion",
+            "survival"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "champion-2024",
@@ -2293,7 +3742,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "eldritch-knight-2024",
@@ -2510,7 +3961,9 @@
     ],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "psi-warrior-2024",
@@ -2522,7 +3975,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "mercy-2024",
@@ -2534,7 +3989,21 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "herbalism-kit",
+          "insight",
+          "medicine"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "shadow-monk-2024",
@@ -2546,7 +4015,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "elements-2024",
@@ -2558,7 +4029,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "mystic-arts-2024",
@@ -2775,7 +4248,9 @@
     ],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "open-hand-2024",
@@ -2787,7 +4262,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "devotion-2024",
@@ -2799,7 +4276,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "glory-2024",
@@ -2811,7 +4290,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "vengeance-2024",
@@ -2823,7 +4304,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "ancients-2024",
@@ -2835,7 +4318,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "noble-genies-2024",
@@ -2852,7 +4337,25 @@
       "AbilityId": "CHA",
       "AddsDexterity": true,
       "AllowsShield": true
-    }
+    },
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "acrobatics",
+            "intimidation",
+            "performance",
+            "persuasion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "beast-master-2024",
@@ -2864,7 +4367,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "fey-wanderer-2024",
@@ -2876,7 +4381,24 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "deception",
+            "performance",
+            "persuasion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "gloom-stalker-2024",
@@ -2888,7 +4410,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "hollow-warden-2024",
@@ -2900,7 +4424,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "hunter-2024",
@@ -2912,7 +4438,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "winter-walker-2024",
@@ -2924,7 +4452,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "arcane-trickster-2024",
@@ -3141,7 +4671,9 @@
     ],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "assassin-2024",
@@ -3153,7 +4685,20 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "disguise_kit",
+          "poisoners_kit"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "phantom-2024",
@@ -3165,7 +4710,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "scion-of-the-three-2024",
@@ -3177,7 +4724,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "soulknife-2024",
@@ -3189,7 +4738,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "thief-2024",
@@ -3201,7 +4752,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "aberrant-2024",
@@ -3213,7 +4766,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "clockwork-2024",
@@ -3225,7 +4780,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "draconic-2024",
@@ -3242,7 +4799,9 @@
       "AbilityId": "CHA",
       "AddsDexterity": true,
       "AllowsShield": true
-    }
+    },
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "shadow-sorcerer-2024",
@@ -3254,7 +4813,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "spellfire-2024",
@@ -3266,7 +4827,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "wild-magic-2024",
@@ -3278,7 +4841,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "archfey-2024",
@@ -3290,7 +4855,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "celestial-2024",
@@ -3302,7 +4869,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "fiend-2024",
@@ -3314,7 +4883,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "great-old-one-2024",
@@ -3326,7 +4897,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "undead-2024",
@@ -3338,7 +4911,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "vestige-2024",
@@ -3350,7 +4925,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "abjurer-2024",
@@ -3362,7 +4939,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "bladesinger-2024",
@@ -3374,7 +4953,34 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [
+          "one-handed-martial-melee-weapons"
+        ],
+        "Choice": null,
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      },
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "acrobatics",
+            "athletics",
+            "performance",
+            "persuasion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "conjurer-2024",
@@ -3386,7 +4992,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "diviner-2024",
@@ -3398,7 +5006,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "enchanter-2024",
@@ -3410,7 +5020,24 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [
+      {
+        "Level": 3,
+        "ProficiencyIds": [],
+        "Choice": {
+          "Count": 1,
+          "Options": [
+            "deception",
+            "intimidation",
+            "persuasion"
+          ]
+        },
+        "ReplacementOptions": [],
+        "GivesExpertise": false
+      }
+    ],
+    "LanguageGrants": []
   },
   {
     "Id": "evoker-2024",
@@ -3422,7 +5049,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "illusionist-2024",
@@ -3434,7 +5063,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "necromancer-2024",
@@ -3446,7 +5077,9 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   },
   {
     "Id": "transmuter-2024",
@@ -3458,6 +5091,8 @@
     "SpellProgression": [],
     "SpellSchools": [],
     "AnySchoolSpellLevels": [],
-    "UnarmoredArmorClass": null
+    "UnarmoredArmorClass": null,
+    "ProficiencyGrants": [],
+    "LanguageGrants": []
   }
 ]

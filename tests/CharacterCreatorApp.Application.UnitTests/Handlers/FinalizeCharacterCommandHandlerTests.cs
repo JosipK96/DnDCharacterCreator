@@ -717,7 +717,14 @@ public class FinalizeCharacterCommandHandlerTests : IDisposable
         var draft = CreateCompleteDraft(_userId, level: 1);
 
         var @class = CreateTestClass();
-        @class.ProficiencyChoice = new ProficiencyChoice { ClassId = "fighter", Type = "Skill", Count = 2 };
+        string[] skills = ["acrobatics", "animal_handling", "athletics", "history", "insight", "intimidation", "perception", "survival"];
+        @class.ProficiencyChoice = new ProficiencyChoice
+        {
+            ClassId = "fighter",
+            Type = "Skill",
+            Count = 2,
+            Options = [.. skills.Select(id => new ProficiencyChoiceOption { ProficiencyId = id })],
+        };
 
         _draftRepositoryMock.Setup(r => r.GetByIdForUpdateAsync(_draftId, _userId, _cts.Token)).ReturnsAsync(draft);
         _raceRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync(draft.RaceId!, _cts.Token)).ReturnsAsync(CreateTestRace());

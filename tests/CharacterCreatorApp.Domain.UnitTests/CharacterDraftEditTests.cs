@@ -122,8 +122,8 @@ public class CharacterDraftEditTests
         var @class = ClericGiving(grants);
 
         // Act
-        edit.AskForMissingLanguages(HalfElf(), Acolyte(), @class);
-        edit.AskForMissingLanguages(HalfElf(), Acolyte(), @class);
+        edit.AskForMissingLanguages(HalfElf(), Acolyte(), @class, []);
+        edit.AskForMissingLanguages(HalfElf(), Acolyte(), @class, []);
         var markedInTheEdit = edit.ChoicesNeeded.ToList();
         edit.LevelUp(@class, Life(), StandardArray());
 
@@ -142,10 +142,59 @@ public class CharacterDraftEditTests
         var edit = EditOfAnAcolyte(level, picks);
 
         // Act
-        edit.AskForMissingLanguages(HalfElf(), Acolyte(), ClericGiving([[2, 2]]));
+        edit.AskForMissingLanguages(HalfElf(), Acolyte(), ClericGiving([[2, 2]]), []);
 
         // Assert
         edit.ChoicesNeeded.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("giant-phb", true)]
+    [InlineData("elvish-phb", false)]
+    public void AskForMissingLanguages_WithAPickTheCharacterIsGivenByNow_MarksTheLanguagesStep(string given, bool isMarked)
+    {
+        // Arrange - every pick made, and one of them is what the subclass has come to teach
+        var edit = EditOfAnAcolyte(4, ["giant-phb", "dwarvish-phb"]);
+
+        // Act
+        edit.AskForMissingLanguages(HalfElf(), Acolyte(), Cleric(), [given]);
+
+        // Assert
+        edit.ChoicesNeeded.Should().Equal(isMarked ? [DraftChoice.Languages] : []);
+    }
+
+    [Fact]
+    public void AskForMissingProficiencies_Twice_MarksTheStepOnce()
+    {
+        // Arrange
+        var edit = EditOfAnAcolyte(4, ["giant-phb", "dwarvish-phb"]);
+
+        // Act
+        edit.AskForMissingProficiencies();
+        edit.AskForMissingProficiencies();
+
+        // Assert
+        edit.ChoicesNeeded.Should().Equal(DraftChoice.Proficiencies);
+    }
+
+    [Theory]
+    [InlineData(2, new[] { "Common", "Giant" }, 2)]
+    [InlineData(3, new[] { "Common", "Giant", "Giant" }, 4)]
+    public void LanguagesOfASubclass_AddWhatItTeachesAndLetsPickByTheLevel(int level, string[] given, int owed)
+    {
+        // Arrange - the acolyte's two; from level 3 one pick, and another for the Giant the race taught
+        var race = HalfElf();
+        race.RaceLanguages = [new RaceLanguage { RaceId = race.Id, Language = "Common" }, new RaceLanguage { RaceId = race.Id, Language = "Giant" }];
+        var life = Life();
+        life.LanguageGrants = [new ClassLanguageGrant { Level = 3, Languages = ["Giant"], ChoiceCount = 1, ReplacedWhenKnown = true }];
+        var cleric = Cleric();
+        cleric.Subclasses = [life];
+        var draft = EditOfAnAcolyte(level, []);
+
+        // Act & Assert
+        draft.LanguagesGiven(race, Acolyte(), cleric).Where(l => l != "any").Should().Equal(given);
+        draft.LanguageChoicesOwed(race, Acolyte(), cleric).Should().Be(owed);
+        draft.LanguagesGiven(race: null, background: null, @class: null).Should().BeEmpty();
     }
 
     [Fact]
@@ -323,10 +372,27 @@ public class CharacterDraftEditTests
     }
 
     [Fact]
+    public void LevelUp_ALevelWithAnImprovementAndSkillsAFeatPicked_AsksForTheProficienciesToo()
+    {
+        // Arrange - the build's feat picked Arcana, which the improvements step may let go
+        var edit = CharacterDraft.StartEdit(CompletedBuild(), FakeTimeProvider);
+        var cleric = Cleric();
+        cleric.AsiLevels = [5];
+
+        // Act
+        edit.LevelUp(cleric, Life(), StandardArray());
+
+        // Assert
+        edit.LevelUpChoices.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Proficiencies);
+        edit.ChoicesNeeded.Should().Equal(DraftChoice.HitPoints, DraftChoice.Improvements, DraftChoice.Proficiencies);
+    }
+
+    [Fact]
     public void LevelUp_ALevelWithAnImprovement_AsksForTheHitPointsAndTheImprovement()
     {
         // Arrange - the class data gives this cleric an improvement at 5
         var edit = CharacterDraft.StartEdit(CompletedBuild(), FakeTimeProvider);
+        edit.SetFeats([]);
         var cleric = Cleric();
         cleric.AsiLevels = [5];
 

@@ -169,8 +169,9 @@ namespace CharacterCreatorApp.Api.Controllers
         }
 
         /// <summary>
-        /// The tools picked for each tool choice the race, background and class offer, one list
-        /// per choice in the order GET tool-choices lists them.
+        /// The tools picked for each tool choice the race, background and class offer, and the
+        /// skills or tools for each the subclass does, one list per choice in the order GET
+        /// tool-choices lists them.
         /// </summary>
         [HttpPut("{draftId:guid}/tools")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -185,7 +186,8 @@ namespace CharacterCreatorApp.Api.Controllers
 
         /// <summary>
         /// The tools the draft's race (a dwarf's artisan's tools), background (a Criminal's gaming
-        /// set) and class (a bard's instruments) let the player pick, in that order; empty when none do.
+        /// set) and class (a bard's instruments) let the player pick, then the skills and tools its
+        /// subclass does (a Lore bard's three skills), in that order; empty when none do.
         /// </summary>
         [HttpGet("{draftId:guid}/tool-choices")]
         [ProducesResponseType(typeof(List<ToolChoiceApiResponse>), StatusCodes.Status200OK)]

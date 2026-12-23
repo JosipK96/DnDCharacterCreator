@@ -40,6 +40,34 @@ public class Subclass
     /// <summary>The character levels that each give one spell from any school despite <see cref="SpellSchools"/>.</summary>
     public List<int> AnySchoolSpellLevels { get; set; } = [];
 
+    /// <summary>The skills, tools, armour and weapons the subclass's features give, from the level each is given, in level order.</summary>
+    public List<SubclassProficiencyGrant> ProficiencyGrants { get; set; } = [];
+
+    /// <summary>The languages the subclass's features give, from the level each is given.</summary>
+    public List<ClassLanguageGrant> LanguageGrants { get; set; } = [];
+
+    public IEnumerable<SubclassProficiencyGrant> ProficiencyGrantsAt(int level) => ProficiencyGrants.Where(g => g.Level <= level);
+
+    /// <summary>The proficiencies a character of this level has from the subclass without a pick: a Tempest cleric's heavy armour.</summary>
+    public IEnumerable<string> ProficiencyIdsAt(int level) => ProficiencyGrantsAt(level).SelectMany(g => g.ProficiencyIds);
+
+    /// <summary>The expertise that comes with those proficiencies: a Scout's Nature and Survival.</summary>
+    public IEnumerable<string> ExpertiseIdsAt(int level) =>
+        ProficiencyGrantsAt(level).Where(g => g.GivesExpertise).SelectMany(g => g.ProficiencyIds);
+
+    /// <summary>The languages the subclass teaches by this level, by display name: a Storm sorcerer's Primordial.</summary>
+    public IEnumerable<string> NamedLanguagesAt(int level) => LanguageGrants.Where(g => g.Level <= level).SelectMany(g => g.Languages);
+
+    /// <summary>
+    /// How many languages the subclass lets a character of this level pick: a Knowledge cleric's two,
+    /// and one for a language it teaches that is known already, by display name, where the book says so.
+    /// </summary>
+    public int LanguageChoiceCountAt(int level, IReadOnlyCollection<string> knownLanguages) =>
+        LanguageGrants
+            .Where(g => g.Level <= level)
+            .Sum(g => g.ChoiceCount
+                + (g.ReplacedWhenKnown ? g.Languages.Count(l => knownLanguages.Contains(l, StringComparer.OrdinalIgnoreCase)) : 0));
+
     /// <summary>The school limit on a character of this level's spells, or null when there is none.</summary>
     public SpellSchoolLimit? SpellSchoolLimitAt(int level) =>
         SpellSchools.Count == 0 ? null : new SpellSchoolLimit(SpellSchools, AnySchoolSpellLevels.Count(l => l <= level));

@@ -24,6 +24,7 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
     private readonly Mock<IClassRepository> _classRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IBackgroundRepository> _backgroundRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IFeatRepository> _featRepositoryMock = new(MockBehavior.Strict);
+    private readonly Mock<ILanguageRepository> _languageRepositoryMock = new(MockBehavior.Strict);
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new(MockBehavior.Strict);
     private readonly Mock<IUserContext> _userContextMock = new(MockBehavior.Strict);
     private readonly FakeTimeProvider _timeProvider = new(new DateTimeOffset(2026, 10, 23, 9, 0, 0, TimeSpan.Zero));
@@ -49,7 +50,8 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
             .Returns(Task.CompletedTask);
 
         _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(Elf());
-        _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(Wizard());
+        _raceRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("elf", _cts.Token)).ReturnsAsync(Elf());
+        _languageRepositoryMock.Setup(r => r.GetAllForEditionAsync(RulesEdition.Edition2014, _cts.Token)).ReturnsAsync([]);
         _backgroundRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("sage", _cts.Token))
             .ReturnsAsync(new Background { Id = "sage", Name = "Sage", Edition = RulesEdition.Edition2014, Source = "PHB" });
 
@@ -60,6 +62,7 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
             _classRepositoryMock.Object,
             _backgroundRepositoryMock.Object,
             _featRepositoryMock.Object,
+            _languageRepositoryMock.Object,
             _unitOfWorkMock.Object,
             _userContextMock.Object,
             _timeProvider);
@@ -98,7 +101,7 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
         _characterRepositoryMock.Setup(r => r.GetByIdAsync(character.Id, _userId, _cts.Token)).ReturnsAsync(character);
         _draftRepositoryMock.Setup(r => r.GetEditAsync(character.Id, _userId, _cts.Token)).ReturnsAsync((CharacterDraft?)null);
         _draftRepositoryMock.Setup(r => r.GetBuildAsync(character.Id, _userId, _cts.Token)).ReturnsAsync(Build(level: 5));
-        _raceRepositoryMock.Setup(r => r.GetByIdWithSubracesAsync("elf", _cts.Token)).ReturnsAsync(Elf(["INT", "WIS", "CHA"]));
+        _raceRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("elf", _cts.Token)).ReturnsAsync(Elf(["INT", "WIS", "CHA"]));
 
         // Act
         var result = await _sut.Handle(new StartCharacterLevelUpCommand(character.Id), _cts.Token);
@@ -120,7 +123,6 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
         _draftRepositoryMock.Setup(r => r.GetEditAsync(character.Id, _userId, _cts.Token)).ReturnsAsync((CharacterDraft?)null);
         _draftRepositoryMock.Setup(r => r.GetBuildAsync(character.Id, _userId, _cts.Token)).ReturnsAsync(Build(level: 5));
         _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("wizard", _cts.Token)).ReturnsAsync(wizard);
-        _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(wizard);
 
         // Act
         var result = await _sut.Handle(new StartCharacterLevelUpCommand(character.Id), _cts.Token);
@@ -142,7 +144,6 @@ public class StartCharacterLevelUpCommandHandlerTests : IDisposable
         _draftRepositoryMock.Setup(r => r.GetEditAsync(character.Id, _userId, _cts.Token)).ReturnsAsync((CharacterDraft?)null);
         _draftRepositoryMock.Setup(r => r.GetBuildAsync(character.Id, _userId, _cts.Token)).ReturnsAsync(Build(level: 5));
         _classRepositoryMock.Setup(r => r.GetByIdWithDetailsAsync("wizard", _cts.Token)).ReturnsAsync(wizard);
-        _classRepositoryMock.Setup(r => r.GetByIdWithSubclassesAsync("wizard", _cts.Token)).ReturnsAsync(wizard);
 
         // Act
         var result = await _sut.Handle(new StartCharacterLevelUpCommand(character.Id), _cts.Token);

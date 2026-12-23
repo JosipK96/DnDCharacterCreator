@@ -1468,7 +1468,8 @@
         "Languages": [
           "Druidic"
         ],
-        "ChoiceCount": 0
+        "ChoiceCount": 0,
+        "ReplacedWhenKnown": false
       }
     ],
     "ExpertiseGrants": []
@@ -2167,17 +2168,20 @@
       {
         "Level": 1,
         "Languages": [],
-        "ChoiceCount": 1
+        "ChoiceCount": 1,
+        "ReplacedWhenKnown": false
       },
       {
         "Level": 6,
         "Languages": [],
-        "ChoiceCount": 1
+        "ChoiceCount": 1,
+        "ReplacedWhenKnown": false
       },
       {
         "Level": 14,
         "Languages": [],
-        "ChoiceCount": 1
+        "ChoiceCount": 1,
+        "ReplacedWhenKnown": false
       }
     ],
     "ExpertiseGrants": []
@@ -2238,7 +2242,8 @@
         "Languages": [
           "Thieves' Cant"
         ],
-        "ChoiceCount": 0
+        "ChoiceCount": 0,
+        "ReplacedWhenKnown": false
       }
     ],
     "ExpertiseGrants": [
@@ -4651,7 +4656,8 @@
         "Languages": [
           "Druidic"
         ],
-        "ChoiceCount": 0
+        "ChoiceCount": 0,
+        "ReplacedWhenKnown": false
       }
     ],
     "ExpertiseGrants": []
@@ -5385,7 +5391,8 @@
       {
         "Level": 2,
         "Languages": [],
-        "ChoiceCount": 2
+        "ChoiceCount": 2,
+        "ReplacedWhenKnown": false
       }
     ],
     "ExpertiseGrants": [
@@ -5491,7 +5498,8 @@
         "Languages": [
           "Thieves' Cant"
         ],
-        "ChoiceCount": 1
+        "ChoiceCount": 1,
+        "ReplacedWhenKnown": false
       }
     ],
     "ExpertiseGrants": [

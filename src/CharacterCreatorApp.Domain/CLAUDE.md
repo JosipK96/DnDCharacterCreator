@@ -4,7 +4,7 @@ The domain model and the D&D rules it carries. Application handlers apply these 
 read this before changing a step handler, `CharacterBuilder` or `DraftCompletenessChecker`.
 How each rule is modelled and where it lives is in `docs/conventions/dnd-rules.md`, one section
 per area (edits and level-ups, editions and books, races and backgrounds, ability increases,
-spells and slots, languages, armour class and hit points, feats and their picks): read the
+spells and slots, languages, what a subclass gives, armour class and hit points, feats and their picks): read the
 section for the area you are changing. Ability keys, language ids and proficiency ids are in
 `docs/conventions/ability-scores-and-ids.md`.
 
@@ -32,7 +32,7 @@ section for the area you are changing. Ability keys, language ids and proficienc
   and a step handler refuses an entity from the other edition with
   `CharacterDraftErrors.EditionMismatch`. A draft's books (`CharacterDraft.AllowedSources`) are
   refused the same way with `CharacterDraftErrors.SourceNotAllowed`.
-- Read a class's and race's rules from the entity (`Class.SubclassLevel`, `Class.ImprovementsAt`, `Class.HitDieSize`, `Class.LanguageChoiceCountAt`, `Class.ExpertiseChoiceAt`, `Background.LanguageChoiceCount`,
+- Read a class's and race's rules from the entity (`Class.SubclassLevel`, `Class.ImprovementsAt`, `Class.HitDieSize`, `Class.LanguageChoiceCountAt`, `Class.ExpertiseChoiceAt`, `Subclass.ProficiencyGrantsAt`, `Subclass.LanguageChoiceCountAt`, `Background.LanguageChoiceCount`,
   `Class.SpellSlotsAt`, `Class.UnarmoredArmorClassesWith`, `Race.SkillChoiceCount`), never
   hardcode one or check a class id at a call site: two separate bugs came from assuming every
   class picks a subclass at level 3. `ClassSeedDataTests` and `RaceSeedDataTests` pin the values.
@@ -50,4 +50,5 @@ section for the area you are changing. Ability keys, language ids and proficienc
 - A race's natural armour and armour class bonus are read from the entity (`Race.UnarmoredArmorClass`,
   `Race.ArmorClassBonus`) and reach the calculator through `CharacterStatsInput.For`; never by race id.
 - A pick the race, background, class or another pick already gives is refused, in the step
-  handler and again at finalize (`DraftCompletenessChecker`); keep both in step.
+  handler and again at finalize (`DraftCompletenessChecker`); keep both in step. What the subclass
+  gives refuses only class, tool and language picks: a race's or feat's stays (`ProficiencyPickCheck`).

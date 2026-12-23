@@ -18,6 +18,7 @@ public class StartCharacterEditCommandHandler(
     IClassRepository classRepository,
     IBackgroundRepository backgroundRepository,
     IFeatRepository featRepository,
+    ILanguageRepository languageRepository,
     IUnitOfWork unitOfWork,
     IUserContext userContext,
     TimeProvider timeProvider) : ICommandHandler<StartCharacterEditCommand, Response<Guid>>
@@ -27,7 +28,13 @@ public class StartCharacterEditCommandHandler(
     private readonly IUserContext _userContext = userContext;
 
     private readonly CharacterEditStarter _editStarter = new(
-        characterDraftRepository, raceRepository, classRepository, backgroundRepository, featRepository, timeProvider);
+        characterDraftRepository,
+        raceRepository,
+        classRepository,
+        backgroundRepository,
+        featRepository,
+        languageRepository,
+        timeProvider);
 
     public async Task<Response<Guid>> Handle(StartCharacterEditCommand command, CancellationToken cancellationToken)
     {

@@ -799,6 +799,82 @@ public class ClassTests
     }
 
     [Fact]
+    public void ChoicesGainedAt_TheLevelThatPicksASubclass_AsksForWhatAnyOfThemGivesByThen()
+    {
+        // Arrange - a bard reaching 3 may pick Lore (three skills) or one that gives a language
+        var bard = Class("bard");
+        bard.SubclassLevel = 3;
+        bard.Subclasses =
+        [
+            Subclass("lore", new SubclassProficiencyGrant { Level = 3, Choice = new ToolChoice { Count = 3, Options = ["arcana", "history", "stealth"] } }),
+            new Subclass { Id = "moon", Name = "Moon", ClassId = "bard", LanguageGrants = [new ClassLanguageGrant { Level = 3, Languages = ["Druidic"] }] },
+        ];
+
+        // Act
+        var choices = bard.ChoicesGainedAt(3, subclass: null, NoScores);
+
+        // Assert
+        choices.Should().BeEquivalentTo(DraftChoice.Subclass, DraftChoice.Languages, DraftChoice.Proficiencies);
+    }
+
+    [Theory]
+    [InlineData(6, false)]
+    [InlineData(7, true)]
+    [InlineData(8, false)]
+    public void ChoicesGainedAt_ASubclassThatGivesASkillLater_AsksForTheProficienciesStepOnlyAtThatLevel(int level, bool asks)
+    {
+        // Arrange - a Purple Dragon Knight's Persuasion at 7, which its fighter may have picked
+        var knight = Subclass("purple-dragon-knight", new SubclassProficiencyGrant { Level = 7, ProficiencyIds = ["persuasion"] });
+        var fighter = Class("fighter");
+        fighter.SubclassLevel = 3;
+        fighter.Subclasses = [knight, Subclass("other", new SubclassProficiencyGrant { Level = 8, ProficiencyIds = ["arcana"] })];
+
+        // Act
+        var choices = fighter.ChoicesGainedAt(level, knight, NoScores);
+
+        // Assert
+        choices.Should().Equal(asks ? [DraftChoice.Proficiencies] : []);
+    }
+
+    [Fact]
+    public void ProficiencyAndExpertiseIdsAt_ASubclass_AreWhatItGivesByTheLevelWithoutItsPicks()
+    {
+        // Arrange - the picks a grant offers are not the character's until picked
+        var subclass = Subclass("scout", new SubclassProficiencyGrant { Level = 3, ProficiencyIds = ["nature", "survival"], GivesExpertise = true });
+        subclass.ProficiencyGrants.Add(new SubclassProficiencyGrant
+        {
+            Level = 7,
+            ProficiencyIds = ["smith_tools"],
+            Choice = new ToolChoice { Count = 1, Options = ["arcana"] },
+        });
+
+        // Act & Assert
+        subclass.ProficiencyIdsAt(2).Should().BeEmpty();
+        subclass.ProficiencyIdsAt(3).Should().Equal("nature", "survival");
+        subclass.ProficiencyIdsAt(7).Should().Equal("nature", "survival", "smith_tools");
+        subclass.ExpertiseIdsAt(2).Should().BeEmpty();
+        subclass.ExpertiseIdsAt(7).Should().Equal("nature", "survival");
+    }
+
+    [Theory]
+    [InlineData(2, true, new[] { "Giant" }, 0)]
+    [InlineData(3, true, new[] { "Common" }, 0)]
+    [InlineData(3, true, new[] { "Common", "giant" }, 1)]
+    [InlineData(3, false, new[] { "Common", "Giant" }, 0)]
+    public void LanguageChoiceCountAt_ALanguageKnownAlready_IsReplacedOnlyWhereTheBookSaysSo(int level, bool isReplaced, string[] known, int expected)
+    {
+        // Arrange - a Path of the Giant barbarian picks another language, a Rune Knight does not
+        var subclass = Subclass("giant");
+        subclass.LanguageGrants = [new ClassLanguageGrant { Level = 3, Languages = ["Giant"], ReplacedWhenKnown = isReplaced }];
+
+        // Act & Assert
+        subclass.LanguageChoiceCountAt(level, known).Should().Be(expected);
+    }
+
+    private static Subclass Subclass(string id, params SubclassProficiencyGrant[] grants) =>
+        new() { Id = id, Name = id, ClassId = "class", ProficiencyGrants = [.. grants] };
+
+    [Fact]
     public void ChoicesGainedAt_ASubclassAlreadyChosen_LooksOnlyAtThatSubclass()
     {
         // Arrange - a Champion's fighter: the Eldritch Knight's spells at 3 are not its

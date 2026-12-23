@@ -99,8 +99,8 @@ public static class CharacterErrors
     {
         var names = offeredBy.ToList();
         var description = names.Count == 0
-            ? $"The character's race, background and class offer no tools to pick. Got {picked} pick(s)."
-            : $"Pick the tools {string.Join(", ", names)} offer(s), one pick each, in that order. Got {picked} pick(s).";
+            ? $"The character's race, background, class and subclass offer no tools or skills to pick. Got {picked} pick(s)."
+            : $"Pick the tools or skills {string.Join(", ", names)} offer(s), one pick each, in that order. Got {picked} pick(s).";
 
         return Error.Validation("Character.ToolChoicesIncomplete", description);
     }

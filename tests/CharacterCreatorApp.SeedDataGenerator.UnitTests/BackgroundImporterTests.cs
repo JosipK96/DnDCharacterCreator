@@ -45,7 +45,7 @@ public sealed class BackgroundImporterTests : IDisposable
             FeatId = (string?)null,
             FeatureId = "test_acolyte_test_shelter",
         });
-        import.Backgrounds.Single().ToolChoices.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Count = 1, Options = new[] { "dice-set" } });
+        import.Backgrounds.Single().ToolChoices.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Count = 1, Options = new[] { "dice-set", "playing-cards" } });
         import.Features.Should().ContainSingle().Which.Should().BeEquivalentTo(new
         {
             Id = "test_acolyte_test_shelter",

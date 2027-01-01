@@ -60,8 +60,8 @@
     <!-- Pinned above the version Testcontainers pulls in: 2025.1.0 has two high-severity advisories -->
     <PackageVersion Include="SSH.NET" Version="2026.0.1" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 
 </Project>
